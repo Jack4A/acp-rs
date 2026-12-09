@@ -60,7 +60,7 @@ maturin build --release --locked --out dist
 python -m pip install --no-deps dist/*.whl
 python -m unittest discover -s python/tests -v
 python -m mypy
-maturin sdist --locked --out dist
+maturin sdist --out dist
 python -m twine check dist/*.whl dist/*.tar.gz
 ```
 

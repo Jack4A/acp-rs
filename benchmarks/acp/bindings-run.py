@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import threading
 
-from market.run import ROOT, digest, percentile
+from market.run import ROOT, TS_ROOT, PY_ROOT, artifact_name, digest, percentile
 
 
 def main():
@@ -39,17 +39,17 @@ def main():
                        [str(python), str(ROOT / 'benchmarks/acp/client.py'), mode])
             extra = {}
             if language == 'node' and variant != 'official':
-                extra['BENCH_NODE_SDK_URL'] = ((before / 'npm/index.mjs') if variant == 'before' else ROOT / 'npm/index.mjs').as_uri()
+                extra['BENCH_NODE_SDK_URL'] = ((before / 'npm/index.mjs') if variant == 'before' else TS_ROOT / 'npm/index.mjs').as_uri()
             if language == 'python' and variant == 'before':
                 extra['PYTHONPATH'] = str(before / 'python')
             clients[f'{variant}-{language}'] = (command, mode, extra)
-    sources = [ROOT / 'src/lib.rs', ROOT / 'bindings/common/src/lib.rs', ROOT / 'bindings/node/src/lib.rs',
-               ROOT / 'bindings/python/src/lib.rs', ROOT / 'npm/index.cjs', ROOT / 'python/acp_rs/__init__.py',
+    sources = [ROOT / 'src/lib.rs', ROOT / 'bindings/common/src/lib.rs', TS_ROOT / 'src/lib.rs',
+               PY_ROOT / 'src/lib.rs', TS_ROOT / 'npm/index.cjs', PY_ROOT / 'python/acp_rs/__init__.py',
                ROOT / 'benchmarks/acp/client.mjs', ROOT / 'benchmarks/acp/client.py',
                ROOT / 'examples/bench_peer.rs', Path(__file__), ROOT / 'Cargo.lock',
                ROOT / 'benchmarks/acp/package-lock.json', ROOT / 'benchmarks/acp/requirements.txt']
     artifacts = [*before.rglob('*.node'), *before.rglob('*.so'), *before.rglob('*.py'), *before.rglob('*.cjs'), *before.rglob('*.mjs'),
-                 * (ROOT / 'npm/native').rglob('*.node'),
+                 * (TS_ROOT / 'npm/native').rglob('*.node'),
                  * (ROOT / 'test-results/sdk-performance/python/lib').rglob('acp_rs/*.so'),
                  ROOT / 'test-results/sdk-performance/python/lib/python3.12/site-packages/acp_rs/__init__.py', peer]
     report = {
@@ -64,8 +64,8 @@ def main():
                    'metrics': 'same drivers, 64-byte text notifications, exact per-turn count/byte/end_turn checks; prompt-only monotonic wall/self CPU; client peak RSS',
                    'workload': 'roundtrip 5000x1x1; streaming 500x128x1; concurrent10 100x16x10 (rounds/chunks/sessions)',
                    'limits': 'fixed local ACP peer, no model calls, not complete conformance or agent end-to-end speed; runtime/harness included; no CPU isolation'},
-        'source_sha256': {str(p.relative_to(ROOT)): digest(p) for p in sources},
-        'artifact_sha256': {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(artifacts))},
+        'source_sha256': {artifact_name(p): digest(p) for p in sources},
+        'artifact_sha256': {artifact_name(p): digest(p) for p in sorted(set(artifacts))},
         'runs': [], 'summary': {},
     }
 

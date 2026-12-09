@@ -16,6 +16,8 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
+TS_ROOT = Path(os.environ.get('ACP_TS_REPO', ROOT.parent / 'acp-ts')).resolve()
+PY_ROOT = Path(os.environ.get('ACP_PY_REPO', ROOT.parent / 'acp-py')).resolve()
 BASE = ROOT / 'test-results/sdk-performance'
 MARKET = BASE / 'market'
 HERE = Path(__file__).resolve().parent
@@ -23,6 +25,16 @@ HERE = Path(__file__).resolve().parent
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def artifact_name(path):
+    for name, repository in [('acp-rs', ROOT), ('acp-ts', TS_ROOT), ('acp-py', PY_ROOT)]:
+        try:
+            relative = path.relative_to(repository)
+        except ValueError:
+            continue
+        return str(relative) if name == 'acp-rs' else f'{name}/{relative}'
+    return str(path)
 
 
 def percentile(values, p):
@@ -77,7 +89,7 @@ def main():
                 MARKET / 'libbenchresources.dylib']
     binaries += list((HERE / 'jvm/target/classes').rglob('*.class'))
     binaries += [Path(p) for p in classpath.split(':') if p.endswith('.jar')]
-    binaries += list((ROOT / 'npm/native').rglob('*.node')) + list((BASE / 'python/lib').rglob('_native*.so'))
+    binaries += list((TS_ROOT / 'npm/native').rglob('*.node')) + list((BASE / 'python/lib').rglob('_native*.so'))
     report = {
         'status': 'running', 'started_at': datetime.now(timezone.utc).isoformat(),
         'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -99,7 +111,7 @@ def main():
                    'jvm': 'fresh JVM per run, defaults for GC/heap/threads; no JMH or claimed warmed steady state; last-quarter per-turn median also recorded',
                    'limits': 'SDK overhead benchmark, not full ACP conformance, model quality, or agent end-to-end speed; no CPU isolation'},
         'source_sha256': {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(sources))},
-        'binary_sha256': {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(binaries))},
+        'binary_sha256': {artifact_name(p): digest(p) for p in sorted(set(binaries))},
         'runs': [], 'summary': {},
     }
 

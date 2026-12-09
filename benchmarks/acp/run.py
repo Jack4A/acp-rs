@@ -16,6 +16,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+from market.run import TS_ROOT, PY_ROOT, artifact_name
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--real', action='store_true', help='Explicitly invoke the configured real OpenCode provider')
 parser.add_argument('--samples', type=int, default=8)
@@ -45,7 +46,8 @@ if args.real:
     executable = os.environ.get('OPENCODE_PATH', str(Path.home() / '.opencode/bin/opencode'))
 else:
     executable = str(ROOT / 'target/release/examples/bench_peer')
-environment = dict(os.environ, TOKIO_WORKER_THREADS='2', BENCH_AGENT_ARGS=json.dumps(['acp'] if args.real else []))
+environment = dict(os.environ, TOKIO_WORKER_THREADS='2', BENCH_AGENT_ARGS=json.dumps(['acp'] if args.real else []),
+                   BENCH_NODE_SDK_URL=(TS_ROOT / 'npm/index.mjs').as_uri())
 if args.real:
     environment['BENCH_REAL'] = '1'
     # Keep authentication/provider configuration native. Do not copy credentials.
@@ -93,12 +95,15 @@ report = {
                'real_process_tree': 'sampled aggregate RSS every ~100ms; includes runtime, shared pages may be double counted; no PSS or hardware limit claim',
                'validation': 'every text event and byte count per session/turn; real tests check unique memory code and nontrivial second answer',
                'limits': 'fixed-source protocol throughput is not model speed/quality; real LLM timing includes remote jitter and output-length variation; RSS includes interpreter and excludes descendants except explicit tree metric'},
-    'source_sha256': {str(p.relative_to(ROOT)): digest(p) for p in [
-        *sorted((ROOT / 'src').rglob('*.rs')), *sorted((ROOT / 'bindings').rglob('*.rs')), ROOT / 'npm/index.cjs', ROOT / 'python/acp_rs/__init__.py', ROOT / 'python/acp_rs/_types.py', ROOT / 'benchmarks/acp/requirements.txt', ROOT / 'Cargo.lock', ROOT / 'examples/bench_languages.rs', ROOT / 'examples/support/benchmark.rs', ROOT / 'examples/bench_peer.rs',
+    'source_sha256': {artifact_name(p): digest(p) for p in [
+        *sorted((ROOT / 'src').rglob('*.rs')), *sorted((ROOT / 'bindings').rglob('*.rs')),
+        TS_ROOT / 'src/lib.rs', TS_ROOT / 'npm/index.cjs',
+        PY_ROOT / 'src/lib.rs', PY_ROOT / 'python/acp_rs/__init__.py', PY_ROOT / 'python/acp_rs/_types.py',
+        ROOT / 'benchmarks/acp/requirements.txt', ROOT / 'Cargo.lock', ROOT / 'examples/bench_languages.rs', ROOT / 'examples/support/benchmark.rs', ROOT / 'examples/bench_peer.rs',
         *sorted((ROOT / 'benchmarks/acp').glob('client.*')), ROOT / 'benchmarks/acp/run.py',
         ROOT / 'benchmarks/acp/official-rust/src/main.rs', ROOT / 'benchmarks/acp/official-rust/Cargo.lock', ROOT / 'benchmarks/acp/package-lock.json']},
     'binary_sha256': {k: digest(Path(cmd[0])) for k, cmd in commands.items() if k.endswith('rust')},
-    'runtime_libraries_sha256': {str(p.relative_to(ROOT)): digest(p) for p in [*sorted((ROOT / 'npm/native').rglob('*.node')), *sorted((base / 'python/lib').rglob('_native*.so'))]},
+    'runtime_libraries_sha256': {artifact_name(p): digest(p) for p in [*sorted((TS_ROOT / 'npm/native').rglob('*.node')), *sorted((base / 'python/lib').rglob('_native*.so'))]},
     'runs': [], 'summary': {},
 }
 if args.real:

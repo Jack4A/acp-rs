@@ -11,7 +11,7 @@ const real = process.env.BENCH_REAL === '1', nonce = process.env.BENCH_NONCE ?? 
 const cwd = process.env.BENCH_CWD ?? process.cwd();
 const imported = performance.now();
 const sdk = await import(mode === 'ours-node'
-  ? (process.env.BENCH_NODE_SDK_URL ?? '../../npm/index.mjs') : '@agentclientprotocol/sdk');
+  ? (process.env.BENCH_NODE_SDK_URL ?? new URL('../../../acp-ts/npm/index.mjs', import.meta.url).href) : '@agentclientprotocol/sdk');
 const importMs = performance.now() - imported;
 const prompt = (session, round) => !real ? String(chunks) : round === 0
   ? `Remember exactly ${nonce}-${session} for this conversation. Reply exactly ACK ${nonce}-${session}. Do not use tools.`

@@ -38,19 +38,22 @@ wall. SDK import and agent initialization are different stages.
 
 ## Build
 
-From the repository root on the tested macOS ARM64 machine:
+The binding sources default to sibling `../acp-ts` and `../acp-py` checkouts.
+Set `ACP_TS_REPO` and `ACP_PY_REPO` to override those locations.
+
+From the acp-rs repository root on the tested macOS ARM64 machine:
 
 ```sh
 cargo build --release --locked --example bench_languages --example bench_peer
 CARGO_TARGET_DIR="$PWD/test-results/sdk-performance/official-target" \
   cargo build --release --locked --manifest-path benchmarks/acp/official-rust/Cargo.toml
-npm ci --ignore-scripts
-npm run build
+npm --prefix "${ACP_TS_REPO:-../acp-ts}" ci --ignore-scripts
+npm --prefix "${ACP_TS_REPO:-../acp-ts}" run build
 npm ci --prefix benchmarks/acp --ignore-scripts
 uv venv --python python3.12 test-results/sdk-performance/python
 # Build the current Python SDK wheel first with maturin, then install it and the reference:
 uv pip install --python test-results/sdk-performance/python/bin/python \
-  -r benchmarks/acp/requirements.txt /path/to/acp_rs-wheel.whl
+  -r benchmarks/acp/requirements.txt /path/to/acp_py-wheel.whl
 ```
 
 ## Run
