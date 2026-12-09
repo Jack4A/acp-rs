@@ -1,8 +1,8 @@
 # acp-rs SDK 完整使用指南
 
-版本 0.1.0 · 源码 7c67ce1 + 本地修复 · 2026-12-08
+核心 Rust 0.1.0 · Python 0.2.0 · Node 0.1.0（源码构建） · 2026-12-10
 
-此文档与文档网站由同一内容源生成。除完整入口外，代码片段默认位于异步函数内，已有 agent、session、cwd。所有占位端点、模型、路径、图片数据须替换；能力边界见对应章节。
+此文档与在线文档网站由同一内容源生成。除完整入口外，代码片段默认位于异步函数内，已有 agent、session、cwd。所有占位端点、模型、路径、图片数据须替换；能力边界见对应章节。
 
 ## 目录
 
@@ -50,7 +50,7 @@ Agent 管理与本地 Agent 的连接和进程。Session 是一段有原生 ID �
 | Session | 保存上下文、切换设置、排队后续输入 | 新建或 resume → close（能力允许时） |
 | Turn | 消费实时输出，追加要求，取消并等待结果 | start / enqueue → result |
 
-> 本文对应源码 7c67ce1 + 本地修复 / SDK 0.1.0。发布记录仍标记 crates.io、npm、PyPI 待完成，安装示例以源码或本地构建产物为准，不把发布计划当作已发布状态。
+> Rust acp-rs 0.1.0 已发布到 crates.io，Python acp-local-py 0.2.0 已发布到 PyPI。Python 0.2.0 只使用 acp_py，旧 acp_rs 导入已删除；Rust 仍使用 acp_rs。Node @jack4a/acp-ts 尚未发布到 npm，以下 Node 示例在发布前使用源码构建。
 
 
 ### 从一段对话开始
@@ -104,7 +104,53 @@ Rust 自行实现 ACP 客户端；Codex 走 app-server，Claude 通过官方 Cla
 | 本地验收范围 | macOS ARM64；其他平台的 CI 配置不等于已在本机验收 |
 | Agent | 可用原生登录或 Provider 凭据；Claude 桥还需要 Node.js |
 
-> Rust crate 是 acp-rs，npm 包是 @jack4a/acp-ts，Python 发行包是 acp-local-py；Rust 导入名是 acp_rs，Python 导入名是 acp_py。cargo add 引入 Rust 库；cargo install 安装可选 agent-acp 准备工具。npm 包是可 import 的 SDK，不是 Rust CLI 下载器。三个项目分别维护在 [acp-rs](https://github.com/Jack4A/acp-rs)、[acp-ts](https://github.com/Jack4A/acp-ts) 和 [acp-py](https://github.com/Jack4A/acp-py)。
+> Rust crate 是 acp-rs，npm 包是 @jack4a/acp-ts，Python 发行包是 acp-local-py；Rust 导入名是 acp_rs，Python 导入名是 acp_py。cargo add 引入 Rust 库；cargo install 安装可选 agent-acp 准备工具。npm 包是可 import 的 SDK，不是 Rust CLI 下载器。
+
+
+### 安装已发布版本
+
+| 语言 | 当前可用版本 | 代码导入名 |
+| --- | --- | --- |
+| Rust | acp-rs 0.1.0 · crates.io | acp_rs |
+| Python | acp-local-py 0.2.0 · PyPI | acp_py |
+| Node / TypeScript | @jack4a/acp-ts · npm 尚未发布 | @jack4a/acp-ts（源码构建） |
+
+**复制安装命令 · Rust**
+
+```bash
+# 终端命令：在 Rust 业务项目中执行
+cargo add acp-rs@0.1.0
+cargo add tokio@1 --features macros,rt-multi-thread
+```
+
+**复制安装命令 · Node / TypeScript**
+
+```javascript
+# npm 尚未发布，先从源码构建
+# 需要 Rust 1.88+ 和 Node.js 22.19+
+git clone https://github.com/Jack4A/acp-ts.git
+cd acp-ts
+npm ci --ignore-scripts
+npm run build
+
+# 再在业务项目中安装本地包
+cd /path/to/your-app
+npm install /path/to/acp-ts
+```
+
+**复制安装命令 · Python**
+
+```python
+# CPython 3.10+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install acp-local-py==0.2.0
+
+# 验证安装（应输出 0.2.0）
+python -c "import acp_py; print(acp_py.__version__)"
+```
+
+> 升级 Python 0.1.0 时，请将所有 from acp_rs import ... 改为 from acp_py import ...。0.2.0 已移除旧导入，不安装兼容别名。Rust 代码不受影响，仍用 use acp_rs::Agent。
 
 
 ### 从源码安装

@@ -1,0 +1,2040 @@
+{
+  "rust": [
+    {
+      "class": "Agent",
+      "name": "auth_methods",
+      "signature": "auth_methods(...)",
+      "page": "auth",
+      "source": "src/authentication.rs",
+      "line": 23
+    },
+    {
+      "class": "Agent",
+      "name": "authentication",
+      "signature": "authentication(...)",
+      "page": "auth",
+      "source": "src/authentication.rs",
+      "line": 26
+    },
+    {
+      "class": "Agent",
+      "name": "watch_authentication",
+      "signature": "watch_authentication(...)",
+      "page": "auth",
+      "source": "src/authentication.rs",
+      "line": 29
+    },
+    {
+      "class": "Agent",
+      "name": "authenticate",
+      "signature": "async authenticate(...)",
+      "page": "auth",
+      "source": "src/authentication.rs",
+      "line": 32
+    },
+    {
+      "class": "Agent",
+      "name": "command",
+      "signature": "command(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 278
+    },
+    {
+      "class": "Agent",
+      "name": "opencode",
+      "signature": "opencode(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 281
+    },
+    {
+      "class": "Agent",
+      "name": "codex",
+      "signature": "codex(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 284
+    },
+    {
+      "class": "Agent",
+      "name": "claude",
+      "signature": "claude(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 287
+    },
+    {
+      "class": "Agent",
+      "name": "gemini",
+      "signature": "gemini(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 290
+    },
+    {
+      "class": "Agent",
+      "name": "pending_interactions",
+      "signature": "pending_interactions(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 291
+    },
+    {
+      "class": "Agent",
+      "name": "qwen",
+      "signature": "qwen(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 293
+    },
+    {
+      "class": "Agent",
+      "name": "interactions",
+      "signature": "interactions(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 294
+    },
+    {
+      "class": "Agent",
+      "name": "kimi",
+      "signature": "kimi(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 296
+    },
+    {
+      "class": "Agent",
+      "name": "copilot",
+      "signature": "copilot(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 299
+    },
+    {
+      "class": "Agent",
+      "name": "is_closed",
+      "signature": "is_closed(...)",
+      "page": "lifecycle",
+      "source": "src/interaction.rs",
+      "line": 300
+    },
+    {
+      "class": "Agent",
+      "name": "cursor",
+      "signature": "cursor(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 302
+    },
+    {
+      "class": "Agent",
+      "name": "spawn",
+      "signature": "async spawn(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 306
+    },
+    {
+      "class": "Agent",
+      "name": "info",
+      "signature": "info(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 377
+    },
+    {
+      "class": "Agent",
+      "name": "capabilities",
+      "signature": "capabilities(...)",
+      "page": "capabilities",
+      "source": "src/lib.rs",
+      "line": 380
+    },
+    {
+      "class": "Agent",
+      "name": "stderr",
+      "signature": "stderr(...)",
+      "page": "auth",
+      "source": "src/lib.rs",
+      "line": 397
+    },
+    {
+      "class": "Agent",
+      "name": "session",
+      "signature": "async session(...)",
+      "page": "sessions",
+      "source": "src/lib.rs",
+      "line": 400
+    },
+    {
+      "class": "Agent",
+      "name": "session_with",
+      "signature": "async session_with(...)",
+      "page": "sessions",
+      "source": "src/lib.rs",
+      "line": 404
+    },
+    {
+      "class": "Agent",
+      "name": "resume",
+      "signature": "async resume(...)",
+      "page": "resume",
+      "source": "src/lib.rs",
+      "line": 481
+    },
+    {
+      "class": "Agent",
+      "name": "resume_with_options",
+      "signature": "async resume_with_options(...)",
+      "page": "resume",
+      "source": "src/lib.rs",
+      "line": 488
+    },
+    {
+      "class": "Agent",
+      "name": "resume_with",
+      "signature": "async resume_with(...)",
+      "page": "resume",
+      "source": "src/lib.rs",
+      "line": 561
+    },
+    {
+      "class": "Agent",
+      "name": "list_sessions",
+      "signature": "async list_sessions(...)",
+      "page": "resume",
+      "source": "src/lib.rs",
+      "line": 586
+    },
+    {
+      "class": "Agent",
+      "name": "shutdown",
+      "signature": "async shutdown(...)",
+      "page": "lifecycle",
+      "source": "src/lib.rs",
+      "line": 599
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "thinking_effort",
+      "signature": "thinking_effort(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 33
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "mode",
+      "signature": "mode(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 37
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "approval_mode",
+      "signature": "approval_mode(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 42
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "offline",
+      "signature": "offline(...)",
+      "page": "install",
+      "source": "src/presets.rs",
+      "line": 45
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "prepare",
+      "signature": "async prepare(...)",
+      "page": "install",
+      "source": "src/presets.rs",
+      "line": 51
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "model",
+      "signature": "model(...)",
+      "page": "models",
+      "source": "src/models.rs",
+      "line": 145
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "add_model",
+      "signature": "add_model(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 150
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "provider",
+      "signature": "provider(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 155
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "arg",
+      "signature": "arg(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 156
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "args",
+      "signature": "args(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 160
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "env",
+      "signature": "env(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 164
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "executable",
+      "signature": "executable(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 168
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "on_permission",
+      "signature": "on_permission(...)",
+      "page": "permissions",
+      "source": "src/lib.rs",
+      "line": 173
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "on_elicitation",
+      "signature": "on_elicitation(...)",
+      "page": "questions",
+      "source": "src/lib.rs",
+      "line": 185
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "on_interaction",
+      "signature": "on_interaction(...)",
+      "page": "interactions",
+      "source": "src/lib.rs",
+      "line": 195
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "allow_url_elicitation",
+      "signature": "allow_url_elicitation(...)",
+      "page": "questions",
+      "source": "src/lib.rs",
+      "line": 204
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "spawn",
+      "signature": "async spawn(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 208
+    },
+    {
+      "class": "AgentKind",
+      "name": "id",
+      "signature": "id(...)",
+      "page": "install",
+      "source": "src/setup.rs",
+      "line": 27
+    },
+    {
+      "class": "AgentKind",
+      "name": "name",
+      "signature": "name(...)",
+      "page": "install",
+      "source": "src/setup.rs",
+      "line": 39
+    },
+    {
+      "class": "AgentKind",
+      "name": "package",
+      "signature": "package(...)",
+      "page": "rust-advanced",
+      "source": "src/setup.rs",
+      "line": 52
+    },
+    {
+      "class": "AgentKind",
+      "name": "executable",
+      "signature": "executable(...)",
+      "page": "rust-advanced",
+      "source": "src/setup.rs",
+      "line": 64
+    },
+    {
+      "class": "AgentKind",
+      "name": "arguments",
+      "signature": "arguments(...)",
+      "page": "rust-advanced",
+      "source": "src/setup.rs",
+      "line": 70
+    },
+    {
+      "class": "AgentKind",
+      "name": "builder",
+      "signature": "builder(...)",
+      "page": "install",
+      "source": "src/setup.rs",
+      "line": 79
+    },
+    {
+      "class": "AgentKind",
+      "name": "install",
+      "signature": "async install(...)",
+      "page": "install",
+      "source": "src/setup.rs",
+      "line": 95
+    },
+    {
+      "class": "AgentKind",
+      "name": "install_offline",
+      "signature": "async install_offline(...)",
+      "page": "install",
+      "source": "src/setup.rs",
+      "line": 99
+    },
+    {
+      "class": "Command",
+      "name": "new",
+      "signature": "new(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 99
+    },
+    {
+      "class": "Command",
+      "name": "arg",
+      "signature": "arg(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 107
+    },
+    {
+      "class": "Command",
+      "name": "args",
+      "signature": "args(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 111
+    },
+    {
+      "class": "Command",
+      "name": "env",
+      "signature": "env(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 115
+    },
+    {
+      "class": "Command",
+      "name": "command",
+      "signature": "command(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 119
+    },
+    {
+      "class": "Command",
+      "name": "arguments",
+      "signature": "arguments(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 122
+    },
+    {
+      "class": "Event",
+      "name": "text",
+      "signature": "text(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 766
+    },
+    {
+      "class": "Event",
+      "name": "message_id",
+      "signature": "message_id(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 777
+    },
+    {
+      "class": "Event",
+      "name": "thought",
+      "signature": "thought(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 785
+    },
+    {
+      "class": "Event",
+      "name": "tool_call",
+      "signature": "tool_call(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 794
+    },
+    {
+      "class": "Event",
+      "name": "tool_update",
+      "signature": "tool_update(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 801
+    },
+    {
+      "class": "Event",
+      "name": "plan",
+      "signature": "plan(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 808
+    },
+    {
+      "class": "Event",
+      "name": "usage",
+      "signature": "usage(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 815
+    },
+    {
+      "class": "Event",
+      "name": "compaction",
+      "signature": "compaction(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 822
+    },
+    {
+      "class": "Event",
+      "name": "compaction_summary",
+      "signature": "compaction_summary(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 829
+    },
+    {
+      "class": "Event",
+      "name": "notice",
+      "signature": "notice(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 836
+    },
+    {
+      "class": "Event",
+      "name": "interaction",
+      "signature": "interaction(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 843
+    },
+    {
+      "class": "Event",
+      "name": "native",
+      "signature": "native(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 850
+    },
+    {
+      "class": "Events",
+      "name": "next",
+      "signature": "async next(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1656
+    },
+    {
+      "class": "InteractionEvent",
+      "name": "interaction",
+      "signature": "interaction(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 85
+    },
+    {
+      "class": "InteractionEvents",
+      "name": "next",
+      "signature": "async next(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 263
+    },
+    {
+      "class": "InteractionKind",
+      "name": "session_id",
+      "signature": "session_id(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 25
+    },
+    {
+      "class": "InteractionKind",
+      "name": "permission",
+      "signature": "permission(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 31
+    },
+    {
+      "class": "InteractionKind",
+      "name": "elicitation",
+      "signature": "elicitation(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 38
+    },
+    {
+      "class": "Model",
+      "name": "new",
+      "signature": "new(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 15
+    },
+    {
+      "class": "Model",
+      "name": "name",
+      "signature": "name(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 23
+    },
+    {
+      "class": "Model",
+      "name": "context_window",
+      "signature": "context_window(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 27
+    },
+    {
+      "class": "Provider",
+      "name": "responses",
+      "signature": "responses(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 64
+    },
+    {
+      "class": "Provider",
+      "name": "messages",
+      "signature": "messages(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 71
+    },
+    {
+      "class": "Provider",
+      "name": "chat_completions",
+      "signature": "chat_completions(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 77
+    },
+    {
+      "class": "Provider",
+      "name": "api_key_env",
+      "signature": "api_key_env(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 83
+    },
+    {
+      "class": "Provider",
+      "name": "api_key",
+      "signature": "api_key(...)",
+      "page": "providers",
+      "source": "src/models.rs",
+      "line": 87
+    },
+    {
+      "class": "Session",
+      "name": "settings",
+      "signature": "settings(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 87
+    },
+    {
+      "class": "Session",
+      "name": "set_thinking_effort",
+      "signature": "async set_thinking_effort(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 187
+    },
+    {
+      "class": "Session",
+      "name": "set_approval_mode",
+      "signature": "async set_approval_mode(...)",
+      "page": "settings",
+      "source": "src/settings.rs",
+      "line": 194
+    },
+    {
+      "class": "Session",
+      "name": "pending_interactions",
+      "signature": "pending_interactions(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 305
+    },
+    {
+      "class": "Session",
+      "name": "interactions",
+      "signature": "interactions(...)",
+      "page": "interactions",
+      "source": "src/interaction.rs",
+      "line": 313
+    },
+    {
+      "class": "Session",
+      "name": "models",
+      "signature": "models(...)",
+      "page": "models",
+      "source": "src/models.rs",
+      "line": 701
+    },
+    {
+      "class": "Session",
+      "name": "model",
+      "signature": "model(...)",
+      "page": "models",
+      "source": "src/models.rs",
+      "line": 745
+    },
+    {
+      "class": "Session",
+      "name": "set_model",
+      "signature": "async set_model(...)",
+      "page": "models",
+      "source": "src/models.rs",
+      "line": 749
+    },
+    {
+      "class": "Session",
+      "name": "id",
+      "signature": "id(...)",
+      "page": "sessions",
+      "source": "src/lib.rs",
+      "line": 901
+    },
+    {
+      "class": "Session",
+      "name": "events",
+      "signature": "events(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 904
+    },
+    {
+      "class": "Session",
+      "name": "config",
+      "signature": "config(...)",
+      "page": "settings",
+      "source": "src/lib.rs",
+      "line": 910
+    },
+    {
+      "class": "Session",
+      "name": "modes",
+      "signature": "modes(...)",
+      "page": "settings",
+      "source": "src/lib.rs",
+      "line": 913
+    },
+    {
+      "class": "Session",
+      "name": "commands",
+      "signature": "commands(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 916
+    },
+    {
+      "class": "Session",
+      "name": "state",
+      "signature": "state(...)",
+      "page": "interactions",
+      "source": "src/lib.rs",
+      "line": 920
+    },
+    {
+      "class": "Session",
+      "name": "usage",
+      "signature": "usage(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 961
+    },
+    {
+      "class": "Session",
+      "name": "plan",
+      "signature": "plan(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 965
+    },
+    {
+      "class": "Session",
+      "name": "start_blocks",
+      "signature": "async start_blocks(...)",
+      "page": "input",
+      "source": "src/lib.rs",
+      "line": 968
+    },
+    {
+      "class": "Session",
+      "name": "enqueue_blocks",
+      "signature": "async enqueue_blocks(...)",
+      "page": "input",
+      "source": "src/lib.rs",
+      "line": 971
+    },
+    {
+      "class": "Session",
+      "name": "start",
+      "signature": "async start(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 974
+    },
+    {
+      "class": "Session",
+      "name": "enqueue",
+      "signature": "async enqueue(...)",
+      "page": "queue",
+      "source": "src/lib.rs",
+      "line": 981
+    },
+    {
+      "class": "Session",
+      "name": "prompt",
+      "signature": "async prompt(...)",
+      "page": "sessions",
+      "source": "src/lib.rs",
+      "line": 1036
+    },
+    {
+      "class": "Session",
+      "name": "prompt_blocks",
+      "signature": "async prompt_blocks(...)",
+      "page": "input",
+      "source": "src/lib.rs",
+      "line": 1060
+    },
+    {
+      "class": "Session",
+      "name": "prompt_with",
+      "signature": "async prompt_with(...)",
+      "page": "input",
+      "source": "src/lib.rs",
+      "line": 1067
+    },
+    {
+      "class": "Session",
+      "name": "cancel",
+      "signature": "async cancel(...)",
+      "page": "cancel",
+      "source": "src/lib.rs",
+      "line": 1096
+    },
+    {
+      "class": "Session",
+      "name": "clear_queue",
+      "signature": "async clear_queue(...)",
+      "page": "queue",
+      "source": "src/lib.rs",
+      "line": 1104
+    },
+    {
+      "class": "Session",
+      "name": "cancel_all",
+      "signature": "async cancel_all(...)",
+      "page": "cancel",
+      "source": "src/lib.rs",
+      "line": 1108
+    },
+    {
+      "class": "Session",
+      "name": "queue",
+      "signature": "queue(...)",
+      "page": "queue",
+      "source": "src/lib.rs",
+      "line": 1112
+    },
+    {
+      "class": "Session",
+      "name": "close",
+      "signature": "async close(...)",
+      "page": "lifecycle",
+      "source": "src/lib.rs",
+      "line": 1122
+    },
+    {
+      "class": "Session",
+      "name": "set_config",
+      "signature": "async set_config(...)",
+      "page": "settings",
+      "source": "src/lib.rs",
+      "line": 1267
+    },
+    {
+      "class": "Session",
+      "name": "set_mode",
+      "signature": "async set_mode(...)",
+      "page": "settings",
+      "source": "src/lib.rs",
+      "line": 1278
+    },
+    {
+      "class": "Session",
+      "name": "command",
+      "signature": "async command(...)",
+      "page": "compact",
+      "source": "src/lib.rs",
+      "line": 1282
+    },
+    {
+      "class": "Session",
+      "name": "compact",
+      "signature": "async compact(...)",
+      "page": "compact",
+      "source": "src/lib.rs",
+      "line": 1299
+    },
+    {
+      "class": "SessionOptions",
+      "name": "new",
+      "signature": "new(...)",
+      "page": "agents",
+      "source": "src/lib.rs",
+      "line": 622
+    },
+    {
+      "class": "SessionOptions",
+      "name": "model",
+      "signature": "model(...)",
+      "page": "models",
+      "source": "src/lib.rs",
+      "line": 631
+    },
+    {
+      "class": "Turn",
+      "name": "control",
+      "signature": "control(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 1347
+    },
+    {
+      "class": "Turn",
+      "name": "state",
+      "signature": "state(...)",
+      "page": "interactions",
+      "source": "src/lib.rs",
+      "line": 1353
+    },
+    {
+      "class": "Turn",
+      "name": "id",
+      "signature": "id(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1356
+    },
+    {
+      "class": "Turn",
+      "name": "is_finished",
+      "signature": "is_finished(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1359
+    },
+    {
+      "class": "Turn",
+      "name": "result",
+      "signature": "async result(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1362
+    },
+    {
+      "class": "Turn",
+      "name": "cancel",
+      "signature": "async cancel(...)",
+      "page": "cancel",
+      "source": "src/lib.rs",
+      "line": 1365
+    },
+    {
+      "class": "Turn",
+      "name": "steer",
+      "signature": "async steer(...)",
+      "page": "steer",
+      "source": "src/lib.rs",
+      "line": 1368
+    },
+    {
+      "class": "Turn",
+      "name": "next_event",
+      "signature": "async next_event(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1420
+    },
+    {
+      "class": "Turn",
+      "name": "try_next_event",
+      "signature": "try_next_event(...)",
+      "page": "streaming",
+      "source": "src/lib.rs",
+      "line": 1437
+    },
+    {
+      "class": "TurnControl",
+      "name": "state",
+      "signature": "state(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 1373
+    },
+    {
+      "class": "TurnControl",
+      "name": "id",
+      "signature": "id(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 1403
+    },
+    {
+      "class": "TurnControl",
+      "name": "is_finished",
+      "signature": "is_finished(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 1406
+    },
+    {
+      "class": "TurnControl",
+      "name": "result",
+      "signature": "async result(...)",
+      "page": "rust-advanced",
+      "source": "src/lib.rs",
+      "line": 1409
+    },
+    {
+      "class": "TurnControl",
+      "name": "cancel",
+      "signature": "async cancel(...)",
+      "page": "cancel",
+      "source": "src/lib.rs",
+      "line": 1455
+    },
+    {
+      "class": "TurnControl",
+      "name": "steer",
+      "signature": "async steer(...)",
+      "page": "steer",
+      "source": "src/lib.rs",
+      "line": 1458
+    },
+    {
+      "class": "TurnOutcome",
+      "name": "stop_reason",
+      "signature": "stop_reason(...)",
+      "page": "errors",
+      "source": "src/lib.rs",
+      "line": 741
+    }
+  ],
+  "node": [
+    {
+      "class": "Agent",
+      "name": "spawn",
+      "signature": "static spawn(options: SpawnOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 88
+    },
+    {
+      "class": "Agent",
+      "name": "codex",
+      "signature": "static codex(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 89
+    },
+    {
+      "class": "Agent",
+      "name": "claude",
+      "signature": "static claude(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 90
+    },
+    {
+      "class": "Agent",
+      "name": "opencode",
+      "signature": "static opencode(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 91
+    },
+    {
+      "class": "Agent",
+      "name": "gemini",
+      "signature": "static gemini(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 92
+    },
+    {
+      "class": "Agent",
+      "name": "qwen",
+      "signature": "static qwen(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 93
+    },
+    {
+      "class": "Agent",
+      "name": "kimi",
+      "signature": "static kimi(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 94
+    },
+    {
+      "class": "Agent",
+      "name": "copilot",
+      "signature": "static copilot(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 95
+    },
+    {
+      "class": "Agent",
+      "name": "cursor",
+      "signature": "static cursor(options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 96
+    },
+    {
+      "class": "Agent",
+      "name": "command",
+      "signature": "static command(executable: string, options?: PresetOptions): Promise<Agent>",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 97
+    },
+    {
+      "class": "Agent",
+      "name": "available",
+      "signature": "static available(): { id: AgentKind; name: string }[]",
+      "page": "install",
+      "source": "npm/index.d.ts",
+      "line": 98
+    },
+    {
+      "class": "Agent",
+      "name": "install",
+      "signature": "static install(agent: AgentKind, options?: { offline?: boolean }): Promise<{ agent: AgentKind; version: string; launcher: string; cached: boolean }>",
+      "page": "install",
+      "source": "npm/index.d.ts",
+      "line": 99
+    },
+    {
+      "class": "Agent",
+      "name": "info",
+      "signature": "readonly info: InitializeInfo",
+      "page": "agents",
+      "source": "npm/index.d.ts",
+      "line": 100
+    },
+    {
+      "class": "Agent",
+      "name": "capabilities",
+      "signature": "readonly capabilities: Capabilities",
+      "page": "capabilities",
+      "source": "npm/index.d.ts",
+      "line": 101
+    },
+    {
+      "class": "Agent",
+      "name": "authentication",
+      "signature": "readonly authentication: AuthenticationState",
+      "page": "auth",
+      "source": "npm/index.d.ts",
+      "line": 102
+    },
+    {
+      "class": "Agent",
+      "name": "authMethods",
+      "signature": "readonly authMethods: AuthMethod[]",
+      "page": "auth",
+      "source": "npm/index.d.ts",
+      "line": 103
+    },
+    {
+      "class": "Agent",
+      "name": "pendingInteractions",
+      "signature": "readonly pendingInteractions: Interaction[]",
+      "page": "interactions",
+      "source": "npm/index.d.ts",
+      "line": 104
+    },
+    {
+      "class": "Agent",
+      "name": "closed",
+      "signature": "readonly closed: boolean",
+      "page": "lifecycle",
+      "source": "npm/index.d.ts",
+      "line": 105
+    },
+    {
+      "class": "Agent",
+      "name": "stderr",
+      "signature": "readonly stderr: string",
+      "page": "auth",
+      "source": "npm/index.d.ts",
+      "line": 106
+    },
+    {
+      "class": "Agent",
+      "name": "session",
+      "signature": "session(options?: string | SessionOptions): Promise<Session>",
+      "page": "sessions",
+      "source": "npm/index.d.ts",
+      "line": 107
+    },
+    {
+      "class": "Agent",
+      "name": "resume",
+      "signature": "resume(id: string, options?: string | SessionOptions): Promise<Session>",
+      "page": "resume",
+      "source": "npm/index.d.ts",
+      "line": 108
+    },
+    {
+      "class": "Agent",
+      "name": "listSessions",
+      "signature": "listSessions(options?: { cwd?: string; cursor?: string }): Promise<{ sessions: { sessionId: string; cwd: string; [key: string]: unknown }[]; nextCursor?: string }>",
+      "page": "resume",
+      "source": "npm/index.d.ts",
+      "line": 109
+    },
+    {
+      "class": "Agent",
+      "name": "authenticate",
+      "signature": "authenticate(methodId: string): Promise<JsonObject>",
+      "page": "auth",
+      "source": "npm/index.d.ts",
+      "line": 110
+    },
+    {
+      "class": "Agent",
+      "name": "shutdown",
+      "signature": "shutdown(): Promise<void>",
+      "page": "lifecycle",
+      "source": "npm/index.d.ts",
+      "line": 111
+    },
+    {
+      "class": "Agent",
+      "name": "asyncDispose",
+      "signature": "[Symbol.asyncDispose](): Promise<void>",
+      "page": "lifecycle",
+      "source": "npm/index.d.ts",
+      "line": 112
+    },
+    {
+      "class": "SdkError",
+      "name": "constructor",
+      "signature": "constructor(message: string, code: string, details?: unknown, cause?: unknown)",
+      "page": "errors",
+      "source": "npm/index.d.ts",
+      "line": 82
+    },
+    {
+      "class": "SdkError",
+      "name": "code",
+      "signature": "readonly code: string",
+      "page": "errors",
+      "source": "npm/index.d.ts",
+      "line": 83
+    },
+    {
+      "class": "Session",
+      "name": "id",
+      "signature": "readonly id: string",
+      "page": "sessions",
+      "source": "npm/index.d.ts",
+      "line": 116
+    },
+    {
+      "class": "Session",
+      "name": "state",
+      "signature": "readonly state: State",
+      "page": "interactions",
+      "source": "npm/index.d.ts",
+      "line": 117
+    },
+    {
+      "class": "Session",
+      "name": "settings",
+      "signature": "readonly settings: SessionSettings",
+      "page": "settings",
+      "source": "npm/index.d.ts",
+      "line": 118
+    },
+    {
+      "class": "Session",
+      "name": "models",
+      "signature": "readonly models: ModelList",
+      "page": "models",
+      "source": "npm/index.d.ts",
+      "line": 119
+    },
+    {
+      "class": "Session",
+      "name": "usage",
+      "signature": "readonly usage: JsonObject | null",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 120
+    },
+    {
+      "class": "Session",
+      "name": "plan",
+      "signature": "readonly plan: JsonObject | null",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 121
+    },
+    {
+      "class": "Session",
+      "name": "commands",
+      "signature": "readonly commands: { name: string; description: string; [key: string]: unknown }[]",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 122
+    },
+    {
+      "class": "Session",
+      "name": "queue",
+      "signature": "readonly queue: string[]",
+      "page": "queue",
+      "source": "npm/index.d.ts",
+      "line": 123
+    },
+    {
+      "class": "Session",
+      "name": "pendingInteractions",
+      "signature": "readonly pendingInteractions: Interaction[]",
+      "page": "interactions",
+      "source": "npm/index.d.ts",
+      "line": 124
+    },
+    {
+      "class": "Session",
+      "name": "prompt",
+      "signature": "prompt(input: Input): Promise<Reply>",
+      "page": "sessions",
+      "source": "npm/index.d.ts",
+      "line": 125
+    },
+    {
+      "class": "Session",
+      "name": "start",
+      "signature": "start(input: Input): Promise<Turn>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 126
+    },
+    {
+      "class": "Session",
+      "name": "enqueue",
+      "signature": "enqueue(input: Input): Promise<Turn>",
+      "page": "queue",
+      "source": "npm/index.d.ts",
+      "line": 127
+    },
+    {
+      "class": "Session",
+      "name": "compact",
+      "signature": "compact(): Promise<Turn>",
+      "page": "compact",
+      "source": "npm/index.d.ts",
+      "line": 128
+    },
+    {
+      "class": "Session",
+      "name": "command",
+      "signature": "command(name: string, args?: string): Promise<Turn>",
+      "page": "compact",
+      "source": "npm/index.d.ts",
+      "line": 129
+    },
+    {
+      "class": "Session",
+      "name": "setModel",
+      "signature": "setModel(id: string): Promise<void>",
+      "page": "models",
+      "source": "npm/index.d.ts",
+      "line": 130
+    },
+    {
+      "class": "Session",
+      "name": "setMode",
+      "signature": "setMode(id: string): Promise<unknown>",
+      "page": "settings",
+      "source": "npm/index.d.ts",
+      "line": 131
+    },
+    {
+      "class": "Session",
+      "name": "setThinkingEffort",
+      "signature": "setThinkingEffort(effort: string): Promise<void>",
+      "page": "settings",
+      "source": "npm/index.d.ts",
+      "line": 132
+    },
+    {
+      "class": "Session",
+      "name": "setApprovalMode",
+      "signature": "setApprovalMode(mode: string): Promise<void>",
+      "page": "settings",
+      "source": "npm/index.d.ts",
+      "line": 133
+    },
+    {
+      "class": "Session",
+      "name": "setConfig",
+      "signature": "setConfig(id: string, value: string): Promise<unknown>",
+      "page": "settings",
+      "source": "npm/index.d.ts",
+      "line": 134
+    },
+    {
+      "class": "Session",
+      "name": "cancel",
+      "signature": "cancel(): Promise<void>",
+      "page": "cancel",
+      "source": "npm/index.d.ts",
+      "line": 135
+    },
+    {
+      "class": "Session",
+      "name": "cancelAll",
+      "signature": "cancelAll(): Promise<void>",
+      "page": "cancel",
+      "source": "npm/index.d.ts",
+      "line": 136
+    },
+    {
+      "class": "Session",
+      "name": "clearQueue",
+      "signature": "clearQueue(): Promise<void>",
+      "page": "queue",
+      "source": "npm/index.d.ts",
+      "line": 137
+    },
+    {
+      "class": "Session",
+      "name": "close",
+      "signature": "close(): Promise<void>",
+      "page": "lifecycle",
+      "source": "npm/index.d.ts",
+      "line": 138
+    },
+    {
+      "class": "Session",
+      "name": "asyncDispose",
+      "signature": "[Symbol.asyncDispose](): Promise<void>",
+      "page": "lifecycle",
+      "source": "npm/index.d.ts",
+      "line": 139
+    },
+    {
+      "class": "Turn",
+      "name": "id",
+      "signature": "readonly id: string",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 143
+    },
+    {
+      "class": "Turn",
+      "name": "state",
+      "signature": "readonly state: State",
+      "page": "interactions",
+      "source": "npm/index.d.ts",
+      "line": 144
+    },
+    {
+      "class": "Turn",
+      "name": "result",
+      "signature": "result(): Promise<TurnOutcome>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 145
+    },
+    {
+      "class": "Turn",
+      "name": "steer",
+      "signature": "steer(input: string): Promise<JsonObject>",
+      "page": "steer",
+      "source": "npm/index.d.ts",
+      "line": 146
+    },
+    {
+      "class": "Turn",
+      "name": "cancel",
+      "signature": "cancel(): Promise<void>",
+      "page": "cancel",
+      "source": "npm/index.d.ts",
+      "line": 147
+    },
+    {
+      "class": "Turn",
+      "name": "nextEvent",
+      "signature": "nextEvent(): Promise<Event | null>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 148
+    },
+    {
+      "class": "Turn",
+      "name": "next",
+      "signature": "next(): Promise<IteratorResult<Event>>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 150
+    },
+    {
+      "class": "Turn",
+      "name": "return",
+      "signature": "return(): Promise<IteratorResult<Event>>",
+      "page": "cancel",
+      "source": "npm/index.d.ts",
+      "line": 152
+    }
+  ],
+  "python": [
+    {
+      "class": "Agent",
+      "name": "spawn",
+      "signature": "async spawn(cls, *, agent: str | None=None, executable: str | None=None, args: list[str] | None=None, env: dict[str, str] | None=None, offline: bool=False, model: str …",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 158
+    },
+    {
+      "class": "Agent",
+      "name": "codex",
+      "signature": "async codex(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 196
+    },
+    {
+      "class": "Agent",
+      "name": "claude",
+      "signature": "async claude(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 200
+    },
+    {
+      "class": "Agent",
+      "name": "opencode",
+      "signature": "async opencode(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 204
+    },
+    {
+      "class": "Agent",
+      "name": "gemini",
+      "signature": "async gemini(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 208
+    },
+    {
+      "class": "Agent",
+      "name": "qwen",
+      "signature": "async qwen(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 212
+    },
+    {
+      "class": "Agent",
+      "name": "kimi",
+      "signature": "async kimi(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 216
+    },
+    {
+      "class": "Agent",
+      "name": "copilot",
+      "signature": "async copilot(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 220
+    },
+    {
+      "class": "Agent",
+      "name": "cursor",
+      "signature": "async cursor(cls, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 224
+    },
+    {
+      "class": "Agent",
+      "name": "command",
+      "signature": "async command(cls, executable: str, **options: Any)",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 228
+    },
+    {
+      "class": "Agent",
+      "name": "available",
+      "signature": "available()",
+      "page": "install",
+      "source": "python/acp_py/__init__.py",
+      "line": 232
+    },
+    {
+      "class": "Agent",
+      "name": "install",
+      "signature": "async install(agent: str, *, offline: bool=False)",
+      "page": "install",
+      "source": "python/acp_py/__init__.py",
+      "line": 236
+    },
+    {
+      "class": "Agent",
+      "name": "info",
+      "signature": "info",
+      "page": "agents",
+      "source": "python/acp_py/__init__.py",
+      "line": 240
+    },
+    {
+      "class": "Agent",
+      "name": "capabilities",
+      "signature": "capabilities",
+      "page": "capabilities",
+      "source": "python/acp_py/__init__.py",
+      "line": 244
+    },
+    {
+      "class": "Agent",
+      "name": "authentication",
+      "signature": "authentication",
+      "page": "auth",
+      "source": "python/acp_py/__init__.py",
+      "line": 248
+    },
+    {
+      "class": "Agent",
+      "name": "auth_methods",
+      "signature": "auth_methods",
+      "page": "auth",
+      "source": "python/acp_py/__init__.py",
+      "line": 252
+    },
+    {
+      "class": "Agent",
+      "name": "pending_interactions",
+      "signature": "pending_interactions",
+      "page": "interactions",
+      "source": "python/acp_py/__init__.py",
+      "line": 256
+    },
+    {
+      "class": "Agent",
+      "name": "closed",
+      "signature": "closed",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 260
+    },
+    {
+      "class": "Agent",
+      "name": "stderr",
+      "signature": "stderr",
+      "page": "auth",
+      "source": "python/acp_py/__init__.py",
+      "line": 264
+    },
+    {
+      "class": "Agent",
+      "name": "session",
+      "signature": "async session(self, cwd: str | os.PathLike[str] | None=None, *, model: str | None=None, queue_capacity: int | None=None, mcp_servers: list[Json] | None=None, meta: Jso…",
+      "page": "sessions",
+      "source": "python/acp_py/__init__.py",
+      "line": 267
+    },
+    {
+      "class": "Agent",
+      "name": "resume",
+      "signature": "async resume(self, id: str, cwd: str | os.PathLike[str] | None=None, *, model: str | None=None, queue_capacity: int | None=None, mcp_servers: list[Json] | None=None, m…",
+      "page": "resume",
+      "source": "python/acp_py/__init__.py",
+      "line": 274
+    },
+    {
+      "class": "Agent",
+      "name": "list_sessions",
+      "signature": "async list_sessions(self, *, cwd: str | os.PathLike[str] | None=None, cursor: str | None=None)",
+      "page": "resume",
+      "source": "python/acp_py/__init__.py",
+      "line": 283
+    },
+    {
+      "class": "Agent",
+      "name": "authenticate",
+      "signature": "async authenticate(self, method_id: str)",
+      "page": "auth",
+      "source": "python/acp_py/__init__.py",
+      "line": 286
+    },
+    {
+      "class": "Agent",
+      "name": "shutdown",
+      "signature": "async shutdown(self)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 289
+    },
+    {
+      "class": "Agent",
+      "name": "__aenter__",
+      "signature": "async __aenter__(self)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 292
+    },
+    {
+      "class": "Agent",
+      "name": "__aexit__",
+      "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 295
+    },
+    {
+      "class": "Session",
+      "name": "id",
+      "signature": "id",
+      "page": "sessions",
+      "source": "python/acp_py/__init__.py",
+      "line": 321
+    },
+    {
+      "class": "Session",
+      "name": "state",
+      "signature": "state",
+      "page": "interactions",
+      "source": "python/acp_py/__init__.py",
+      "line": 325
+    },
+    {
+      "class": "Session",
+      "name": "settings",
+      "signature": "settings",
+      "page": "settings",
+      "source": "python/acp_py/__init__.py",
+      "line": 329
+    },
+    {
+      "class": "Session",
+      "name": "models",
+      "signature": "models",
+      "page": "models",
+      "source": "python/acp_py/__init__.py",
+      "line": 334
+    },
+    {
+      "class": "Session",
+      "name": "usage",
+      "signature": "usage",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 339
+    },
+    {
+      "class": "Session",
+      "name": "plan",
+      "signature": "plan",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 343
+    },
+    {
+      "class": "Session",
+      "name": "commands",
+      "signature": "commands",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 347
+    },
+    {
+      "class": "Session",
+      "name": "queue",
+      "signature": "queue",
+      "page": "queue",
+      "source": "python/acp_py/__init__.py",
+      "line": 351
+    },
+    {
+      "class": "Session",
+      "name": "pending_interactions",
+      "signature": "pending_interactions",
+      "page": "interactions",
+      "source": "python/acp_py/__init__.py",
+      "line": 355
+    },
+    {
+      "class": "Session",
+      "name": "start",
+      "signature": "async start(self, input: Input)",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 358
+    },
+    {
+      "class": "Session",
+      "name": "enqueue",
+      "signature": "async enqueue(self, input: Input)",
+      "page": "queue",
+      "source": "python/acp_py/__init__.py",
+      "line": 361
+    },
+    {
+      "class": "Session",
+      "name": "prompt",
+      "signature": "async prompt(self, input: Input)",
+      "page": "sessions",
+      "source": "python/acp_py/__init__.py",
+      "line": 364
+    },
+    {
+      "class": "Session",
+      "name": "compact",
+      "signature": "async compact(self)",
+      "page": "compact",
+      "source": "python/acp_py/__init__.py",
+      "line": 379
+    },
+    {
+      "class": "Session",
+      "name": "command",
+      "signature": "async command(self, name: str, args: str='')",
+      "page": "compact",
+      "source": "python/acp_py/__init__.py",
+      "line": 382
+    },
+    {
+      "class": "Session",
+      "name": "set_model",
+      "signature": "async set_model(self, id: str)",
+      "page": "models",
+      "source": "python/acp_py/__init__.py",
+      "line": 385
+    },
+    {
+      "class": "Session",
+      "name": "set_mode",
+      "signature": "async set_mode(self, mode: str)",
+      "page": "settings",
+      "source": "python/acp_py/__init__.py",
+      "line": 388
+    },
+    {
+      "class": "Session",
+      "name": "set_thinking_effort",
+      "signature": "async set_thinking_effort(self, effort: str)",
+      "page": "settings",
+      "source": "python/acp_py/__init__.py",
+      "line": 391
+    },
+    {
+      "class": "Session",
+      "name": "set_approval_mode",
+      "signature": "async set_approval_mode(self, mode: str)",
+      "page": "settings",
+      "source": "python/acp_py/__init__.py",
+      "line": 394
+    },
+    {
+      "class": "Session",
+      "name": "set_config",
+      "signature": "async set_config(self, id: str, value: str)",
+      "page": "settings",
+      "source": "python/acp_py/__init__.py",
+      "line": 397
+    },
+    {
+      "class": "Session",
+      "name": "cancel",
+      "signature": "async cancel(self)",
+      "page": "cancel",
+      "source": "python/acp_py/__init__.py",
+      "line": 400
+    },
+    {
+      "class": "Session",
+      "name": "cancel_all",
+      "signature": "async cancel_all(self)",
+      "page": "cancel",
+      "source": "python/acp_py/__init__.py",
+      "line": 403
+    },
+    {
+      "class": "Session",
+      "name": "clear_queue",
+      "signature": "async clear_queue(self)",
+      "page": "queue",
+      "source": "python/acp_py/__init__.py",
+      "line": 406
+    },
+    {
+      "class": "Session",
+      "name": "close",
+      "signature": "async close(self)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 409
+    },
+    {
+      "class": "Session",
+      "name": "__aenter__",
+      "signature": "async __aenter__(self)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 412
+    },
+    {
+      "class": "Session",
+      "name": "__aexit__",
+      "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 415
+    },
+    {
+      "class": "Turn",
+      "name": "id",
+      "signature": "id",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 435
+    },
+    {
+      "class": "Turn",
+      "name": "state",
+      "signature": "state",
+      "page": "interactions",
+      "source": "python/acp_py/__init__.py",
+      "line": 439
+    },
+    {
+      "class": "Turn",
+      "name": "result",
+      "signature": "async result(self)",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 442
+    },
+    {
+      "class": "Turn",
+      "name": "steer",
+      "signature": "async steer(self, text: str)",
+      "page": "steer",
+      "source": "python/acp_py/__init__.py",
+      "line": 445
+    },
+    {
+      "class": "Turn",
+      "name": "cancel",
+      "signature": "async cancel(self)",
+      "page": "cancel",
+      "source": "python/acp_py/__init__.py",
+      "line": 448
+    },
+    {
+      "class": "Turn",
+      "name": "next_event",
+      "signature": "async next_event(self)",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 457
+    },
+    {
+      "class": "Turn",
+      "name": "__aiter__",
+      "signature": "__aiter__(self)",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 490
+    },
+    {
+      "class": "Turn",
+      "name": "__anext__",
+      "signature": "async __anext__(self)",
+      "page": "streaming",
+      "source": "python/acp_py/__init__.py",
+      "line": 493
+    },
+    {
+      "class": "Turn",
+      "name": "__aenter__",
+      "signature": "async __aenter__(self)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 499
+    },
+    {
+      "class": "Turn",
+      "name": "__aexit__",
+      "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
+      "page": "lifecycle",
+      "source": "python/acp_py/__init__.py",
+      "line": 502
+    }
+  ]
+}

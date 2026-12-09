@@ -28,4 +28,7 @@ jobs:
       - run: cargo test --all-targets --locked
       - run: cargo test --doc --locked
       - run: node --test bridge/claude.test.mjs
+      - run: node website/build.mjs
+      - run: node website/check.mjs
+      - run: git diff --exit-code
       - run: cargo package --locked

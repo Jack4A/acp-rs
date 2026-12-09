@@ -2,7 +2,19 @@
 
 An async SDK for local coding agents, with Rust, JavaScript/TypeScript and Python APIs sharing one Rust core. One API for Codex, Claude Code, OpenCode, Gemini, Qwen, Kimi, Copilot, Cursor and custom ACP stdio agents.
 
-[完整示例指南（Rust / TypeScript / Python）](docs/sdk-guide.md)：安装、多轮会话、实时事件、恢复、steer、queue、取消、模型、审批与全部用户 API 索引。
+**Documentation：[在线使用文档](https://jack4a.github.io/acp-rs/) · [完整 Markdown 指南](docs/sdk-guide.md) · [API 索引](docs/sdk-guide.md#api-reference)**
+
+## Install and import
+
+| Language | Install | Import in your code | Registry status |
+| --- | --- | --- | --- |
+| Rust | `cargo add acp-rs@0.1.0` | `use acp_rs::Agent;` | Published on crates.io |
+| Python 3.10+ | `python -m pip install acp-local-py==0.2.0` | `from acp_py import Agent` | Published on PyPI |
+| Node / TypeScript | Build from [acp-ts](https://github.com/Jack4A/acp-ts) | `import { Agent } from '@jack4a/acp-ts';` | npm publication pending |
+
+Python 0.2.0 is a breaking import change: use `acp_py`; the old Python `acp_rs`
+import is removed and no compatibility alias is installed. See the
+[Python quickstart and migration guide](https://github.com/Jack4A/acp-py#quick-start).
 
 Model discovery/switching, custom providers and model registration, thinking effort,
 Plan/Build and approval-mode shortcuts are covered in [usage](docs/usage.md#配置结构化输入与并发).
@@ -10,14 +22,14 @@ Configuration is process-local; unsupported agent capabilities return explicit e
 
 The Rust API, ACP wire types, transport, session routing and bounded queues are implemented here. **Our Rust core and Claude bridge have no official ACP SDK/schema or external ACP adapter dependency.** Native agents manage their own internal dependencies. Claude uses the official **Claude Agent SDK 0.3.322** through a small persistent Node bridge; the SDK owns Claude's native protocol, process controls and permission callbacks. Codex connects directly to app-server; native ACP presets use our ACP client.
 
-Use the SDK from crates.io after its first registry release:
+The Rust crate is published on crates.io:
 
 ```sh
 cargo add acp-rs
 cargo add tokio --features macros,rt-multi-thread
 ```
 
-Or depend on this local checkout while publication is being completed:
+Or depend on a local checkout:
 
 ```toml
 [dependencies]
@@ -55,7 +67,7 @@ try {
 The npm package is [`@jack4a/acp-ts`](https://github.com/Jack4A/acp-ts). It exports an actual SDK for ESM and CommonJS, with
 TypeScript declarations, no CLI entry and no installation script. Published npm
 archives will contain prebuilt native addons; they do not download a Rust CLI.
-Node development and native addon builds live in the independent [acp-ts repository](https://github.com/Jack4A/acp-ts); install the registry package with `npm install @jack4a/acp-ts`.
+Node development and native addon builds live in the independent [acp-ts repository](https://github.com/Jack4A/acp-ts). **The scoped npm package has not been published yet**; follow that repository's source build instructions rather than expecting `npm install @jack4a/acp-ts` to work.
 
 See [Node SDK usage and verification](docs/node-sdk.md) and
 [registry publication](docs/releasing.md).
@@ -167,4 +179,4 @@ See the [model/settings acceptance record](docs/model-settings-results.json) for
 
 Claude's current architecture and measured wrapper overhead: [Claude Agent SDK integration](docs/claude-agent-sdk.md). Older zero-vendor-SDK results are historical records, not the current Claude path.
 
-Documentation: [API usage](docs/usage.md), [architecture](docs/design.md), [verification](docs/testing.md), [document index](docs/README.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under MIT OR Apache-2.0; this project is independent of the agent vendors and the official ACP SDK.
+Documentation: [online guide](https://jack4a.github.io/acp-rs/), [website sources](website/README.md), [API usage](docs/usage.md), [architecture](docs/design.md), [verification](docs/testing.md), [document index](docs/README.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under MIT OR Apache-2.0; this project is independent of the agent vendors and the official ACP SDK.

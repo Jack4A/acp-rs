@@ -1,5 +1,7 @@
 # Python SDK
 
+[在线使用文档](https://jack4a.github.io/acp-rs/) · [Python 快速开始](https://github.com/Jack4A/acp-py#quick-start)
+
 Distribution: [`acp-local-py`](https://github.com/Jack4A/acp-py); import: `acp_py`. The PyO3 extension calls the same Rust
 engine as Rust/Node, with asyncio futures backed by Tokio. No Python ACP
 package, CLI wrapper or HTTP service. Python runtime dependencies are stdlib and
@@ -22,13 +24,17 @@ python3.12 -m venv .venv
 Activate the venv first, or set `VIRTUAL_ENV` for `maturin develop`.
 `maturin build --release --out dist` builds a standalone wheel. Install it with
 `python -m pip install dist/<wheel>.whl`; matching wheels require no Rust compiler
-or maturin. Registry installation: `pip install acp-local-py`. Source distributions do
+or maturin. Registry installation: `pip install acp-local-py==0.2.0`. Source distributions do
 require a Rust toolchain, maturin build dependency and network access to the pinned acp-rs Git revision.
 
-The extension uses CPython's stable ABI (`cp310-abi3`). Local tests cover macOS
-ARM64 and Python 3.12/3.13 with the **same wheel**. CI is prepared for macOS and
-glibc Linux x64/arm64; it has not run remotely. Python 3.10/3.11 are compatible
-targets, not locally tested. Windows, PyPy, musl and free-threaded builds are not
+**Python 0.2.0 migration:** use `from acp_py import Agent`. The old Python `acp_rs`
+import was removed and no compatibility alias is installed. Rust applications
+continue to use `use acp_rs::Agent;`.
+
+The extension uses CPython's stable ABI (`cp310-abi3`). The release workflow
+builds and tests macOS/glibc Linux wheels on x64 and arm64. Local publication
+checks also cover installer imports and deterministic SDK tests. Python 3.10/3.11
+are compatibility targets. Windows, PyPy, musl and free-threaded builds are not
 claimed in this version.
 
 ## Start, stream and resume

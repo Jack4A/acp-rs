@@ -1,0 +1,15 @@
+{
+  "versions": {
+    "rust": "0.1.0",
+    "python": "0.2.0",
+    "node": "0.1.0（源码构建）"
+  },
+  "revision": "main · 2026-12-10",
+  "pages": 28,
+  "examples": 153,
+  "api": {
+    "rust": 134,
+    "node": 59,
+    "python": 61
+  }
+}

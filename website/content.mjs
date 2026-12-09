@@ -1,0 +1,973 @@
+// One source for the documentation website and downloadable Markdown guide.
+const p = (text) => ({ type: 'text', text });
+const note = (text) => ({ type: 'note', text });
+const table = (headers, rows) => ({ type: 'table', headers, rows });
+const code = (title, rust, node, python, full = false) => ({ type: 'code', title, samples: { rust, node, python }, full });
+const shell = (title, text) => ({ type: 'shell', title, text });
+const section = (id, title, ...blocks) => ({ id, title, blocks });
+const page = (id, group, title, description, sections) => ({ id, group, title, description, sections });
+export const meta = { name: 'acp-rs', version: '0.2.0', versions: { rust: '0.1.0', python: '0.2.0', node: '0.1.0（源码构建）' }, revision: 'main · 2026-12-10', date: '2026-12-10', repository: 'https://github.com/Jack4A/acp-rs', languages: ['rust','node','python'] };
+export const pages = [
+page('overview','开始使用','把本地 Agent，接入你的应用','一个异步 SDK，三种语言。同一套 Session、实时事件与控制接口。',[
+section('mental-model','Agent · Session · Turn',
+p('Agent 管理与本地 Agent 的连接和进程。Session 是一段有原生 ID 的独立对话；同一 Session 保留多轮上下文。Turn 是其中一轮执行，负责事件流、steer、取消和最终结果。'),
+table(['对象','你用它做什么','生命周期'],[['Agent','选择 Codex / Claude / OpenCode，准备运行时，处理交互','应用连接 → shutdown'],['Session','保存上下文、切换设置、排队后续输入','新建或 resume → close（能力允许时）'],['Turn','消费实时输出，追加要求，取消并等待结果','start / enqueue → result']]),
+note('Rust acp-rs 0.1.0 已发布到 crates.io，Python acp-local-py 0.2.0 已发布到 PyPI。Python 0.2.0 只使用 acp_py，旧 acp_rs 导入已删除；Rust 仍使用 acp_rs。Node @jack4a/acp-ts 尚未发布到 npm，以下 Node 示例在发布前使用源码构建。')),
+section('tour','从一段对话开始',code('最小调用',
+`let reply = session.prompt("解释这个项目").await?;
+println!("{}", reply.text);
+println!("{}", session.id());`,
+`const reply = await session.prompt("解释这个项目");
+console.log(reply.text);
+console.log(session.id);`,
+`reply = await session.prompt("解释这个项目")
+print(reply.text)
+print(session.id)`),
+p('先阅读「安装与准备」和「快速开始」。后续片段默认位于异步函数内，并已持有 agent、session 和 cwd；代码示例相互独立，不要求按页面顺序执行。需要登录或真实模型的例子会调用你配置的原生 Agent。')),
+section('scope','这份指南覆盖什么',p('覆盖当前 SDK 的启动、安装、会话、多轮、恢复、流式事件、排队、steer、取消、compact、模型与 Provider、配置、结构化输入、MCP、审批、问题、认证、并发、清理和错误处理。API 索引列出语言绑定差异。'),p('Rust 自行实现 ACP 客户端；Codex 走 app-server，Claude 通过官方 Claude Agent SDK 的 Node 桥，其余预设走原生 ACP。Node/Python 使用进程内原生扩展共用 Rust 核心。SDK 没有 HTTP 网关、分布式调度或业务任务数据库。'))]),
+page('install','开始使用','安装与准备','安装 SDK、准备 Agent 运行时、使用已有登录，是三个不同步骤。',[
+section('requirements','环境要求',table(['用途','要求'],[['Rust 源码构建','Rust 1.88+，Tokio 1'],['Node / TypeScript','Node 22.19+；源码构建还需要 Rust；声明使用 TypeScript 5.2+'],['Python','CPython 3.10+；源码构建需要 Rust 与 maturin；已有匹配 wheel 可直接安装'],['本地验收范围','macOS ARM64；其他平台的 CI 配置不等于已在本机验收'],['Agent','可用原生登录或 Provider 凭据；Claude 桥还需要 Node.js']]),note('Rust crate 是 acp-rs，npm 包是 @jack4a/acp-ts，Python 发行包是 acp-local-py；Rust 导入名是 acp_rs，Python 导入名是 acp_py。cargo add 引入 Rust 库；cargo install 安装可选 agent-acp 准备工具。npm 包是可 import 的 SDK，不是 Rust CLI 下载器。')),
+section('registry-install','安装已发布版本',
+table(['语言','当前可用版本','代码导入名'],[['Rust','acp-rs 0.1.0 · crates.io','acp_rs'],['Python','acp-local-py 0.2.0 · PyPI','acp_py'],['Node / TypeScript','@jack4a/acp-ts · npm 尚未发布','@jack4a/acp-ts（源码构建）']]),
+code('复制安装命令',
+`# 终端命令：在 Rust 业务项目中执行
+cargo add acp-rs@0.1.0
+cargo add tokio@1 --features macros,rt-multi-thread`,
+`# npm 尚未发布，先从源码构建
+# 需要 Rust 1.88+ 和 Node.js 22.19+
+git clone https://github.com/Jack4A/acp-ts.git
+cd acp-ts
+npm ci --ignore-scripts
+npm run build
+
+# 再在业务项目中安装本地包
+cd /path/to/your-app
+npm install /path/to/acp-ts`,
+`# CPython 3.10+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install acp-local-py==0.2.0
+
+# 验证安装（应输出 0.2.0）
+python -c "import acp_py; print(acp_py.__version__)"`),
+note('升级 Python 0.1.0 时，请将所有 from acp_rs import ... 改为 from acp_py import ...。0.2.0 已移除旧导入，不安装兼容别名。Rust 代码不受影响，仍用 use acp_rs::Agent。')),
+section('source-install','从源码安装',code('在业务项目中引入',
+`# 终端命令，在你的业务项目目录执行
+cargo add acp-rs --path /path/to/acp-rs
+cargo add tokio@1 --features macros,rt-multi-thread`,
+`# 先在 SDK 源码目录构建
+cd /path/to/acp-ts
+npm ci --ignore-scripts
+npm run build
+
+# 再进入业务项目
+cd /path/to/your-app
+npm install /path/to/acp-ts`,
+`# 在你的业务项目目录创建环境
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install /path/to/acp-py`),
+note('这里的 /path/to/acp-rs、/path/to/acp-ts、/path/to/acp-py 分别是对应仓库的 checkout。代码与原生 .node / .so 必须同版；修改绑定后重新构建并安装。')),
+section('prepare','准备或离线检查运行时',code('显式准备',
+`use acp_rs::AgentKind;
+for kind in AgentKind::ALL {
+    println!("{} {}", kind.id(), kind.name());
+}
+let installed = AgentKind::Codex.install().await?;
+println!("{}", installed.version);
+let prepared = Agent::codex().prepare().await?;
+let connection = prepared.offline(true).spawn().await?;
+connection.shutdown().await?;`,
+`console.table(Agent.available());
+const installed = await Agent.install("codex");
+console.log(installed.version);
+const connection = await Agent.codex({ offline: true });
+await connection.shutdown();`,
+`print(Agent.available())
+installed = await Agent.install("codex")
+print(installed["version"])
+async with await Agent.codex(offline=True):
+    pass`),
+p('启动预设时先使用已有可执行文件，缺少时准备固定版本的运行时。offline 只允许已有程序或缓存，缺少时明确报错。安装不会替你完成账号登录。'),
+shell('可选交互式准备工具（在 SDK 根目录）',`./install.sh
+# 或明确选择，不弹交互菜单
+./install.sh codex claude opencode
+agent-acp setup opencode --offline`))]),
+page('quickstart','开始使用','快速开始','可作为应用入口的完整示例：启动、两轮对话、实时输出、清理。',[
+section('complete','完整示例',code('保存后运行',
+`use acp_rs::Agent;
+
+#[tokio::main]
+async fn main() -> acp_rs::Result<()> {
+    let agent = Agent::codex().spawn().await?;
+    let cwd = std::env::current_dir().unwrap();
+    let work = async {
+        let session = agent.session(&cwd).await?;
+        println!("session_id={}", session.id());
+        println!("{}", session.prompt("解释这个项目").await?.text);
+        println!("{}", session.prompt("重点说说错误处理").await?.text);
+        let mut turn = session.start("列出三个改进建议").await?;
+        while let Some(event) = turn.next_event().await? {
+            if let Some(text) = event.text() { print!("{text}"); }
+        }
+        println!("{:?}", turn.result().await?);
+        Ok::<(), acp_rs::Error>(())
+    }.await;
+    let cleanup = agent.shutdown().await;
+    work?;
+    cleanup
+}`,
+`import { Agent } from "@jack4a/acp-ts";
+
+const agent = await Agent.codex();
+try {
+  const session = await agent.session(process.cwd());
+  console.log("session_id=", session.id);
+  console.log((await session.prompt("解释这个项目")).text);
+  console.log((await session.prompt("重点说说错误处理")).text);
+  const turn = await session.start("列出三个改进建议");
+  for await (const event of turn) {
+    if (event.text) process.stdout.write(event.text);
+  }
+  console.log(await turn.result());
+} finally {
+  await agent.shutdown();
+}`,
+`import asyncio
+from acp_py import Agent
+
+async def main():
+    async with await Agent.codex() as agent:
+        session = await agent.session()
+        print("session_id=", session.id)
+        print((await session.prompt("解释这个项目")).text)
+        print((await session.prompt("重点说说错误处理")).text)
+        async with await session.start("列出三个改进建议") as turn:
+            async for event in turn:
+                if event.text:
+                    print(event.text, end="", flush=True)
+            print(await turn.result())
+
+asyncio.run(main())`,true)),
+section('run','运行与替换 Agent',shell('分别运行对应文件',`# Rust：src/main.rs
+cargo run
+# Node：main.mjs
+node main.mjs
+# Python：main.py（已激活安装 SDK 的环境）
+python main.py`),p('将 codex 换成 claude 或 opencode 可使用相同的会话接口。其他预设见「选择 Agent」。没有默认任务 token 或轮数限制；应用负责自己的业务超时与成本策略。'))]),
+page('agents','开始使用','选择与启动 Agent','使用预设，或连接已有的 ACP stdio 程序。',[
+section('presets','八种内置预设',code('按名称启动',
+`use acp_rs::AgentKind;
+let selected: AgentKind = "opencode".parse()?;
+let connection = selected.builder().spawn().await?;
+println!("{:?}", connection.info());
+connection.shutdown().await?;`,
+`const connection = await Agent.spawn({ agent: "opencode" });
+console.log(connection.info);
+await connection.shutdown();`,
+`async with await Agent.spawn(agent="opencode") as connection:
+    print(connection.info)`),
+table(['预设','连接路径','本仓库记录的验收范围'],[['codex','原生 app-server','多轮 / 恢复 / 事件 / 权限 / 取消 / compact / steer'],['claude','官方 Claude Agent SDK + Node 桥','多轮 / 恢复 / 事件 / 权限 / 取消 / compact / steer'],['opencode','原生 ACP','多轮 / 恢复 / 事件 / 权限 / 取消 / compact；固定验收版不支持 steer'],['gemini · qwen · kimi · copilot · cursor','原生 ACP 预设','安装 / 握手记录；不能当作所有真实模型流程已验收']]),
+p('每个名称都有同名工厂：Rust Agent::claude()，Node Agent.claude()，Python await Agent.claude()。能力以实际握手为准，第三方新版本不自动继承旧验收结论。')),
+section('custom','自定义命令、参数和环境',code('连接自己的 ACP 程序',
+`let connection = Agent::command("my-agent")
+    .args(["acp", "--profile", "dev"])
+    .env("LOG_LEVEL", "info")
+    .spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.command("my-agent", {
+  args: ["acp", "--profile", "dev"],
+  env: { LOG_LEVEL: "info" },
+});
+await connection.shutdown();`,
+`async with await Agent.command(
+    "my-agent", args=["acp", "--profile", "dev"],
+    env={"LOG_LEVEL": "info"},
+):
+    pass`),
+p('程序与参数分开传入，不走 shell。环境只影响该子进程。自定义 command 不自动安装程序，也不把任意 CLI 的文本输出自动转换成 ACP。')),
+section('executable','指定已有原生 CLI',code('保留预设的启动协议',
+`let connection = Agent::opencode()
+    .executable("/opt/bin/opencode")
+    .offline(true).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.opencode({
+  executable: "/opt/bin/opencode", offline: true,
+});
+await connection.shutdown();`,
+`async with await Agent.opencode(
+    executable="/opt/bin/opencode", offline=True,
+):
+    pass`),note('指定 Codex/Claude 原生可执行文件时使用对应预设的 executable，而不是 Agent.command；两者的原生协议不同。'))]),
+page('sessions','会话与执行','多轮对话与会话参数','同一 Session 保留上下文；不同 Session 相互隔离。',[
+section('multi-turn','连续对话',code('同一原生会话',
+`session.prompt("记住代号 BLUE-42").await?;
+println!("{}", session.prompt("代号是什么？").await?.text);
+println!("{}", session.id());`,
+`await session.prompt("记住代号 BLUE-42");
+console.log((await session.prompt("代号是什么？")).text);
+console.log(session.id);`,
+`await session.prompt("记住代号 BLUE-42")
+print((await session.prompt("代号是什么？")).text)
+print(session.id)`)),
+section('options','新建时设置工作目录与队列容量',code('SessionOptions',
+`use acp_rs::SessionOptions;
+let mut options = SessionOptions::new(cwd);
+options.queue_capacity = 8;
+let scoped = agent.session_with(options).await?;
+println!("{}", scoped.id());`,
+`const scoped = await agent.session({ cwd, queueCapacity: 8 });
+console.log(scoped.id);`,
+`scoped = await agent.session(cwd, queue_capacity=8)
+print(scoped.id)`),p('默认 FIFO 容量是 32。cwd 传项目根目录，不是 SDK 安装目录。构造器上的模型/模式默认值只作用于新会话；恢复时保留 Agent 的真实配置，除非显式选择。')),
+section('reply','读取完整结果',code('正文和原生 stop reason',
+`let reply = session.prompt("给出检查清单").await?;
+println!("{}", reply.text);
+println!("{:?}", reply.response.stop_reason);`,
+`const reply = await session.prompt("给出检查清单");
+console.log(reply.text, reply.stopReason, reply.response);`,
+`reply = await session.prompt("给出检查清单")
+print(reply.text, reply.stop_reason, reply.response)`),p('prompt 自动收集正文，不把思考或工具输出拼进答案。需要实时 UI 时改用 start；同一 Session 忙时再次 start/prompt 返回 Busy，要排队请显式使用 enqueue。'))]),
+page('resume','会话与执行','保存 ID 与恢复会话','resume 使用 Agent 的原生 Session / Thread ID。',[
+section('persist','保存与重新恢复',code('跨连接恢复',
+`let id = session.id().to_string();
+std::fs::write("session-id.txt", &id).map_err(|e| acp_rs::Error::Io(e.to_string()))?;
+agent.shutdown().await?;
+let restarted = Agent::codex().spawn().await?;
+let saved = std::fs::read_to_string("session-id.txt").map_err(|e| acp_rs::Error::Io(e.to_string()))?;
+let restored = restarted.resume(saved.trim(), cwd).await?;
+println!("{}", restored.prompt("继续刚才的工作").await?.text);
+restarted.shutdown().await?;`,
+`const { writeFile, readFile } = await import("node:fs/promises");
+await writeFile("session-id.txt", session.id);
+await agent.shutdown();
+const restarted = await Agent.codex();
+try {
+  const id = (await readFile("session-id.txt", "utf8")).trim();
+  const restored = await restarted.resume(id, cwd);
+  console.log((await restored.prompt("继续刚才的工作")).text);
+} finally { await restarted.shutdown(); }`,
+`from pathlib import Path
+Path("session-id.txt").write_text(session.id)
+await agent.shutdown()
+async with await Agent.codex() as restarted:
+    saved = Path("session-id.txt").read_text().strip()
+    restored = await restarted.resume(saved, cwd)
+    print((await restored.prompt("继续刚才的工作")).text)`),
+note('沿用相同 Agent、账号/profile、Provider 定义及工作区。不存在的 ID 会报错；SDK 不重发全部历史冒充恢复。队列、未完成工具进程和应用 UI 状态不会自动持久化。')),
+section('list','列出原生会话',code('分页发现',
+`let page = agent.list_sessions(Some(cwd.to_path_buf()), None).await?;
+println!("{page:?}");`,
+`const page = await agent.listSessions({ cwd });
+console.log(page.sessions, page.nextCursor);`,
+`page = await agent.list_sessions(cwd=cwd)
+print(page.get("sessions"), page.get("nextCursor"))`),p('调用前检查 capabilities.list。部分原生驱动没有 list 能力；Claude 当前驱动没有广告 load/list。')),
+section('replay','Rust：恢复时展示历史',code('仅 Rust 暴露回放回调',
+`let id = session.id().to_string();
+agent.shutdown().await?;
+// 不要同时为同一 ID 保留另一个写控制器。
+// 在重启后的连接中执行：
+let restarted = Agent::codex().spawn().await?;
+let restored = restarted.resume_with(id, cwd, |notification| {
+    println!("history: {notification:?}");
+}).await?;
+println!("{}", restored.id());
+restarted.shutdown().await?;`,
+`// JS 当前不暴露 resume_with 历史回放回调。
+console.log(agent.capabilities.history);
+// resume 恢复原生上下文；它不返回一份 JS 历史数组。`,
+`# Python 当前不暴露 resume_with 历史回放回调。
+print(agent.capabilities["history"])
+# resume 恢复原生上下文，不返回 Python 历史数组。`),p('resume_with 依赖原生 load 能力；未提供该能力时 Unsupported。跨进程同时写同一原生 ID 的互斥由应用负责。'))]),
+page('streaming','会话与执行','实时事件与工具输出','显示正文、思考、工具、计划、usage 和准确的结束状态。',[
+section('consume','消费一轮事件',code('流式正文与原生更新',
+`let mut turn = session.start("检查项目并汇报进度").await?;
+while let Some(event) = turn.next_event().await? {
+    if let Some(text) = event.text() { print!("{text}"); }
+    if let Some(tool) = event.tool_call() { println!("tool: {tool:?}"); }
+    if let Some(update) = event.tool_update() { println!("tool update: {update:?}"); }
+}
+println!("{:?}", turn.result().await?);`,
+`const turn = await session.start("检查项目并汇报进度");
+for await (const event of turn) {
+  if (event.text) process.stdout.write(event.text);
+  if (event.update) console.log(event.update.sessionUpdate, event.update);
+}
+console.log(await turn.result());`,
+`async with await session.start("检查项目并汇报进度") as turn:
+    async for event in turn:
+        if event.text:
+            print(event.text, end="", flush=True)
+        if event.update:
+            print(event.update["sessionUpdate"], event.update)
+    print(await turn.result())`)),
+section('events','事件字段',table(['字段 / 类型','含义'],[['sessionId / session_id','原生会话 ID'],['turnId / turn_id','SDK 本地轮次 ID；不能代替 resume 的 ID'],['sequence','会话递增序号，可用于 UI 去重和排序'],['text / thought / update','正文、思考、完整原生通知；思考只在 Agent 提供时出现'],['queued / submitted','本地队列 / 已提交；不代表模型已开始推理'],['interaction / steer / finished','交互变化 / 已确认注入 / 终止结果或错误']]),note('保持持续消费。每个订阅 256 条；落后时明确报 Lagged，不能将不完整正文作为完整答案。Node/Python 内部最多批量转移 64 条已就绪事件，公开接口仍逐条交付。')),
+section('helpers','Rust 事件辅助方法与快照',code('观察更细的进度',
+`let mut turn = session.start("分析架构并列计划").await?;
+while let Some(event) = turn.next_event().await? {
+    println!("id={:?}, thought={:?}", event.message_id(), event.thought());
+    println!("plan={:?}, usage={:?}", event.plan(), event.usage());
+    println!("compact={:?}, summary={:?}", event.compaction(), event.compaction_summary());
+    println!("notice={:?}, interaction={:?}", event.notice(), event.interaction());
+    if let Some(raw) = event.native() { println!("{raw:?}"); }
+}
+turn.result().await?;`,
+`console.log(session.plan, session.usage, session.commands);
+console.log(session.state, session.pendingInteractions);
+// 工具、messageId、compact、notice 等载荷从 event.update 读取。`,
+`print(session.plan, session.usage, session.commands)
+print(session.state, session.pending_interactions)
+# 工具、messageId、compact、notice 等载荷从 event.update 读取。`)),
+section('ready','Rust：读取已就绪事件',code('无等待轮询与会话级订阅',
+`let mut turn = session.start("给出建议").await?;
+if let Some(event) = turn.try_next_event()? { println!("{event:?}"); }
+// None 可能只是暂时没有事件；继续用异步读取，避免忙轮询。
+while let Some(event) = turn.next_event().await? { println!("{event:?}"); }
+turn.result().await?;
+// 会话级订阅可观察轮次之外的通知：
+let mut updates = session.events();
+// 在自己的异步任务中使用 updates.next().await?。
+let _ = &mut updates;`,
+`// JS 提供 Turn 事件和 Session 快照，不提供会话级事件订阅。
+console.log(session.state);`,
+`# Python 提供 Turn 事件和 Session 快照，不提供会话级事件订阅。
+print(session.state)`))]),
+page('queue','会话与执行','排队执行后续输入','一段会话，一轮工作；enqueue 明确安排下一轮。',[
+section('fifo','边执行边排队',code('消费两轮完整事件',
+`let mut current = session.start("先分析现有实现").await?;
+let mut next = session.enqueue("再给出改造步骤").await?;
+println!("queue: {:?}", session.queue());
+while let Some(e) = current.next_event().await? { if let Some(t) = e.text() { print!("{t}"); } }
+println!("{:?}", current.result().await?);
+while let Some(e) = next.next_event().await? { if let Some(t) = e.text() { print!("{t}"); } }
+println!("{:?}", next.result().await?);`,
+`const current = await session.start("先分析现有实现");
+const next = await session.enqueue("再给出改造步骤");
+console.log(session.queue);
+for (const turn of [current, next]) {
+  for await (const event of turn) if (event.text) process.stdout.write(event.text);
+  console.log(await turn.result());
+}`,
+`current = await session.start("先分析现有实现")
+next_turn = await session.enqueue("再给出改造步骤")
+print(session.queue)
+for turn in (current, next_turn):
+    async for event in turn:
+        if event.text:
+            print(event.text, end="", flush=True)
+    print(await turn.result())`),
+note('后续只在前一轮正常 end_turn 且未取消时推进。取消、错误、断连或其他 stop reason 会将后续标记为 NotStarted。队列是 SDK 本地内存，不是持久化任务系统。')),
+section('remove','撤回某项与清空队列',code('保留当前工作，移除排队输入',
+`let queued = session.enqueue("稍后执行的要求").await?;
+queued.cancel().await?;
+println!("{:?}", queued.result().await?);
+session.clear_queue().await;`,
+`const queued = await session.enqueue("稍后执行的要求");
+await queued.cancel();
+console.log(await queued.result());
+await session.clearQueue();`,
+`queued = await session.enqueue("稍后执行的要求")
+await queued.cancel()
+print(await queued.result())
+await session.clear_queue()`),p('若会话空闲，enqueue 可以立即开始；撤回与开始也存在竞争，最终状态以 result 为准。需要保证先排队时，先启动一轮尚未完成的工作。队列满返回 QueueFull。'))]),
+page('steer','会话与执行','运行中追加要求','steer 针对正在运行的这一轮，不创建下一轮。',[
+section('inject','按协商能力注入',code('保持一个事件消费者',
+`let mut turn = session.start("检查项目").await?;
+if agent.capabilities().steer && !turn.is_finished() {
+    turn.steer("重点检查错误处理，不修改文件").await?;
+}
+while let Some(e) = turn.next_event().await? { if let Some(t) = e.text() { print!("{t}"); } }
+println!("{:?}", turn.result().await?);`,
+`const turn = await session.start("检查项目");
+if (agent.capabilities.steer) {
+  await turn.steer("重点检查错误处理，不修改文件");
+}
+for await (const e of turn) if (e.text) process.stdout.write(e.text);
+console.log(await turn.result());`,
+`async with await session.start("检查项目") as turn:
+    if agent.capabilities["steer"]:
+        await turn.steer("重点检查错误处理，不修改文件")
+    async for event in turn:
+        if event.text:
+            print(event.text, end="", flush=True)
+    print(await turn.result())`),
+note('能力检查与调用之间可能已经结束，仍要处理 NoActiveTurn。固定验收版 Codex/Claude 支持 steer，OpenCode 未广告。SDK 不把不支持的 steer 偷换成取消或排队。')),
+section('waiting','等待权限时追加',p('同样调用 turn.steer。Claude 路径在运行中采用官方 SDK 的 now，等待交互时采用 later；权限仍由审批回调解决。steer 不等于批准工具，也不解除等待。事件读取与权限 UI 可在不同异步任务中进行；不要在同一 Turn 上启动多个事件消费者。'))]),
+page('cancel','会话与执行','取消、超时与提前退出','取消是控制请求，最终结果才是本轮结束的证据。',[
+section('target','取消指定 Turn',code('等待原生结果',
+`let turn = session.start("执行一次检查").await?;
+turn.cancel().await?;
+println!("{:?}", turn.result().await?);
+// 取消所有当前 / 排队工作：
+session.cancel_all().await?;`,
+`const turn = await session.start("执行一次检查");
+await turn.cancel();
+console.log(await turn.result());
+await session.cancelAll();`,
+`turn = await session.start("执行一次检查")
+await turn.cancel()
+print(await turn.result())
+await session.cancel_all()`),p('旧 Turn 的 cancel 不会错误地取消后续 Turn。正常完成与取消可能竞争，必须检查返回的原生 stop reason。Session.cancel 取消当前轮；cancel_all 也清理排队输入。')),
+section('timeout','应用自定义超时',code('超时后显式取消并结算',
+`let turn = session.start("执行检查").await?;
+match tokio::time::timeout(std::time::Duration::from_secs(30), turn.result()).await {
+    Ok(outcome) => { println!("{:?}", outcome?); }
+    Err(_) => { turn.cancel().await?; println!("{:?}", turn.result().await?); }
+}
+// 若需要正文，另一个任务必须持续消费事件。`,
+`const turn = await session.start("执行检查");
+const timer = setTimeout(() => { void turn.cancel().catch(console.error); }, 30_000);
+try {
+  for await (const e of turn) if (e.text) process.stdout.write(e.text);
+  console.log(await turn.result());
+} finally { clearTimeout(timer); }`,
+`import asyncio
+try:
+    # prompt 拥有它创建的 Turn；取消 Task 时会取消并清理该 Turn。
+    reply = await asyncio.wait_for(session.prompt("执行检查"), timeout=30)
+    print(reply.text)
+except asyncio.TimeoutError:
+    print("等待超时，prompt 已执行取消清理")`),
+p('Rust result 等待者被丢弃不会自动取消任务；例子只观察结果，不消费正文，输出多时若还需要正文必须并行消费。Python 取消 next_event/result 只取消观察者；读取中的批次保存在 Turn 内，下次读取继续交付，已返回事件不重放。停止工作用 turn.cancel。')),
+section('break','提前退出流',code('明确清理',
+`let mut turn = session.start("执行检查").await?;
+if let Some(e) = turn.next_event().await? { println!("{e:?}"); }
+turn.cancel().await?;
+turn.result().await?;`,
+`const turn = await session.start("执行检查");
+for await (const event of turn) {
+  console.log(event);
+  break; // JS iterator.return 会取消该轮并等待结果。
+}`,
+`async with await session.start("执行检查") as turn:
+    async for event in turn:
+        print(event)
+        break
+# Python async for 自身不清理，async with 负责该 Turn 的清理。`))]),
+page('compact','会话与执行','Compact 与原生命令','使用 Agent 广告的原生命令，而不是 SDK 另造一段摘要。',[
+section('manual','手动压缩当前会话',code('空闲时执行 compact',
+`println!("{:?}", session.commands());
+let mut turn = session.compact().await?;
+while let Some(e) = turn.next_event().await? { println!("{e:?}"); }
+println!("{:?}", turn.result().await?);
+println!("{}", session.prompt("继续刚才的工作").await?.text);`,
+`console.log(session.commands);
+const turn = await session.compact();
+for await (const event of turn) console.log(event);
+console.log(await turn.result());
+console.log((await session.prompt("继续刚才的工作")).text);`,
+`print(session.commands)
+async with await session.compact() as turn:
+    async for event in turn:
+        print(event)
+    print(await turn.result())
+print((await session.prompt("继续刚才的工作")).text)`),
+note('忙时 Busy；未广告 compact 时 Unsupported。结束响应只表示命令结束，是否实际压缩及效果要看原生更新或文本。自动压缩由 Agent 决定，SDK 不设置额外 token 阈值。')),
+section('commands','运行其他已广告命令',code('先发现再选择',
+`if let Some(commands) = session.commands() {
+    if let Some(command) = commands.iter().find(|c| c.name == "status") {
+        let mut turn = session.command(&command.name, "").await?;
+        while let Some(e) = turn.next_event().await? { println!("{e:?}"); }
+        turn.result().await?;
+    }
+}`,
+`const command = session.commands.find(c => c.name === "status");
+if (command) {
+  const turn = await session.command(command.name, "");
+  for await (const event of turn) console.log(event);
+  console.log(await turn.result());
+}`,
+`command = next((c for c in session.commands if c["name"] == "status"), None)
+if command:
+    async with await session.command(command["name"], "") as turn:
+        async for event in turn:
+            print(event)
+        print(await turn.result())`))]),
+page('concurrency','会话与执行','多个 Session 并发','把互不依赖的工作放到不同上下文；不要并发写同一 Session。',[
+section('parallel','同时处理两段对话',code('按 ID 分流',
+`let frontend = agent.session(cwd).await?;
+let backend = agent.session(cwd).await?;
+let (a, b) = tokio::join!(
+    frontend.prompt("分析前端目录"),
+    backend.prompt("分析后端目录")
+);
+println!("{}\n{}", a?.text, b?.text);`,
+`const frontend = await agent.session(cwd);
+const backend = await agent.session(cwd);
+const [a, b] = await Promise.all([
+  frontend.prompt("分析前端目录"),
+  backend.prompt("分析后端目录"),
+]);
+console.log(a.text, b.text);`,
+`import asyncio
+frontend = await agent.session(cwd)
+backend = await agent.session(cwd)
+a, b = await asyncio.gather(
+    frontend.prompt("分析前端目录"),
+    backend.prompt("分析后端目录"),
+)
+print(a.text, b.text)`),p('Codex / OpenCode 的多个 Session 可共用 Agent 进程并按 ID 分流；Claude 每个 Session 使用独立原生 CLI，由共同 Node 桥管理。模型/provider 的实际并发限制仍生效。工作目录相同不等于文件写入隔离，需要应用安排不同 worktree 或锁。'))]),
+page('models','模型与配置','查询与切换模型','使用 Agent 实际广告的 ID，不猜模型名。',[
+section('discover','发现可用模型和设置',code('读取真实选择项',
+`let models = session.models()?;
+println!("current={} options={:?}", models.current, models.models);
+println!("settings={:?}", session.settings());
+let current = session.model()?;
+session.set_model(current).await?;`,
+`const models = session.models;
+console.log(models.current, models.models);
+console.log(session.settings);
+await session.setModel(models.current);`,
+`models = session.models
+print(models.current, models.models)
+print(session.settings)
+await session.set_model(models.current)`),p('示例重选当前模型以演示接口；实际切换时从 models.models 中选择用户要求的 ID。未知模型返回 UnknownModel；忙时配置可能 Busy。')),
+section('defaults','新会话默认模型与恢复时显式模型',code('恢复时不盲目覆盖原配置',
+`use acp_rs::SessionOptions;
+let model_id = session.model()?;
+let options = SessionOptions::new(cwd).model(model_id);
+// 新会话：
+let selected = agent.session_with(options).await?;
+println!("{}", selected.id());
+// 恢复时可用 agent.resume_with_options(id, options)。`,
+`const selected = await agent.session({ cwd, model: session.models.current });
+console.log(selected.id);
+// await restarted.resume(savedId, { cwd, model: selected.models.current });`,
+`selected = await agent.session(cwd, model=session.models.current)
+print(selected.id)
+# await restarted.resume(saved_id, cwd, model=selected.models.current)`))]),
+page('providers','模型与配置','新增模型与自定义 Provider','注册的是 Agent 使用的配置，SDK 不代理模型 HTTP 请求。',[
+section('register','注册模型和端点',code('Codex / Responses 示例',
+`use acp_rs::{Model, Provider};
+let connection = Agent::codex()
+    .provider(Provider::responses("https://provider.example/v1").api_key_env("MY_PROVIDER_KEY"))
+    .add_model(Model::new("my-model").name("My Model").context_window(128_000))
+    .model("my-model").spawn().await?;
+let selected = connection.session(cwd).await?;
+println!("{:?}", selected.models()?);
+connection.shutdown().await?;`,
+`const connection = await Agent.codex({
+  models: [{ id: "my-model", name: "My Model", contextWindow: 128000 }],
+  provider: { protocol: "responses", baseUrl: "https://provider.example/v1", apiKeyEnv: "MY_PROVIDER_KEY" },
+  model: "my-model",
+});
+try { console.log((await connection.session(cwd)).models); }
+finally { await connection.shutdown(); }`,
+`async with await Agent.codex(
+    models=[{"id": "my-model", "name": "My Model", "context_window": 128000}],
+    provider={"protocol": "responses", "base_url": "https://provider.example/v1", "api_key_env": "MY_PROVIDER_KEY"},
+    model="my-model",
+) as connection:
+    print((await connection.session(cwd)).models)`),note('示例域名与模型名是占位值，运行前替换并在应用环境中提供 MY_PROVIDER_KEY。api_key_env/apiKeyEnv 与直接 api_key/apiKey 二选一；不要将真实凭据写进示例或提交到仓库。')),
+section('protocols','三个原生配置适配',table(['Agent','Provider 协议','Rust 构造器'],[['Codex','responses','Provider::responses(url)'],['Claude','messages','Provider::messages(url)'],['OpenCode','chat-completions','Provider::chat_completions(url)']]),p('Node/Python 对应 provider.protocol。模型注册、自定义 Provider 便捷配置只为这三个 Agent 实现；其他预设返回 Unsupported。设置仅影响本次启动，不改用户的全局配置。'))]),
+page('settings','模型与配置','Thinking、Plan / Build 与批准模式','先检查 Session.settings，再选择真实提供的选项。',[
+section('initial','启动默认值',code('Codex 示例',
+`let connection = Agent::codex()
+    .thinking_effort("high").mode("plan").approval_mode("ask")
+    .spawn().await?;
+println!("{:?}", connection.session(cwd).await?.settings());
+connection.shutdown().await?;`,
+`const connection = await Agent.codex({
+  thinkingEffort: "high", mode: "plan", approvalMode: "ask",
+});
+try { console.log((await connection.session(cwd)).settings); }
+finally { await connection.shutdown(); }`,
+`async with await Agent.codex(
+    thinking_effort="high", mode="plan", approval_mode="ask",
+) as connection:
+    print((await connection.session(cwd)).settings)`)),
+section('runtime','运行时修改',code('空闲会话中选择',
+`println!("{:?}", session.settings());
+session.set_thinking_effort("high").await?;
+session.set_mode("build").await?;
+session.set_approval_mode("ask").await?;
+// 明确需要原生完全授权模式时才选择：
+// session.set_approval_mode("yolo").await?;`,
+`console.log(session.settings);
+await session.setThinkingEffort("high");
+await session.setMode("build");
+await session.setApprovalMode("ask");
+// await session.setApprovalMode("yolo");`,
+`print(session.settings)
+await session.set_thinking_effort("high")
+await session.set_mode("build")
+await session.set_approval_mode("ask")
+# await session.set_approval_mode("yolo")`),
+table(['快捷值','含义与限制'],[['ask','映射到该 Agent 实际提供的审批模式，不承诺每次工具都弹窗'],['auto','原生自动模式，按真实选择项映射'],['yolo','原生完全授权模式，必须显式选择'],['plan / build','原生计划 / 执行模式；Claude 可能共用权限选择器'],['thinking effort','依赖 Agent 和模型广告的选项，未暴露时 Unsupported']]),note('OpenCode 当前配置适配的批准策略是启动时生效，不支持此运行时 setter。不能把 Plan 当作通用安全沙箱。')),
+section('escape','底层配置选择器',code('使用真实 config ID',
+`if let Some(config) = session.config() { println!("{config:?}"); }
+// 从 settings 取一个已知选择器，重选其当前值。
+if let Some(setting) = session.settings().thinking_effort {
+    session.set_config(setting.id, setting.current).await?;
+}`,
+`const selector = session.settings.thinkingEffort;
+if (selector) await session.setConfig(selector.id, selector.current);`,
+`selector = session.settings.thinking_effort
+if selector:
+    await session.set_config(selector.id, selector.current)`))]),
+page('input','模型与配置','结构化输入与图片','正文以外的内容用标准 ACP content blocks 传递。',[
+section('blocks','文本与图片',code('保留原生字段',
+`use acp_rs::schema::{ContentBlock, TextContent};
+let blocks = vec![
+    ContentBlock::Text(TextContent::new("解释这张图")),
+    ContentBlock::Image(serde_json::json!({
+        "data": "<BASE64_IMAGE>", "mimeType": "image/png"
+    })),
+];
+let mut turn = session.start_blocks(blocks).await?;
+while let Some(e) = turn.next_event().await? { println!("{e:?}"); }
+turn.result().await?;`,
+`const turn = await session.start([
+  { type: "text", text: "解释这张图" },
+  { type: "image", data: "<BASE64_IMAGE>", mimeType: "image/png" },
+]);
+for await (const event of turn) console.log(event);
+console.log(await turn.result());`,
+`async with await session.start([
+    {"type": "text", "text": "解释这张图"},
+    {"type": "image", "data": "<BASE64_IMAGE>", "mimeType": "image/png"},
+]) as turn:
+    async for event in turn:
+        print(event)
+    print(await turn.result())`),note('BASE64_IMAGE 必须替换为真实图片数据。能力与模型必须支持图片。Python SDK 配置使用 snake_case，但 ACP block、MCP、原生 update 内的字段保持 camelCase。')),
+section('variants','非流式、排队与低层回调',code('结构化文本的其他入口',
+`use acp_rs::schema::{ContentBlock, TextContent};
+let response = session.prompt_blocks(vec![ContentBlock::Text(TextContent::new("解释项目"))]).await?;
+println!("{:?}", response.stop_reason);
+let response = session.prompt_with("给出建议", |notification| {
+    println!("native: {notification:?}");
+}).await?;
+println!("{:?}", response.stop_reason);
+// 排队结构化输入：session.enqueue_blocks(blocks).await?。`,
+`console.log(await session.prompt([{ type: "text", text: "解释项目" }]));
+const queued = await session.enqueue([{ type: "text", text: "给出建议" }]);
+for await (const e of queued) console.log(e);
+console.log(await queued.result());`,
+`print(await session.prompt([{"type": "text", "text": "解释项目"}]))
+queued = await session.enqueue([{"type": "text", "text": "给出建议"}])
+async for event in queued:
+    print(event)
+print(await queued.result())`),p('Rust prompt_blocks 返回原生 PromptResponse，不自动返回收集后的正文；要处理正文可用 start_blocks 或 prompt_with。JS/Python prompt 的 text 与结构化 block 都返回 Reply。'))]),
+page('mcp','模型与配置','MCP 与会话元数据','只向支持该注入路径的 Agent 传递。',[
+section('injection','为通用 ACP 会话注入',code('stdio MCP server 示例',
+`use acp_rs::SessionOptions;
+let mut options = SessionOptions::new(cwd);
+options.mcp_servers = vec![serde_json::json!({
+    "name": "project-tools", "command": "my-mcp-server",
+    "args": ["--stdio"], "env": []
+})];
+options.meta = Some(std::collections::BTreeMap::from([
+    ("appTraceId".into(), serde_json::json!("example-trace")),
+]));
+let scoped = agent.session_with(options).await?;
+println!("{}", scoped.id());`,
+`const scoped = await agent.session({
+  cwd,
+  mcpServers: [{ name: "project-tools", command: "my-mcp-server", args: ["--stdio"], env: [] }],
+  meta: { appTraceId: "example-trace" },
+});
+console.log(scoped.id);`,
+`scoped = await agent.session(
+    cwd,
+    mcp_servers=[{"name": "project-tools", "command": "my-mcp-server", "args": ["--stdio"], "env": []}],
+    meta={"appTraceId": "example-trace"},
+)
+print(scoped.id)`),
+note('以上例子面向通用 ACP Agent，不代表 Codex 支持这套会话注入。Codex 原生驱动暂不支持 per-session MCP；Claude MCP 转交官方 SDK但真实 MCP 服务未验收，其私有 meta 注入不支持。可以沿用 Agent 自己的原生 MCP 配置。恢复时由调用方重新提供必要的 mcp/meta。'))]),
+page('permissions','用户交互','工具审批与等待用户','回调返回一次原生决定，SDK 负责请求与响应关联。',[
+section('approve','处理工具权限',code('默认拒绝，可替换成应用 UI 的异步决定',
+`use acp_rs::PermissionDecision;
+let connection = Agent::codex().approval_mode("ask")
+    .on_permission(|request| async move {
+        println!("待审批: {:?}", request.tool_call);
+        PermissionDecision::RejectOnce
+    }).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.codex({
+  approvalMode: "ask",
+  onPermission: async request => {
+    console.log("待审批", request.toolCall, request.options);
+    return false; // 替换为你自己的 UI 决定；true 本次允许。
+  },
+});
+await connection.shutdown();`,
+`async def permission(request):
+    print("待审批", request["toolCall"], request["options"])
+    return False  # 替换为应用 UI 决定；True 本次允许。
+
+async with await Agent.codex(approval_mode="ask", on_permission=permission):
+    pass`),
+table(['返回值','含义'],[['Rust AllowOnce / JS true / Python True','只允许本次请求'],['Rust RejectOnce / JS false / Python False','拒绝本次请求'],['Rust Select(id) / JS {optionId} / Python {option_id}','选择 Agent 实际广告的选项'],['未设置回调','默认拒绝收到的权限请求；不覆盖原生 CLI 的批准策略']]),
+p('在回调中 await 你自己的弹窗/消息应答即可。不要用阻塞函数卡住 Node/asyncio；Python 阻塞 IO 可交给 asyncio.to_thread。等待时 session.state 与 pending interactions 可用于界面恢复；其他 Session 继续执行。')),
+section('choice','选择原生选项',code('只选择真实存在的允许一次选项',
+`use acp_rs::PermissionDecision;
+let connection = Agent::codex().on_permission(|request| async move {
+    match request.options.iter().find(|o| o.kind == acp_rs::schema::PermissionOptionKind::AllowOnce) {
+        Some(option) => PermissionDecision::Select(option.option_id.clone()),
+        None => PermissionDecision::RejectOnce,
+    }
+}).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.codex({ onPermission: async request => {
+  const option = request.options.find(o => o.kind === "allow_once");
+  return option ? { optionId: option.optionId } : false;
+} });
+await connection.shutdown();`,
+`async def permission(request):
+    option = next((o for o in request["options"] if o["kind"] == "allow_once"), None)
+    return {"option_id": option["optionId"]} if option else False
+
+async with await Agent.codex(on_permission=permission):
+    pass`),note('该段示例会允许广告的 allow_once 选项，用于演示选项返回格式。不要把所有工具无条件允许作为默认产品策略。'))]),
+page('questions','用户交互','结构化问题与 URL 同意','审批和问题是两种交互，不把问题伪装成普通聊天文本。',[
+section('form','回答原生 form 问题',code('接受一份符合 requestedSchema 的内容',
+`use acp_rs::schema::{CreateElicitationResponse, ElicitationAction};
+let connection = Agent::claude().on_elicitation(|request| async move {
+    println!("问题: {}", request.message);
+    let mut answer = CreateElicitationResponse::new(ElicitationAction::Accept);
+    answer.content = Some(serde_json::json!({"color": "blue"}));
+    answer
+}).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.claude({ onQuestion: async request => {
+  console.log(request.message, request.requestedSchema);
+  return { action: "accept", content: { color: "blue" } };
+} });
+await connection.shutdown();`,
+`async def question(request):
+    print(request["message"], request.get("requestedSchema"))
+    return {"action": "accept", "content": {"color": "blue"}}
+
+async with await Agent.claude(on_question=question):
+    pass`),p('color 只是示例；实际 UI 依据 requestedSchema 收集并验证字段。可返回 decline 或 cancel。SDK 不内置问题窗口。')),
+section('url','URL 交互需要明确开启',code('展示 URL 后由应用决定',
+`use acp_rs::schema::{CreateElicitationResponse, ElicitationAction};
+let connection = Agent::claude().allow_url_elicitation(true)
+    .on_elicitation(|request| async move {
+        println!("请在应用 UI 查看请求: {request:?}");
+        CreateElicitationResponse::new(ElicitationAction::Cancel)
+    }).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.claude({
+  allowUrlElicitation: true,
+  onQuestion: async request => {
+    if (request.mode === "url") console.log(request.url);
+    return { action: "cancel" };
+  },
+});
+await connection.shutdown();`,
+`async def question(request):
+    if request.get("mode") == "url":
+        print(request.get("url"))
+    return {"action": "cancel"}
+
+async with await Agent.claude(allow_url_elicitation=True, on_question=question):
+    pass`),p('SDK 不自动打开浏览器；URL 同意和工作流完成是不同事件，应用需展示真实状态。晚到的应答不能批准已取消的工具。'))]),
+page('interactions','用户交互','统一应答与可观测状态','一套回调管理权限和问题，按本地交互 ID 恢复 UI。',[
+section('unified','统一处理器',code('优先于分类型回调',
+`use acp_rs::{InteractionKind, InteractionResponse, PermissionDecision};
+use acp_rs::schema::{CreateElicitationResponse, ElicitationAction};
+let connection = Agent::claude().on_interaction(|request| async move {
+    println!("id={:?} session={:?} blocking={}", request.id, request.session_id, request.blocking);
+    match &request.kind {
+        InteractionKind::Permission(_) => InteractionResponse::Permission(PermissionDecision::RejectOnce),
+        InteractionKind::Elicitation(_) => InteractionResponse::Elicitation(
+            CreateElicitationResponse::new(ElicitationAction::Cancel)),
+    }
+}).spawn().await?;
+connection.shutdown().await?;`,
+`const connection = await Agent.claude({ onInteraction: async item => {
+  console.log(item.id, item.sessionId, item.turnId, item.blocking);
+  return item.type === "permission" ? false : { action: "cancel" };
+} });
+await connection.shutdown();`,
+`async def interaction(item):
+    print(item.id, item.session_id, item.turn_id, item.blocking)
+    return False if item.type == "permission" else {"action": "cancel"}
+
+async with await Agent.claude(on_interaction=interaction):
+    pass`)),
+section('snapshot','快照与 UI 恢复',code('等待中与完成后的状态',
+`println!("{:?}", session.state());
+println!("{:?}", session.pending_interactions());
+println!("{:?}", agent.pending_interactions());
+let mut changes = session.interactions();
+// 先订阅，再取快照，按 InteractionId 合并去重。
+let snapshot = session.pending_interactions();
+println!("{snapshot:?}");
+// 在 UI 任务中使用 changes.next().await?，收到 Resolved 后关闭应答卡。
+let _ = &mut changes;`,
+`console.log(session.state, session.pendingInteractions);
+console.log(agent.pendingInteractions);
+// Turn 事件中的 event.interaction 提供 requested / resolved / complete。
+// JS 尚无独立 interactions() 订阅接口。`,
+`print(session.state, session.pending_interactions)
+print(agent.pending_interactions)
+# Turn 事件的 event.interaction 提供 requested / resolved / complete。
+# Python 尚无独立 interactions() 订阅接口。`),
+table(['状态','UI 应表达什么'],[['running / submitted','任务进行中；不虚构工具执行进度'],['waiting','有阻塞的用户交互；展示 pending 卡片'],['compacting / cancelling / updating','原生压缩中 / 取消等待中 / 配置更新中'],['resolved / expired / disconnected','关闭或禁用旧应答卡，不重复授权'],['finished / closed','轮次已结算 / 连接或会话已关闭']]),p('交互 ID 只在当前连接中有效，不作为 ACP request ID 或跨进程持久化 ID。blocking=false 的问题不代表所有工具停下。'))]),
+page('auth','用户交互','认证与登录状态','沿用原生账号，标准认证方法由握手发现。',[
+section('methods','发现与执行支持的认证方法',code('不要盲选第一个方法',
+`println!("{:?}", agent.authentication());
+println!("{:?}", agent.auth_methods());
+if let Some(method) = agent.auth_methods().iter().find(|m| matches!(m, acp_rs::schema::AuthMethod::Agent(_))) {
+    agent.authenticate(method.id().to_string()).await?;
+}`,
+`console.log(agent.authentication, agent.authMethods);
+const method = agent.authMethods.find(m => m.type !== "terminal");
+if (method) await agent.authenticate(method.id);`,
+`print(agent.authentication, agent.auth_methods)
+method = next((m for m in agent.auth_methods if m.get("type") != "terminal"), None)
+if method:
+    await agent.authenticate(method["id"])`),
+note('终端型登录尚未通过 SDK 实现，使用 Agent 的原生登录命令。unverified 不等于凭据无效，authenticated 也不保证某个模型的使用权限。SDK 不保存你的登录 token。')),
+section('watch','认证变化与诊断',code('状态和 stderr',
+`let mut states = agent.watch_authentication();
+println!("{:?}", states.borrow().clone());
+// 观察任务中循环 states.changed().await，避免持有 borrow 跨 await。
+println!("{}", agent.stderr());
+println!("closed={}", agent.is_closed());
+let _ = &mut states;`,
+`console.log(agent.authentication.status);
+console.log(agent.stderr, agent.closed);
+// JS 使用快照；没有 watch_authentication 接口。`,
+`print(agent.authentication.status)
+print(agent.stderr, agent.closed)
+# Python 使用快照；没有 watch_authentication 接口。`))]),
+page('lifecycle','参考与边界','清理与资源生命周期','关闭连接前，结算应用关心的执行结果。',[
+section('close','关闭会话与 Agent',code('close 与 shutdown 不同',
+`if agent.capabilities().close { session.close().await?; }
+agent.shutdown().await?;`,
+`if (agent.capabilities.close) await session.close();
+await agent.shutdown();`,
+`if agent.capabilities["close"]:
+    await session.close()
+await agent.shutdown()`),p('Session.close 需要原生 close 能力，释放会话资源，不删除历史。关闭时状态为 closing，新的输入返回 Busy；并发 close 共享同一次清理。关闭失败可重试，已关闭会话重复 close 成功返回。新建或恢复会话时配置失败、或创建调用被取消，SDK 会在支持 close 时清理未交付的原生会话。Agent.shutdown 关闭全部会话与连接并回收子进程。')),
+section('context','语言级清理入口',code('自动清理语法',
+`let connection = Agent::codex().spawn().await?;
+let work = connection.session(cwd).await;
+let cleanup = connection.shutdown().await;
+let _ = work?;
+cleanup?;`,
+`// 支持 Explicit Resource Management 的 TypeScript 环境：
+// await using connection = await Agent.codex();
+// 不支持该语法时用 try / finally + shutdown。
+console.log(agent.closed);`,
+`async with await Agent.codex() as connection:
+    scoped = await connection.session(cwd)
+    print((await scoped.prompt("解释项目")).text)`),p('Python Session 的 async with 会调用 close；Agent 不支持 close 时不要使用该 Session 清理模式，改用 Agent context / shutdown。Node Agent 与 Session 提供 Symbol.asyncDispose；运行时或编译器必须支持对应语法。'))]),
+page('errors','参考与边界','错误、取消结果与恢复策略','错误是明确的控制信号，不靠空字符串掩盖失败。',[
+section('handle','按错误代码处理',code('识别 Busy / Unsupported / Lagged',
+`match session.prompt("解释项目").await {
+    Ok(reply) => println!("{}", reply.text),
+    Err(acp_rs::Error::Busy) => println!("会话忙，请稍后 enqueue"),
+    Err(acp_rs::Error::Unsupported(feature)) => println!("不支持: {feature}"),
+    Err(acp_rs::Error::Lagged(n)) => println!("缺少 {n} 条事件，输出不完整"),
+    Err(error) => return Err(error),
+}`,
+`try {
+  console.log((await session.prompt("解释项目")).text);
+} catch (error) {
+  if (error instanceof SdkError) console.error(error.code, error.details);
+  else throw error;
+}`,
+`try:
+    print((await session.prompt("解释项目")).text)
+except SdkError as error:
+    print(error.code, error.details)`),
+table(['错误','建议处理'],[['Busy / QueueFull','选择排队、等待或向用户说明容量；不默默丢弃输入'],['Unsupported / UnknownModel','检查 capabilities/settings/models；提供真实替代选项'],['NoActiveTurn','steer 与结束发生竞争，重新决定发起新一轮或排队'],['Lagged','标记输出不完整，停止把当前拼接文本当完整答案'],['Rpc / Closed / AgentExited','保留原生错误与 stderr；结果未知时不自动重试有副作用操作'],['InitializeTimeout / ShutdownTimeout','连接初始化 / 回收超时，不是任务 token 或轮数限制']])) ,
+section('outcome','区分未启动与取消',code('检查结果而不是只看流结束',
+`let turn = session.start("解释项目").await?;
+match turn.result().await? {
+    acp_rs::TurnOutcome::Agent(response) => println!("{:?}", response.stop_reason),
+    acp_rs::TurnOutcome::NotStarted(reason) => println!("未执行: {reason}"),
+}`,
+`const turn = await session.start("解释项目");
+const outcome = await turn.result();
+if (outcome.status === "not_started") console.log(outcome.reason);
+else console.log(outcome.status, outcome.stopReason);`,
+`turn = await session.start("解释项目")
+outcome = await turn.result()
+if outcome.status == "not_started":
+    print(outcome.reason)
+else:
+    print(outcome.status, outcome.stop_reason)`),p('本节仅演示独立结果观察。若还需要完整正文，同时持续消费同一个 Turn 的事件。没有消费者时原生工作仍可完成，但未读事件可能溢出。'))]),
+page('capabilities','参考与边界','能力与已知限制','支持矩阵按当前源码和固定验收记录呈现。',[
+section('negotiation','读取实际能力',code('每次连接都看实际握手',
+`println!("{:?}", agent.capabilities());
+println!("{:?}", agent.info());`,
+`console.log(agent.capabilities);
+console.log(agent.info);`,
+`print(agent.capabilities)
+print(agent.info)`),table(['能力','来源与边界'],[['resume / history / list / close / steer','agent.capabilities；不同版本 / profile 可以不同'],['model / thinking / mode / approval','session.settings 与 models 的实际广告选择项'],['compact / slash commands','session.commands 中发现'],['图片 / MCP / 元数据','Agent 和模型支持，不由统一 SDK 接口自动保证'],['文件系统 / 终端反向 RPC','客户端服务尚未实现，不广告为已支持'],['HTTP / 分布式 / 持久化队列','不在当前 SDK 中'],['协议扩展完整性','已记录部分顶层 _meta 保留缺口；不能声称完整替代官方所有 wire types']]))]),
+page('performance','参考与边界','性能与事件交付','绑定使用同一 Rust 核心，性能结论按实际负载理解。',[
+section('results','固定协议源的前后对照',table(['场景（ms）','Node 旧 → 新','Python 旧 → 新'],[['5,000 次短请求','407.2 → 300.1','1287.5 → 757.2'],['64,000 个流式事件','885.6 → 246.1','2649.0 → 301.0'],['10 Session × 100 轮 × 16 块','123.5 → 61.7','532.8 → 126.0']]),p('2026-11-16，Apple M3 Pro，本地固定 ACP peer；每项 2 组预热 + 8 组正式采样的中位数。180 次采样，510 万文本事件计数通过。新绑定每次最多转移 64 条已到达的事件，减少跨运行时异步唤醒。'),note('短请求仍慢于官方同语言 SDK；密集流式与本协议源并发场景优于本次参考。Node 流式首事件约 0.100 → 0.186 ms；吞吐提升不等于首字或真实模型全面提速。完整原始指标与样本见仓库 docs/bindings-performance.md。')),
+section('usage','应用侧的高效用法',p('长连接复用 Agent；按上下文边界创建 Session；实时消费事件，避免同步阻塞回调；只在需要完整文本时使用 prompt。CPU/内存上限由实际 Agent、原生进程架构、模型和输出量共同决定，不能把协议源吞吐换算成真实模型并发上限。'))]),
+page('rust-advanced','参考与边界','Rust 订阅与底层接口','仅 Rust 公开的订阅、低层启动与额外控制入口。',[
+section('turn-control','仅保留控制句柄',p('turn.control() 返回可 clone 的 TurnControl，提供 id、state、is_finished、result、steer 与 cancel，不订阅事件。需要将控制交给另一个任务时使用它；Turn.clone() 仍表示新增事件订阅。Node/Python 绑定内部自动采用无订阅控制句柄，已消费输出不会因控制句柄被保留。')),
+section('observe','在独立任务中订阅',code('原生更新、交互、认证变化',
+`let mut updates = session.events();
+let events_task = tokio::spawn(async move {
+    while let Ok(update) = updates.next().await { println!("update: {update:?}"); }
+});
+let mut interactions = agent.interactions();
+let interactions_task = tokio::spawn(async move {
+    while let Ok(event) = interactions.next().await {
+        if let Some(item) = event.interaction() {
+            println!("kind={:?} session={:?}", item.kind, item.kind.session_id());
+            println!("permission={:?} question={:?}", item.kind.permission(), item.kind.elicitation());
+        }
+    }
+});
+let mut auth = agent.watch_authentication();
+let auth_task = tokio::spawn(async move {
+    while auth.changed().await.is_ok() { println!("auth: {:?}", auth.borrow().clone()); }
+});
+let reply = session.prompt("解释项目").await;
+events_task.abort(); interactions_task.abort(); auth_task.abort();
+println!("{}", reply?.text);`,
+`// Node 绑定没有独立 events/interactions/watch_authentication 订阅。
+console.log(session.state, session.pendingInteractions, agent.authentication);`,
+`# Python 绑定没有独立 events/interactions/watch_authentication 订阅。
+print(session.state, session.pending_interactions, agent.authentication)`),p('Session.events 是原生通知订阅，不能替代 Turn 的 Finished/结果。先建立订阅，再读 pending 快照并按 ID 去重。示例显式 abort 观察任务，防止无止境等待；生产 UI 应把它们绑定到视图生命周期。')),
+section('low-level','底层 Command 与原生授权响应',code('兼容已有低层调用方',
+`use acp_rs::{Command, schema::{RequestPermissionResponse, RequestPermissionOutcome}};
+let command = Command::new("my-agent").arg("acp").args(["--profile", "dev"]).env("LOG_LEVEL", "info");
+println!("{:?} {:?}", command.command(), command.arguments());
+let connection = Agent::spawn(command, |_request| async {
+    RequestPermissionResponse::new(RequestPermissionOutcome::Cancelled)
+}).await?;
+connection.shutdown().await?;`,
+`// Node 绑定使用高级 command + onPermission，不暴露 Rust Command 类型。
+const connection = await Agent.command("my-agent", { args: ["acp"], onPermission: () => false });
+await connection.shutdown();`,
+`# Python 绑定使用高级 command + on_permission。
+async with await Agent.command("my-agent", args=["acp"], on_permission=lambda request: False):
+    pass`)),
+section('catalog','预设元数据与离线安装',code('构建自己的 Agent 选择 UI',
+`use acp_rs::AgentKind;
+let kind = AgentKind::Codex;
+println!("{} {} {} {} {:?}", kind.id(), kind.name(), kind.package(), kind.executable(), kind.arguments());
+let cached = kind.install_offline().await?;
+println!("{}", cached.version);
+// 原生配置快照：
+println!("{:?} {:?}", session.config(), session.modes());
+// 结构化排队：
+let mut queued = session.enqueue_blocks(vec![acp_rs::schema::ContentBlock::Text(acp_rs::schema::TextContent::new("给出建议"))]).await?;
+while let Some(event) = queued.next_event().await? { println!("{event:?}"); }
+println!("{:?}", queued.result().await?.stop_reason());
+session.cancel().await?;`,
+`console.table(Agent.available());
+console.log(await Agent.install("codex", { offline: true }));
+console.log(session.settings, session.queue);
+await session.cancel();`,
+`print(Agent.available())
+print(await Agent.install("codex", offline=True))
+print(session.settings, session.queue)
+await session.cancel()`))]),
+page('api','参考与边界','API 索引','从当前源码提取的方法与属性，链接到对应示例。',[
+section('surface','按当前语言查看',p('索引覆盖应用可调用的 Agent、Session、Turn、安装、配置和事件辅助接口；私有 native 绑定与协议内部模块不作为用户 API。协议 payload 的字段参考各语言类型声明和 Rust schema。'),{type:'api'}),
+section('naming','语言间的差异',table(['项目','Rust','Node / Python'],[['方法命名','snake_case','Node camelCase；Python snake_case'],['会话参数','SessionOptions / session_with / resume_with_options','JS options 对象；Python keyword 参数'],['事件字段','EventKind + 借用 helper','Event envelope + 原生 update'],['历史 / 会话级订阅','resume_with / events / interactions / watch_authentication','尚无同等订阅与历史回调'],['清理','显式 shutdown / 原生 close','JS try-finally / asyncDispose；Python async with']]))]),
+page('faq','参考与边界','常见问题','先确认 ID、能力和状态，再决定下一步。',[
+section('common','使用中最常见的疑问',table(['问题','回答'],[['SDK 安装时会弹 Agent 选择菜单吗？','普通库安装不会；可选 ./install.sh 或 agent-acp setup 提供菜单 / 显式列表。'],['resume 用 turnId 还是 sessionId？','用原生 session.id；Turn ID 只在 SDK 当前连接中识别一轮工作。'],['为什么 start 第二次报 Busy？','同一 Session 只跑一轮；下一轮用 enqueue，独立任务用另一个 Session。'],['result 完成但没有完整文本？','result 与消费独立；持续读事件并检查 Lagged。'],['为什么权限回调不触发？','只有原生 Agent 发起审批时触发；批准模式 / 沙箱 / 工具行为仍由 Agent 决定。'],['为什么 yolo / thinking 切换失败？','先看真实 settings/options。OpenCode 批准策略是启动时配置，未提供通用运行时 setter。'],['新 Agent 握手成功就支持所有功能吗？','不；模型、工具、恢复、审批、取消、隔离还需逐项验收。'],['这个网页能直接执行本地 Agent 吗？','文档站只展示和复制示例；不会从浏览器连接你的本地 Agent 或索取 API key。'],['为什么 Python 提示缺少 next_events？','源码 facade 与旧 native .so 混用。重新构建 wheel / maturin develop，并确认使用正确虚拟环境。']]))]),
+];

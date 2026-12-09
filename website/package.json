@@ -1,0 +1,13 @@
+{
+  "name": "acp-rs-website",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node website/build.mjs",
+    "check": "node website/check.mjs",
+    "dev": "node website/serve.mjs",
+    "sync-api": "python3 website/sync-api.py --sdk .",
+    "verify-examples": "node website/verify-examples.mjs . ../acp-ts"
+  }
+}

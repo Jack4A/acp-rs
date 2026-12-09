@@ -5,7 +5,7 @@ call the same Rust crate that crates.io consumers use. There is no second agent
 loop, HTTP service, Rust CLI process or CLI downloader in this binding. Native
 agent processes and Claude's existing official Agent SDK host remain unchanged.
 
-From a source checkout:
+**npm publication is pending.** From a source checkout:
 
 ```sh
 npm ci --ignore-scripts
@@ -14,7 +14,7 @@ npm test
 npm run typecheck
 ```
 
-Registry consumers use `npm install @jack4a/acp-ts`. The npm archive contains
+Once published, consumers will use `npm install @jack4a/acp-ts`. The npm archive contains
 the JS API, declarations and prebuilt addons; installation does not run Cargo,
 download a CLI or require a postinstall script. Node 22.19+ is required. ESM and
 CommonJS are both supported. This is a Node SDK, not a browser/WASM SDK.
