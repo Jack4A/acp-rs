@@ -104,7 +104,7 @@ Rust 自行实现 ACP 客户端；Codex 走 app-server，Claude 通过官方 Cla
 | 本地验收范围 | macOS ARM64；其他平台的 CI 配置不等于已在本机验收 |
 | Agent | 可用原生登录或 Provider 凭据；Claude 桥还需要 Node.js |
 
-> Rust crate 是 acp-rs，npm 包是 @jack4a/acp-ts，Python 发行包是 acp-local-py；Rust/Python 导入名都是 acp_rs。cargo add 引入 Rust 库；cargo install 安装可选 agent-acp 准备工具。npm 包是可 import 的 SDK，不是 Rust CLI 下载器。三个项目分别维护在 [acp-rs](https://github.com/Jack4A/acp-rs)、[acp-ts](https://github.com/Jack4A/acp-ts) 和 [acp-py](https://github.com/Jack4A/acp-py)。
+> Rust crate 是 acp-rs，npm 包是 @jack4a/acp-ts，Python 发行包是 acp-local-py；Rust 导入名是 acp_rs，Python 导入名是 acp_py。cargo add 引入 Rust 库；cargo install 安装可选 agent-acp 准备工具。npm 包是可 import 的 SDK，不是 Rust CLI 下载器。三个项目分别维护在 [acp-rs](https://github.com/Jack4A/acp-rs)、[acp-ts](https://github.com/Jack4A/acp-ts) 和 [acp-py](https://github.com/Jack4A/acp-py)。
 
 
 ### 从源码安装
@@ -247,7 +247,7 @@ try {
 
 ```python
 import asyncio
-from acp_rs import Agent
+from acp_py import Agent
 
 async def main():
     async with await Agent.codex() as agent:

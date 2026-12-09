@@ -1,6 +1,6 @@
 # Python SDK
 
-Distribution: [`acp-local-py`](https://github.com/Jack4A/acp-py); import: `acp_rs`. The PyO3 extension calls the same Rust
+Distribution: [`acp-local-py`](https://github.com/Jack4A/acp-py); import: `acp_py`. The PyO3 extension calls the same Rust
 engine as Rust/Node, with asyncio futures backed by Tokio. No Python ACP
 package, CLI wrapper or HTTP service. Python runtime dependencies are stdlib and
 the bundled extension. Native agents, credentials and Claude's official Agent
@@ -35,7 +35,7 @@ claimed in this version.
 
 ```python
 import asyncio
-from acp_rs import Agent
+from acp_py import Agent
 
 async def main():
     async with await Agent.codex(
@@ -157,7 +157,7 @@ streaming to observe terminal errors. Slow consumers get explicit overflow.
 The `acp-py` root crate handles PyO3/asyncio conversion. The shared
 `bindings/common` crate from the pinned acp-rs revision handles
 option/event/interaction conversion with Node; neither adds an agent loop.
-`python/acp_rs` provides typed dataclasses and async resource ownership. Rust
+`python/acp_py` provides typed dataclasses and async resource ownership. Rust
 consumers do not gain PyO3/Node dependencies. Session-global subscriptions and
 explicit history replay callbacks are not exposed in Python yet.
 

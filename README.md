@@ -64,7 +64,7 @@ Python uses the same engine through a native extension (CPython 3.10+):
 
 ```python
 import asyncio
-from acp_rs import Agent
+from acp_py import Agent
 
 async def main():
     async with await Agent.codex() as agent:
@@ -79,7 +79,7 @@ async def main():
 asyncio.run(main())
 ```
 
-The Python distribution is [`acp-local-py`](https://github.com/Jack4A/acp-py), imported as `acp_rs`.
+The Python distribution is [`acp-local-py`](https://github.com/Jack4A/acp-py), imported as `acp_py`.
 Python wheels are built from the independent acp-py repository; install with `python -m pip install acp-local-py`. See
 [Python installation, controls and verification](docs/python-sdk.md).
 
