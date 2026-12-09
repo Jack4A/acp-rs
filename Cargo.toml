@@ -1,0 +1,44 @@
+[package]
+name = "acp-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Async Rust SDK for Codex, Claude Code and native ACP agents"
+license = "MIT OR Apache-2.0"
+publish = ["crates-io"]
+repository = "https://github.com/Jack4A/acp-rs"
+homepage = "https://github.com/Jack4A/acp-rs"
+documentation = "https://docs.rs/acp-rs"
+readme = "README.md"
+keywords = ["acp", "agent", "codex", "claude", "async"]
+categories = ["api-bindings", "asynchronous", "development-tools"]
+include = ["/src/**", "/bridge/claude.mjs", "/bridge/package.json", "/bridge/package-lock.json", "/examples/**", "/tests/**", "/README.md", "/LICENSE-*", "/Cargo.lock"]
+
+[workspace]
+members = ["bindings/common"]
+default-members = ["."]
+resolver = "3"
+
+[[bin]]
+name = "agent-acp"
+path = "src/bin/agent-acp.rs"
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["raw_value"] }
+tempfile = "3"
+http = "1"
+toml = "0.9"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+anyhow = "1"
+serde_json = "1"

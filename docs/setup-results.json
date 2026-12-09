@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-11",
+  "pass": true,
+  "upstream_claude_commit": "4f690e129c01f22e2c2a87e0e0a3c5b503241f15",
+  "automated_tests": 44,
+  "clippy_D_warnings": "passed",
+  "actual_cli_installation": {
+    "interactive_installer": "passed; real TTY, selected all",
+    "isolated_install_root": true,
+    "initially_empty_npm_cache": true,
+    "installed_versions": {
+      "codex": "0.166.0",
+      "claude": "2.1.100",
+      "opencode": "1.19.5"
+    },
+    "offline_repeat": "passed",
+    "existing_global_executables_modified": false,
+    "model_requests": 0
+  },
+  "native_sdk_handshakes": {
+    "started_at": 1794393152.158436,
+    "cases": [
+      {
+        "agent": "codex",
+        "pass": true,
+        "elapsed_ms": 1928,
+        "returncode": 0,
+        "native": {
+          "capabilities": {
+            "close": true,
+            "history": true,
+            "list": true,
+            "resume": true,
+            "steer": true
+          },
+          "preset": "codex",
+          "session_id": "01a1ca2a-a0a5-7231-b59f-1cc71dc42f9e"
+        }
+      },
+      {
+        "agent": "claude",
+        "pass": true,
+        "elapsed_ms": 1210,
+        "returncode": 0,
+        "native": {
+          "capabilities": {
+            "close": true,
+            "history": false,
+            "list": false,
+            "resume": true,
+            "steer": false
+          },
+          "preset": "claude",
+          "session_id": "1bcac6a0-f711-48e6-88f1-000000000001"
+        }
+      },
+      {
+        "agent": "opencode",
+        "pass": true,
+        "elapsed_ms": 1430,
+        "returncode": 0,
+        "native": {
+          "capabilities": {
+            "close": true,
+            "history": true,
+            "list": true,
+            "resume": true,
+            "steer": false
+          },
+          "preset": "opencode",
+          "session_id": "ses_e35d553a4ffeNEme6PAzKAGNqQ"
+        }
+      }
+    ],
+    "pass": true,
+    "finished_at": 1794393156.729783
+  },
+  "limits": [
+    "Only --version, initialize, session creation and shutdown were checked for these newly cached versions; this is not a new full LLM acceptance matrix.",
+    "Claude steer remains unimplemented in this driver, despite upstream adapter support.",
+    "Interactive installer is for macOS/Linux shell; Windows installation has not been verified.",
+    "Cargo dependency builds never prompt; install.sh explicitly launches setup."
+  ],
+  "source_sha256": {
+    "install.sh": "d443af50bf95e1daa144da26c88ff9a129a8ab61338d23b3941985343efb38f6",
+    "src/setup.rs": "ea7dbec3b164cdbde63ae76579ecfa3e0ad39771e8be817a333687acb160f5aa",
+    "src/bin/agent-acp.rs": "f6bb1b6f978a4520483ebd841a887ff3cdd10700069ff4213e6ebf3460a36ec5",
+    "src/presets.rs": "4d209161960dc82fb88da056a5db12a602d55f9e27dcc6c852aa100c0ddff0c9"
+  }
+}

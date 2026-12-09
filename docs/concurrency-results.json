@@ -1,0 +1,291 @@
+{
+  "date": "2026-11-10T14:06:01.385320+08:00",
+  "model": "configured-provider/GLM-5.3",
+  "opencode_version": "opencode v2.1.4",
+  "hardware": "Apple M3 Pro, 11 logical CPUs, 36 GiB RAM",
+  "limits": {
+    "turn_timeout_s": 180,
+    "case_timeout_s": 420,
+    "process_tree_rss_guard_mib": 12288
+  },
+  "raw_report_sha256": "a5dd74b1f0f3ba3cae5974cad436f26061e2ea6d2fea1c96bdfe79fdcb604506",
+  "paired_10": {
+    "independent": {
+      "runs": 3,
+      "requests": 30,
+      "passed": 30,
+      "ttft_ms": {
+        "n": 30,
+        "p50": 14395.0,
+        "p95": 35863,
+        "max": 111712
+      },
+      "latency_ms": {
+        "n": 30,
+        "p50": 16758.0,
+        "p95": 37793,
+        "max": 114442
+      },
+      "group_wall_ms": [
+        16986,
+        37794,
+        114442
+      ],
+      "mean_group_wall_ms": 56407.333333333336,
+      "ready_ms": [
+        6450,
+        6559,
+        6356
+      ],
+      "peak_rss_mib": 4778.14,
+      "active_mean_cpu_one_core": 19.329676459039145,
+      "peak_cpu_one_core": 245.49,
+      "peak_rust_rss_mib": 7.88,
+      "output_bytes": 51447,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    },
+    "shared": {
+      "runs": 3,
+      "requests": 30,
+      "passed": 30,
+      "ttft_ms": {
+        "n": 30,
+        "p50": 12258.0,
+        "p95": 31391,
+        "max": 40832
+      },
+      "latency_ms": {
+        "n": 30,
+        "p50": 15727.0,
+        "p95": 33542,
+        "max": 42805
+      },
+      "group_wall_ms": [
+        19847,
+        42806,
+        29929
+      ],
+      "mean_group_wall_ms": 30860.666666666668,
+      "ready_ms": [
+        1541,
+        1517,
+        1519
+      ],
+      "peak_rss_mib": 592.36,
+      "active_mean_cpu_one_core": 10.417548286742157,
+      "peak_cpu_one_core": 90.65,
+      "peak_rust_rss_mib": 6.2,
+      "output_bytes": 52056,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    }
+  },
+  "shared_ladder": {
+    "1": {
+      "runs": 1,
+      "requests": 1,
+      "passed": 1,
+      "ttft_ms": {
+        "n": 1,
+        "p50": 2591,
+        "p95": 2591,
+        "max": 2591
+      },
+      "latency_ms": {
+        "n": 1,
+        "p50": 4423,
+        "p95": 4423,
+        "max": 4423
+      },
+      "group_wall_ms": [
+        4423
+      ],
+      "mean_group_wall_ms": 4423,
+      "ready_ms": [
+        1440
+      ],
+      "peak_rss_mib": 616.58,
+      "active_mean_cpu_one_core": 9.773072772349424,
+      "peak_cpu_one_core": 80.88,
+      "peak_rust_rss_mib": 5.0,
+      "output_bytes": 1741,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    },
+    "5": {
+      "runs": 1,
+      "requests": 5,
+      "passed": 5,
+      "ttft_ms": {
+        "n": 5,
+        "p50": 3095,
+        "p95": 9381,
+        "max": 9381
+      },
+      "latency_ms": {
+        "n": 5,
+        "p50": 6029,
+        "p95": 10847,
+        "max": 10847
+      },
+      "group_wall_ms": [
+        10847
+      ],
+      "mean_group_wall_ms": 10847,
+      "ready_ms": [
+        1470
+      ],
+      "peak_rss_mib": 517.67,
+      "active_mean_cpu_one_core": 13.645914287424432,
+      "peak_cpu_one_core": 81.05,
+      "peak_rust_rss_mib": 5.78,
+      "output_bytes": 8519,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    },
+    "10": {
+      "runs": 3,
+      "requests": 30,
+      "passed": 30,
+      "ttft_ms": {
+        "n": 30,
+        "p50": 12258.0,
+        "p95": 31391,
+        "max": 40832
+      },
+      "latency_ms": {
+        "n": 30,
+        "p50": 15727.0,
+        "p95": 33542,
+        "max": 42805
+      },
+      "group_wall_ms": [
+        19847,
+        42806,
+        29929
+      ],
+      "mean_group_wall_ms": 30860.666666666668,
+      "ready_ms": [
+        1541,
+        1517,
+        1519
+      ],
+      "peak_rss_mib": 592.36,
+      "active_mean_cpu_one_core": 10.417548286742157,
+      "peak_cpu_one_core": 90.65,
+      "peak_rust_rss_mib": 6.2,
+      "output_bytes": 52056,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    },
+    "20": {
+      "runs": 1,
+      "requests": 20,
+      "passed": 20,
+      "ttft_ms": {
+        "n": 20,
+        "p50": 31903.0,
+        "p95": 59230,
+        "max": 61711
+      },
+      "latency_ms": {
+        "n": 20,
+        "p50": 35769.5,
+        "p95": 61563,
+        "max": 63745
+      },
+      "group_wall_ms": [
+        63746
+      ],
+      "mean_group_wall_ms": 63746,
+      "ready_ms": [
+        1707
+      ],
+      "peak_rss_mib": 679.36,
+      "active_mean_cpu_one_core": 13.112480096967026,
+      "peak_cpu_one_core": 95.33,
+      "peak_rust_rss_mib": 6.44,
+      "output_bytes": 34535,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    },
+    "40": {
+      "runs": 1,
+      "requests": 40,
+      "passed": 40,
+      "ttft_ms": {
+        "n": 40,
+        "p50": 26086.0,
+        "p95": 47036,
+        "max": 56840
+      },
+      "latency_ms": {
+        "n": 40,
+        "p50": 28058.0,
+        "p95": 49656,
+        "max": 58964
+      },
+      "group_wall_ms": [
+        58964
+      ],
+      "mean_group_wall_ms": 58964,
+      "ready_ms": [
+        2190
+      ],
+      "peak_rss_mib": 781.94,
+      "active_mean_cpu_one_core": 16.18304098854732,
+      "peak_cpu_one_core": 112.64,
+      "peak_rust_rss_mib": 7.03,
+      "output_bytes": 68557,
+      "maximum_start_skew_ms": 0,
+      "all_shutdown_ok": true
+    }
+  },
+  "highest_verified_shared_sessions": 40,
+  "highest_created_session_count": 40,
+  "failed_attempts": [
+    {
+      "name": "sweep-40",
+      "sessions": 40,
+      "turns": 40,
+      "passed_turns": 31,
+      "rate_limit_errors": 9,
+      "error": "a turn failed its memory/end_turn check",
+      "round_timings": [
+        {
+          "round": 1,
+          "wall_ms": 89086
+        }
+      ],
+      "peak_rss_mib": 726.55
+    }
+  ],
+  "total_prompts": 292,
+  "all_prompts_passed": false,
+  "cleanup_audit": {
+    "date": "2026-11-10T14:24:28.243461+08:00",
+    "pids_sampled_at_immediate_exit": [
+      3320,
+      3675,
+      3676,
+      3679,
+      3681,
+      3683,
+      10658
+    ],
+    "remaining_at_later_audit": [],
+    "hardware": "Apple M3 Pro",
+    "logical_cpus": 11,
+    "memory_bytes": 38654705664
+  },
+  "cooldown_control": {
+    "before_s": 75,
+    "between_rounds_s": 75,
+    "case_timeout_s": 510,
+    "mode": "shared",
+    "sessions": 40,
+    "passed_prompts": 80,
+    "total_prompts": 80
+  }
+}

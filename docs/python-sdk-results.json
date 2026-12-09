@@ -1,0 +1,191 @@
+{
+  "date": "2026-11-12",
+  "version": "0.1.0",
+  "platform": "macOS ARM64",
+  "implementation": "PyO3 + pyo3-async-runtimes; in-process shared acp-rs Rust core; no Python ACP package, HTTP service or Rust CLI wrapper",
+  "checks": {
+    "python_protocol_lifecycle_cases": 15,
+    "python_versions": [
+      "3.12.11",
+      "3.13.12"
+    ],
+    "same_abi3_wheel_both_interpreters": "passed all 15 cases on each",
+    "consumer_install": "fresh non-editable venvs, --no-deps --offline; native module loaded from site-packages; isolated Python mode",
+    "python_asyncio_cancellation": "prompt cancellation cleans native turn; event/result observers cancel independently; cancelled start factory cleans newly created turn; async context early break cleans turn",
+    "json_input_safety": "rejects non-finite numbers, cyclic and excessively nested Python containers",
+    "mypy_strict": "passed",
+    "rust_default_tests": 45,
+    "node_tests": 17,
+    "compile_doctest": 1,
+    "clippy_workspace_D_warnings": "passed",
+    "fmt": "passed",
+    "cargo_package": "passed, 45 files",
+    "twine_check_strict": "wheel and source distribution passed",
+    "source_distribution_rebuild": "maturin build --sdist --release --offline passed; Cargo normalizes workspace lock to omit unrelated Node binding dependencies",
+    "root_rust_dependency_graph": "no pyo3/napi/official ACP dependency",
+    "macOS_extension_dependencies": "system libraries only; no link to libpython required by consumers",
+    "incomplete_release_bundle": "correctly rejected: missing x86_64 Python wheel",
+    "remote_workflows": "prepared, not_run",
+    "registry_publication": "not_performed; development requested first",
+    "wheel_contents": "typed facade, native extension, licenses/notices and metadata only; no test caches/build scripts"
+  },
+  "real_agents": {
+    "codex": {
+      "agent": "codex",
+      "status": "passed",
+      "started_at": "2026-11-12T09:42:53.482163+00:00",
+      "cases": {
+        "seed": {
+          "pass": true,
+          "stop_reason": "end_turn"
+        },
+        "streaming_multi_turn": {
+          "pass": true,
+          "chunks": 14,
+          "first_text_ms": 1866.2957500200719,
+          "elapsed_ms": 2904.7417920082808
+        },
+        "cold_resume": {
+          "pass": true,
+          "same_id": true,
+          "stop_reason": "end_turn"
+        }
+      },
+      "runtime": {
+        "name": "codex-native",
+        "version": "app-server"
+      },
+      "capabilities": {
+        "close": true,
+        "history": true,
+        "list": true,
+        "resume": true,
+        "steer": true
+      },
+      "session_id": "01a1cf23-9bc5-7452-a368-3a312546baf3",
+      "finished_at": "2026-11-12T09:43:21.979205+00:00"
+    },
+    "claude": {
+      "agent": "claude",
+      "status": "passed",
+      "started_at": "2026-11-12T09:42:54.941514+00:00",
+      "cases": {
+        "seed": {
+          "pass": true,
+          "stop_reason": "end_turn"
+        },
+        "streaming_multi_turn": {
+          "pass": true,
+          "chunks": 6,
+          "first_text_ms": 2547.2727499436587,
+          "elapsed_ms": 3069.2378749372438
+        },
+        "cold_resume": {
+          "pass": true,
+          "same_id": true,
+          "stop_reason": "end_turn"
+        }
+      },
+      "runtime": {
+        "name": "Claude Agent SDK",
+        "version": "0.3.322"
+      },
+      "capabilities": {
+        "close": true,
+        "history": false,
+        "list": false,
+        "resume": true,
+        "steer": true
+      },
+      "session_id": "dfde24fa-24c7-472b-9962-84ae98526006",
+      "finished_at": "2026-11-12T09:43:09.394701+00:00"
+    },
+    "opencode": {
+      "agent": "opencode",
+      "status": "passed",
+      "started_at": "2026-11-12T09:42:52.817645+00:00",
+      "cases": {
+        "seed": {
+          "pass": true,
+          "stop_reason": "end_turn"
+        },
+        "streaming_multi_turn": {
+          "pass": true,
+          "chunks": 1,
+          "first_text_ms": 356.91666696220636,
+          "elapsed_ms": 433.5105420323089
+        },
+        "cold_resume": {
+          "pass": true,
+          "same_id": true,
+          "stop_reason": "end_turn"
+        }
+      },
+      "runtime": {
+        "name": "OpenCode",
+        "version": "2.1.4"
+      },
+      "capabilities": {
+        "close": true,
+        "history": true,
+        "list": true,
+        "resume": true,
+        "steer": false
+      },
+      "session_id": "ses_e30dc7843ffeNKdGTvXi1BSSqR",
+      "finished_at": "2026-11-12T09:42:58.206814+00:00"
+    },
+    "opencode-controls": {
+      "agent": "opencode",
+      "status": "passed",
+      "started_at": "2026-11-12T09:44:08.932817+00:00",
+      "cases": {
+        "queue": {
+          "pass": true,
+          "queued_behind_live_shell": true
+        },
+        "permission_cancel": {
+          "pass": true,
+          "observed_waiting": true,
+          "pending_cleared": true,
+          "queued_not_started": true,
+          "late_answer_did_not_write": true,
+          "same_session_continued": true
+        }
+      },
+      "finished_at": "2026-11-12T09:44:18.628885+00:00"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "acp_rs-0.1.0-cp310-abi3-macosx_11_0_arm64.whl",
+      "bytes": 1682440,
+      "sha256": "d6a12d281cfdd87cba4dae57fcb5f390b7f486245d37fe97faed1d75b5911aaf"
+    },
+    {
+      "name": "acp_rs-0.1.0.tar.gz",
+      "bytes": 165613,
+      "sha256": "88b099e3814f11e2bb703fec56d6ee6f8953c4275731e93f60e407f5b6e4ca00"
+    }
+  ],
+  "source_sha256": {
+    "Cargo.toml": "8492f651f70fc4c68b32de634c15bf19a3f9ec6c076257ba875af51f143340d5",
+    "Cargo.lock": "30e90cee443c53fb5575211c164777dca338494ab8dcae00eb839b876a299ac7",
+    "bindings/common/src/lib.rs": "00468089361e1a1b51060d4bb96e734d9290dc31db6f6c94ff1d24080704a447",
+    "bindings/python/Cargo.toml": "5e7848a23fcba784a87203a926f1e70ddaad44bd77a8871615a22fb448faf224",
+    "bindings/python/src/lib.rs": "970947d384fafa653519e4bbe3fc12458c852d2915064627a1c76284ac7b22a0",
+    "python/acp_rs/__init__.py": "bfaab2a34bd8c53e3ee615c87c3eda62f00886a844c02d48f9f8dc75797b59e5",
+    "python/acp_rs/_types.py": "619a36fbf9d744400fd476a57efb42259ed2261c71b015785b8e462f5c7b15c2",
+    "python/tests/test_sdk.py": "341482196e23c8e36a0f1a2c4967deb3420aa20dcb234f18e2041700b204e556",
+    "pyproject.toml": "b8284b6d933edbdec316c1e937a039523c8466e4b097bd44e627a2feecf62bec"
+  },
+  "limits": [
+    "Only macOS ARM64 local platform acceptance; Python 3.10/3.11 and other platforms remain unverified locally.",
+    "Real Codex/Claude/OpenCode tests through Python cover multi-turn text streaming and cold native-ID resume.",
+    "Real OpenCode controls cover FIFO, permission wait, cancel, late-answer nonexecution and continuation.",
+    "Python steer, compaction, model/settings/authentication/failure paths use deterministic protocol tests; this change does not claim fresh full-model acceptance of every control or preset.",
+    "Python async-for break needs an async-with Turn or explicit cancel/result; observer cancellation does not stop the agent.",
+    "Session-global notification/history callbacks are not exposed in the Python facade.",
+    "Individual timing samples are not a throughput, quality or language-overhead comparison."
+  ]
+}

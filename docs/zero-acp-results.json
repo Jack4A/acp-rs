@@ -1,0 +1,385 @@
+{
+  "date": "2026-11-11",
+  "architecture": "Independent Rust wire types, stdio transport, session runtime and native CLI drivers. No official ACP SDK/schema/adapter dependencies, including dev dependencies.",
+  "native_cli_versions": {
+    "codex": "0.164.0 (installed, fallback preset pins 0.166.0)",
+    "claude": "2.1.100 native JS CLI; existing custom model gateway",
+    "opencode": "2.1.4"
+  },
+  "checks": {
+    "deterministic_tests": 40,
+    "doctests_passed": 1,
+    "fmt": "passed",
+    "clippy_D_warnings": "passed",
+    "official_acp_dependencies": 0,
+    "npm_test_dependencies": 0
+  },
+  "limitations": [
+    "Claude and OpenCode steer are explicitly Unsupported.",
+    "Cold Codex/Claude model selection uses explicit SessionOptions.model.",
+    "Claude launches one native CLI per Session; Codex/OpenCode multiplex native Sessions.",
+    "Per-session MCP/private adapter metadata is unsupported for the native Codex/Claude drivers.",
+    "Codex history paging is covered by deterministic native wire tests; not counted as real model acceptance.",
+    "Native preset npm download fallback not reinstalled in this run; tests use installed executables.",
+    "Windows process trees and complete ACP schema conformance not tested."
+  ],
+  "reports": [
+    {
+      "report": "test-results/models-codex.json",
+      "sha256": "f37c00af86a4ae51170b1fec07a4759c322002287e03e8ac88e100c80807ef24",
+      "result": {
+        "agent": "codex",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "codex-native",
+          "version": "app-server"
+        },
+        "custom_provider": false,
+        "initial_model": "gpt-6.1-sol",
+        "selected_model": "gpt-6-astra",
+        "controls": {
+          "auto": "pass",
+          "plan_build": "pass",
+          "thinking_effort": "pass",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/models-codex-custom.json",
+      "sha256": "b5a77433af5ac38d07429a440cf6194147645ada49a5b462dae7298578bb2609",
+      "result": {
+        "agent": "codex",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "codex-native",
+          "version": "app-server"
+        },
+        "custom_provider": true,
+        "initial_model": "gpt-5.6-sol",
+        "selected_model": "claude-sonnet-4-6",
+        "controls": {
+          "auto": "pass",
+          "plan_build": "pass",
+          "thinking_effort": "unsupported",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/models-claude.json",
+      "sha256": "f550c58d2d66b1f363413a7613468e0ea775e81be32dbc845a8a9835db939f24",
+      "result": {
+        "agent": "claude",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "claude-native",
+          "version": "stream-json"
+        },
+        "custom_provider": false,
+        "initial_model": "sonnet[1m]",
+        "selected_model": "opus[1m]",
+        "controls": {
+          "auto": "pass",
+          "plan_build": "pass",
+          "thinking_effort": "pass",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/models-claude-custom.json",
+      "sha256": "5250499910febb15505244ea4e4d73950f698181b17655849b970059b8299931",
+      "result": {
+        "agent": "claude",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "claude-native",
+          "version": "stream-json"
+        },
+        "custom_provider": true,
+        "initial_model": "gpt-5.6-sol",
+        "selected_model": "opus[1m]",
+        "controls": {
+          "auto": "model_or_agent_unsupported",
+          "plan_build": "pass",
+          "thinking_effort": "unsupported",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/models-opencode.json",
+      "sha256": "a793101b00ebfcc35b4cedafe75dd0536e0646af9465f3d3ab720d954ebe1e9c",
+      "result": {
+        "agent": "opencode",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "OpenCode",
+          "version": "2.1.4"
+        },
+        "custom_provider": false,
+        "initial_model": "configured-provider/GLM-5.3",
+        "selected_model": "configured-provider/Kimi-K3",
+        "controls": {
+          "approval_runtime": "unsupported_explicit",
+          "plan_build": "pass",
+          "thinking_effort": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "native_saved_model",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/models-opencode-custom.json",
+      "sha256": "0f69e69cea6c3e0cb1adee496e40b366618eb5a468c11d17d1b94ec00945c989",
+      "result": {
+        "agent": "opencode",
+        "pass": true,
+        "status": "passed",
+        "adapter_info": {
+          "name": "OpenCode",
+          "version": "2.1.4"
+        },
+        "custom_provider": true,
+        "initial_model": "sdk/GLM-5.3",
+        "selected_model": "sdk/Kimi-K3",
+        "controls": {
+          "approval_runtime": "unsupported_explicit",
+          "plan_build": "pass",
+          "thinking_effort": "pass"
+        },
+        "context_retained": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "native_saved_model",
+        "process_restart_resume": true,
+        "registered_models_advertised": true,
+        "resume_model_preserved": true,
+        "same_session": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "report": "test-results/settings-permissions-codex.json",
+      "sha256": "ac27dc6404f249b6248896db9a74dc1350b05aa82d5d94a06b7bd91476447146",
+      "result": {
+        "agent": "codex",
+        "pass": true,
+        "cases": [
+          {
+            "file_created": false,
+            "pass": true,
+            "permission_requests": 1,
+            "policy": "ask"
+          },
+          {
+            "file_created": true,
+            "pass": true,
+            "permission_requests": 0,
+            "policy": "yolo"
+          }
+        ]
+      }
+    },
+    {
+      "report": "test-results/settings-permissions-claude.json",
+      "sha256": "cdef29d448588d0f4f0c87891a00a14b82cc206405d1e847945acad8446ce1ae",
+      "result": {
+        "agent": "claude",
+        "pass": true,
+        "cases": [
+          {
+            "file_created": false,
+            "pass": true,
+            "permission_requests": 1,
+            "policy": "ask"
+          },
+          {
+            "file_created": true,
+            "pass": true,
+            "permission_requests": 0,
+            "policy": "yolo"
+          }
+        ]
+      }
+    },
+    {
+      "report": "test-results/settings-permissions-opencode.json",
+      "sha256": "48f54c4dcf6afa676e6409f9dba832e1e0b36696591e92a012befb0e948dcec2",
+      "result": {
+        "agent": "opencode",
+        "pass": true,
+        "cases": [
+          {
+            "file_created": false,
+            "pass": true,
+            "permission_requests": 1,
+            "policy": "ask"
+          },
+          {
+            "file_created": true,
+            "pass": true,
+            "permission_requests": 0,
+            "policy": "yolo"
+          }
+        ]
+      }
+    },
+    {
+      "report": "test-results/codex-workflows.json",
+      "sha256": "7554bd60f58e92fef34b1dcb43325a160d16cdd512316b485925d47de98ce723",
+      "result": {
+        "agent": "codex",
+        "status": "passed",
+        "streaming_pass": true,
+        "queue_pass": true,
+        "steer_pass": true,
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      }
+    },
+    {
+      "report": "test-results/claude-workflows.json",
+      "sha256": "c65a5c57bef1a643f6578e03af4b92b7dad7f11bf930a3672ed9352052c19a79",
+      "result": {
+        "agent": "claude",
+        "status": "passed",
+        "streaming_pass": true,
+        "queue_pass": true,
+        "steer_pass": null,
+        "steer_status": "unsupported",
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      }
+    },
+    {
+      "report": "test-results/opencode-workflows.json",
+      "sha256": "afb68213e688816208bcdf39dd770fced9ffc7310e307a3cbe524fc6cf0166f6",
+      "result": {
+        "agent": "opencode",
+        "status": "passed",
+        "streaming_pass": true,
+        "queue_pass": true,
+        "steer_pass": null,
+        "steer_status": "unsupported",
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      }
+    },
+    {
+      "report": "test-results/codex-interact.json",
+      "sha256": "6148b2671df4c4aed4c5ba7943c945bd1485b821e36e959165b47b11c566b6ff",
+      "result": {
+        "agent": "codex",
+        "status": "passed",
+        "question_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "report": "test-results/claude-interact.json",
+      "sha256": "5654bdcf5a634ec40c6ff69d4dead0591f1d51027354fc1f897ae18ac9e46e28",
+      "result": {
+        "agent": "claude",
+        "status": "passed",
+        "question_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "report": "test-results/opencode-interact.json",
+      "sha256": "b166fda6b9926ffedaa042b852919c865fec357fcbc4fdc2b0281133223408da",
+      "result": {
+        "agent": "opencode",
+        "status": "passed",
+        "question_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "report": "test-results/codex-interact-cancel.json",
+      "sha256": "9f88024f5ff679e1aba085c36348969bc2ec991a68caf1a68f57d26d8d4a03f7",
+      "result": {
+        "agent": "codex",
+        "status": "passed",
+        "cancel_wait_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "report": "test-results/claude-interact-cancel.json",
+      "sha256": "2f35fc5625590ea0a42a71694a3db58006d0ce656ac2740d7d2865b34003952f",
+      "result": {
+        "agent": "claude",
+        "status": "passed",
+        "cancel_wait_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "report": "test-results/opencode-interact-cancel.json",
+      "sha256": "48fe6164184ca5efc80d42104d023983b74f535022a5c939f4d488e193b203d4",
+      "result": {
+        "agent": "opencode",
+        "status": "passed",
+        "cancel_wait_pass": true,
+        "closed_state_pass": true
+      }
+    }
+  ]
+}

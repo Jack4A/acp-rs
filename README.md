@@ -1,0 +1,170 @@
+# acp-rs
+
+An async SDK for local coding agents, with Rust, JavaScript/TypeScript and Python APIs sharing one Rust core. One API for Codex, Claude Code, OpenCode, Gemini, Qwen, Kimi, Copilot, Cursor and custom ACP stdio agents.
+
+[完整示例指南（Rust / TypeScript / Python）](docs/sdk-guide.md)：安装、多轮会话、实时事件、恢复、steer、queue、取消、模型、审批与全部用户 API 索引。
+
+Model discovery/switching, custom providers and model registration, thinking effort,
+Plan/Build and approval-mode shortcuts are covered in [usage](docs/usage.md#配置结构化输入与并发).
+Configuration is process-local; unsupported agent capabilities return explicit errors.
+
+The Rust API, ACP wire types, transport, session routing and bounded queues are implemented here. **Our Rust core and Claude bridge have no official ACP SDK/schema or external ACP adapter dependency.** Native agents manage their own internal dependencies. Claude uses the official **Claude Agent SDK 0.3.322** through a small persistent Node bridge; the SDK owns Claude's native protocol, process controls and permission callbacks. Codex connects directly to app-server; native ACP presets use our ACP client.
+
+Use the SDK from crates.io after its first registry release:
+
+```sh
+cargo add acp-rs
+cargo add tokio --features macros,rt-multi-thread
+```
+
+Or depend on this local checkout while publication is being completed:
+
+```toml
+[dependencies]
+acp-rs = { path = "/path/to/acp-rs" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+Rust applications use `cargo add` to introduce the SDK API;
+`cargo install` installs the optional `agent-acp setup` runtime-preparation helper.
+Most callers can simply start a preset: missing native runtimes are prepared
+through the SDK. Existing agent login and provider configuration remain native.
+
+JavaScript/TypeScript uses the same Rust core through an in-process Node-API addon:
+
+```js
+import { Agent } from 'acp-ts';
+
+const agent = await Agent.codex({
+  approvalMode: 'ask',
+  onPermission: async (request) => false, // Reject; true allows this request once.
+});
+try {
+  const session = await agent.session(process.cwd());
+  console.log((await session.prompt('Explain this project.')).text);
+  const turn = await session.start('Inspect error handling.');
+  for await (const event of turn) {
+    if (event.text) process.stdout.write(event.text);
+  }
+  console.log(await turn.result());
+} finally {
+  await agent.shutdown();
+}
+```
+
+The npm package is [`acp-ts`](https://github.com/Jack4A/acp-ts). It exports an actual SDK for ESM and CommonJS, with
+TypeScript declarations, no CLI entry and no installation script. Published npm
+archives will contain prebuilt native addons; they do not download a Rust CLI.
+The first registry publication is still pending. Node development and native addon builds live in the independent [acp-ts repository](https://github.com/Jack4A/acp-ts).
+
+See [Node SDK usage and verification](docs/node-sdk.md) and
+[registry publication](docs/releasing.md).
+
+Python uses the same engine through a native extension (CPython 3.10+):
+
+```python
+import asyncio
+from acp_rs import Agent
+
+async def main():
+    async with await Agent.codex() as agent:
+        session = await agent.session()
+        print((await session.prompt("Explain this project")).text)
+        async with await session.start("Suggest improvements") as turn:
+            async for event in turn:
+                if event.text:
+                    print(event.text, end="", flush=True)
+            print((await turn.result()).status)
+
+asyncio.run(main())
+```
+
+The Python distribution is [`acp-py`](https://github.com/Jack4A/acp-py), imported as `acp_rs`. PyPI publication is
+pending; Python wheels are built from the independent acp-py repository. See
+[Python installation, controls and verification](docs/python-sdk.md).
+
+```rust,no_run
+use acp_rs::Agent;
+
+#[tokio::main]
+async fn main() -> acp_rs::Result<()> {
+    let agent = Agent::codex().spawn().await?;
+    let session = agent.session(std::env::current_dir().unwrap()).await?;
+    println!("{}", session.prompt("Explain this project.").await?.text);
+    println!("{}", session.prompt("Where is error handling?").await?.text);
+    agent.shutdown().await
+}
+```
+
+Switch `Agent::codex()` to `Agent::claude()`, `opencode()`, `gemini()`, `qwen()`, `kimi()`, `copilot()` or `cursor()`. Presets prefer an executable on PATH; otherwise a pinned runtime is prepared in the cache. Agent authentication and model configuration remain with the agent. No global package installation or SDK database.
+
+## Session → Turn → events
+
+```rust,ignore
+let mut turn = session.start("Fix the failing test.").await?;
+while let Some(event) = turn.next_event().await? {
+    if let Some(text) = event.text() {
+        print!("{text}");
+    }
+    // event.native(): typed ACP notification, including tools, plans and usage.
+}
+let outcome = turn.result().await?;
+```
+
+- `resume(id, cwd)`: restore native conversation state, including across process restarts.
+- `turn.steer(text)`: inject into that running turn, when the agent advertises support.
+- `session.enqueue(text)`: bounded local FIFO; starts after the preceding normal completion.
+- `turn.cancel()`: cancel this turn, including removing a queued input. Then await `result()`.
+- `session.compact()`: execute the agent's advertised native `/compact`; returns a streaming Turn.
+
+See [完整用法](docs/usage.md), [架构与边界](docs/design.md), [真实验收](docs/testing.md), [Rust、JS/TS、Python 性能对照](docs/sdk-language-performance.md) and [Node/Python 绑定性能优化](docs/bindings-performance.md).
+
+## Verified agents
+
+| Agent | Multi-turn / resume | Streaming / queue | Permissions / cancel | Native compact | Steer |
+| --- | --- | --- | --- | --- | --- |
+| Codex | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Claude Code + Agent SDK | ✓ | ✓ | ✓ | ✓ | ✓ |
+| OpenCode | ✓ | ✓ | ✓ | ✓ | Unsupported by current ACP agent |
+
+See SDK/CLI/provider versions in the acceptance report. Claude tests use the existing custom provider and native JavaScript CLI 2.1.100. Cold Codex/Claude resume accepts an explicit SessionOptions.model; no SDK session database is created. Unsupported native methods fail explicitly.
+
+The five new native ACP presets have a separate [installation/handshake report](docs/mainstream-acp.md). Their launch checks are **not** full model-workflow acceptance. Resume, settings, compact and steering depend on each agent's advertised capabilities. Custom provider registration is currently implemented for Codex/Claude/OpenCode; the new presets return Unsupported rather than generating unverified vendor configuration.
+
+## User interactions and observability
+
+`on_interaction` can handle permissions and structured questions through one async application callback. Existing `on_permission` / `on_elicitation` callbacks remain available.
+
+- `agent.interactions()` / `session.interactions()`: requested and resolved events with connection-scoped IDs.
+- `pending_interactions()`: current requests for UI reconciliation.
+- `state()`: running, waiting, compacting, cancelling, updating or closed; async questions remain visible while the agent keeps working.
+- Borrowed event helpers: message ID, tool calls/updates, plans, usage, compaction, notices and interactions.
+- `auth_methods()` / `authentication()` / `watch_authentication()`: explicit authentication discovery and lifecycle. URL elicitation is opt-in; terminal-based login reports Unsupported.
+
+All three fixed agent versions have passed real structured-question and approval/denial tests. See [interaction usage](docs/usage.md#用户交互与准确状态2026-11-11-新增) and [acceptance details](docs/testing.md).
+
+## Scope
+
+A Tokio library for native agent interfaces and ACP v1 over subprocess stdio. Different sessions may run concurrently; Codex/OpenCode share an agent process while Claude uses one native CLI per session. One session has one active prompt. There is no HTTP server, gateway, distributed scheduler or built-in persistence. SDK queues are local memory. No task token budget or iteration cap is imposed.
+
+Filesystem and terminal client services are not advertised. Agents needing those client services cannot use them through this SDK yet. Permission requests are declined unless the application installs an async handler. Slow event consumers receive an explicit `Lagged` error; results remain independently awaitable. Loss of the connection never silently retries an operation.
+
+## Development
+
+```sh
+cargo test --all-targets
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release --example bench_peer --example bench_client
+python3 scripts/bench_sdk.py
+node --test bridge/claude.test.mjs
+```
+
+Real-agent tests need working agent credentials and models. `examples/verify.rs` checks memory, live events, approval/denial and cancellation; `examples/workflows.rs` checks native queue, steering, compaction and restart/resume. Deterministic protocol fixtures are tested separately and never counted as real-agent acceptance.
+
+`examples/models.rs` verifies native/custom models, settings and process-restart resume;
+`examples/settings_permissions.rs` verifies Ask/YOLO using disposable files.
+See the [model/settings acceptance record](docs/model-settings-results.json) for tested capability differences.
+
+Claude's current architecture and measured wrapper overhead: [Claude Agent SDK integration](docs/claude-agent-sdk.md). Older zero-vendor-SDK results are historical records, not the current Claude path.
+
+Documentation: [API usage](docs/usage.md), [architecture](docs/design.md), [verification](docs/testing.md), [document index](docs/README.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under MIT OR Apache-2.0; this project is independent of the agent vendors and the official ACP SDK.

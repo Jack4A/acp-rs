@@ -1,0 +1,6 @@
+{
+  "name": "acp-sdk-performance-reference",
+  "private": true,
+  "type": "module",
+  "dependencies": {"@agentclientprotocol/sdk": "2.7.0"}
+}

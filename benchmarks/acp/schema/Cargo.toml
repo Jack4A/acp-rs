@@ -1,0 +1,22 @@
+[package]
+name = "acp-schema-bench"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+ours = ["dep:acp-rs"]
+official = ["dep:agent-client-protocol-schema"]
+
+[dependencies]
+acp-rs = { path = "../../..", optional = true }
+agent-client-protocol-schema = { version = "=1.18.0", default-features = false, optional = true }
+serde = "1"
+serde_json = "1"
+anyhow = "1"
+
+[profile.release]
+strip = true
+lto = "thin"

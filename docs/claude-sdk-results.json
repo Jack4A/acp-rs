@@ -1,0 +1,213 @@
+{
+  "date": "2026-11-12",
+  "pass": true,
+  "architecture": "Rust unified API + persistent Node bridge + official Claude Agent SDK + native CLI",
+  "official_agent_sdk": "@anthropic-ai/claude-agent-sdk@0.3.322",
+  "official_acp_dependencies": 0,
+  "cli_used_for_real_tests": "Official JS Claude CLI 2.1.100; existing custom Provider",
+  "checks": {
+    "rust_tests": 44,
+    "rust_default_suite_passed": 43,
+    "sdk_required_rust_fixture_separately_passed": 1,
+    "bridge_state_tests": 7,
+    "doctests_passed": 1,
+    "clippy_D_warnings": "passed",
+    "cold_sdk_directory_from_offline_npm_cache": "passed",
+    "default_cached_cli_initialize_session_shutdown": "passed"
+  },
+  "cancellation": "Wait for SDK terminal evidence, close the interrupted Query and pending inputs before releasing the Turn; subsequent input resumes the same ID.",
+  "performance": {
+    "baseline": "direct official SDK, same SDK/version and fixed native-wire fixture; zero LLM calls",
+    "measured_pairs": 5,
+    "summary": {
+      "roundtrip": {
+        "additional_ms_per_turn": 0.063123167,
+        "additional_process_tree_peak_rss_mib": 4.96875,
+        "direct-sdk": {
+          "prompt_wall_ms": 51.43683300000001,
+          "events_per_second": 19441.321358179262,
+          "process_tree_peak_rss_mib": 90.140625,
+          "process_tree_cpu_ms": 264.154
+        },
+        "rust-sdk": {
+          "prompt_wall_ms": 114.56,
+          "events_per_second": 8729.05027932961,
+          "process_tree_peak_rss_mib": 95.109375,
+          "process_tree_cpu_ms": 362.717
+        }
+      },
+      "streaming": {
+        "additional_ms_per_turn": 0.25323611,
+        "additional_process_tree_peak_rss_mib": 3.703125,
+        "direct-sdk": {
+          "prompt_wall_ms": 185.017375,
+          "events_per_second": 207548.07487675146,
+          "process_tree_peak_rss_mib": 95.1875,
+          "process_tree_cpu_ms": 589.1249999999999
+        },
+        "rust-sdk": {
+          "prompt_wall_ms": 260.988208,
+          "events_per_second": 147133.0842656309,
+          "process_tree_peak_rss_mib": 98.890625,
+          "process_tree_cpu_ms": 935.894
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Performance fixture is not a model-quality or real-agent throughput benchmark.",
+    "SDK native bundled binary was not used for real-model acceptance on this Mac; explicit official JS CLI 2.1.100 was used.",
+    "MCP configurations are forwarded to SDK but not yet tested with a real MCP server.",
+    "Claude history replay/session listing and vendor-specific ACP extensions remain unsupported.",
+    "Cancel closes the SDK Query to discard pending inputs; next input incurs native CLI resume cost.",
+    "Windows process-tree lifecycle not verified."
+  ],
+  "artifacts": [
+    {
+      "path": "test-results/claude-sdk-steer.json",
+      "sha256": "92eca9843b599f0883377b30cff4ff19b5de100103d572090618c0a658d145ca",
+      "result": {
+        "status": "passed",
+        "cases": {
+          "running": {
+            "first_text_ms": 4181,
+            "pass": true,
+            "steer": {
+              "messageId": "57baa990-b843-4483-b96f-2ef1bee7a719",
+              "outcome": "injected",
+              "priority": "now"
+            }
+          },
+          "running_cancel": {
+            "pass": true,
+            "same_session_continued": true,
+            "steer": {
+              "messageId": "3fc4fe62-fa32-4e66-81d5-ddb7d3ded4dc",
+              "outcome": "injected",
+              "priority": "now"
+            }
+          },
+          "waiting_cancel": {
+            "late_reply_rejected": true,
+            "no_file": true,
+            "pass": true,
+            "same_session_continued": true,
+            "steer": {
+              "messageId": "3ab545aa-fc0e-4422-8e34-5f30c21046bf",
+              "outcome": "injected",
+              "priority": "later"
+            }
+          },
+          "waiting_permission": {
+            "file_exact": true,
+            "pass": true,
+            "pending_preserved": true,
+            "steer": {
+              "messageId": "8e9bc911-78b3-42a6-b194-78ef515cfb8f",
+              "outcome": "injected",
+              "priority": "later"
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "test-results/models-claude.json",
+      "sha256": "46610a0ac981760d04583f21bf11275dc06efa98a63da3f0eda2d9ab495d4e30",
+      "result": {
+        "status": "passed",
+        "pass": true,
+        "agent": "claude",
+        "adapter_info": {
+          "name": "Claude Agent SDK",
+          "version": "0.3.322"
+        },
+        "controls": {
+          "auto": "pass",
+          "plan_build": "pass",
+          "thinking_effort": "pass",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_resume": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "registered_models_advertised": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "path": "test-results/models-claude-custom.json",
+      "sha256": "f3dfdbdf463e06e9ced7299e88ee99910472879921153ba1364ce1f46b73b37f",
+      "result": {
+        "status": "passed",
+        "pass": true,
+        "agent": "claude",
+        "adapter_info": {
+          "name": "Claude Agent SDK",
+          "version": "0.3.322"
+        },
+        "controls": {
+          "auto": "model_or_agent_unsupported",
+          "plan_build": "pass",
+          "thinking_effort": "unsupported",
+          "yolo_restore": "pass"
+        },
+        "context_retained": true,
+        "process_restart_resume": true,
+        "process_restart_context_retained": true,
+        "process_restart_model_selection": "explicit_session_option",
+        "registered_models_advertised": true,
+        "unknown_rejected": true
+      }
+    },
+    {
+      "path": "test-results/claude-interact.json",
+      "sha256": "d6bc77903da65c895bc5533718c2cf27a6c66bdf865d5e3c98daa10afcb38b9e",
+      "result": {
+        "status": "passed",
+        "agent": "claude",
+        "question_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "closed_state_pass": true
+      }
+    },
+    {
+      "path": "test-results/claude-workflows.json",
+      "sha256": "922d54c7649d6a338a9c84f8cae5e139731942dd937b727298259850344da48d",
+      "result": {
+        "status": "passed",
+        "agent": "claude",
+        "streaming_pass": true,
+        "queue_pass": true,
+        "steer_pass": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      }
+    },
+    {
+      "path": "test-results/claude-sdk-benchmark.json",
+      "sha256": "46f75f49bbb8772bde58ba4dcc824a7122362b85c93e346592f3449f3f64e26e",
+      "result": {
+        "status": "passed"
+      }
+    },
+    {
+      "path": "test-results/claude-sdk-offline-setup.log",
+      "sha256": "23f09309123dbda21fc91c64016f464488fa84f8877b7b96e357cd0405019ac8",
+      "result": {
+        "pass": true,
+        "network": false,
+        "model_requests": 0
+      }
+    }
+  ],
+  "source_sha256": {
+    "src/claude_sdk.rs": "62651c15e1a922e7f38fa17160309182074ee8fd67ca7c65430c025f3beb87ba",
+    "bridge/claude.mjs": "c7489c7d5fb27fb80c3e0ea76688dced4ff840f62dafa079b508a983a77cdfb7",
+    "bridge/package-lock.json": "ff5ee5d47165a7cb9d0e7b103b9c2f9367d2ccb3b20598f809a7aacb5414c4c5",
+    "examples/claude_steer.rs": "860b77864cdeb69b4d38e881f9b8e41dc7f7474504f2d858dc3395e195387d25"
+  }
+}

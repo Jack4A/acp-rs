@@ -1,0 +1,337 @@
+{
+  "date": "2026-11-12",
+  "platform": "macOS ARM64",
+  "node": "24.2.0",
+  "scope": "real default-preset CLI installation, version, initialize, session/new and shutdown; no prompt or task submitted; timings are single observations, not a benchmark",
+  "prompts_sent": 0,
+  "native_agents": [
+    {
+      "agent": "gemini",
+      "runtime": "@google/gemini-cli@0.68.0",
+      "online_install_version_check": "passed",
+      "offline_reuse": "passed",
+      "initialize": "passed",
+      "session_new": "authentication_required",
+      "shutdown": "passed",
+      "model_workflows": "not_run",
+      "evidence": {
+        "auth_methods": [
+          {
+            "description": "Log in with your Google account",
+            "id": "oauth-personal",
+            "name": "Log in with Google"
+          },
+          {
+            "description": "Use an API key with Gemini Developer API",
+            "id": "gemini-api-key",
+            "name": "Gemini API key"
+          },
+          {
+            "description": "Use an API key with Vertex AI GenAI API",
+            "id": "vertex-ai",
+            "name": "Vertex AI"
+          },
+          {
+            "description": "Use a custom AI API Gateway",
+            "id": "gateway",
+            "name": "AI API Gateway"
+          }
+        ],
+        "authentication": "Required",
+        "capabilities": {
+          "close": false,
+          "history": true,
+          "list": false,
+          "resume": true,
+          "steer": false
+        },
+        "initialize_ms": 1344,
+        "preset": "gemini",
+        "session": {
+          "error": "agent RPC -32000: Gemini API key is missing or not configured.",
+          "native_error": {
+            "Rpc": {
+              "code": -32000,
+              "data": null,
+              "message": "Gemini API key is missing or not configured."
+            }
+          }
+        },
+        "total_ms": 1412
+      }
+    },
+    {
+      "agent": "qwen",
+      "runtime": "@qwen-code/qwen-code@0.27.2",
+      "online_install_version_check": "passed",
+      "offline_reuse": "passed",
+      "initialize": "passed",
+      "session_new": "passed",
+      "shutdown": "passed",
+      "model_workflows": "not_run",
+      "evidence": {
+        "auth_methods": [
+          {
+            "description": "Requires setting the `OPENAI_API_KEY` environment variable",
+            "id": "openai",
+            "name": "Use OpenAI API key"
+          }
+        ],
+        "authentication": "Unverified",
+        "capabilities": {
+          "close": false,
+          "history": true,
+          "list": true,
+          "resume": true,
+          "steer": false
+        },
+        "initialize_ms": 1208,
+        "preset": "qwen",
+        "session": {
+          "models": {
+            "Ok": {
+              "current": "DeepSeek/deepseek-v4.1-flash(openai)",
+              "models": [
+                {
+                  "description": "",
+                  "group": null,
+                  "id": "DeepSeek/deepseek-v4.1-flash(openai)",
+                  "name": "DeepSeek/deepseek-v4.1-flash"
+                },
+                {
+                  "description": "",
+                  "group": null,
+                  "id": "DeepSeek/deepseek-v4-pro(openai)",
+                  "name": "DeepSeek/deepseek-v4-pro"
+                },
+                {
+                  "description": "",
+                  "group": null,
+                  "id": "qwen3.7-max(openai)",
+                  "name": "qwen3.7-max"
+                }
+              ]
+            }
+          },
+          "session_id": "27646906-cf5a-4cee-ba31-b1940a478b7c"
+        },
+        "total_ms": 1280
+      }
+    },
+    {
+      "agent": "kimi",
+      "runtime": "@moonshot-ai/kimi-code@2.5.3",
+      "online_install_version_check": "passed",
+      "offline_reuse": "passed",
+      "initialize": "passed",
+      "session_new": "authentication_required",
+      "shutdown": "passed",
+      "model_workflows": "not_run",
+      "evidence": {
+        "auth_methods": [
+          {
+            "args": [
+              "--login"
+            ],
+            "id": "login",
+            "name": "Login with Kimi account",
+            "type": "terminal"
+          }
+        ],
+        "authentication": "Required",
+        "capabilities": {
+          "close": true,
+          "history": true,
+          "list": true,
+          "resume": true,
+          "steer": false
+        },
+        "initialize_ms": 911,
+        "preset": "kimi",
+        "session": {
+          "error": "agent RPC -32000: Authentication required",
+          "native_error": {
+            "Rpc": {
+              "code": -32000,
+              "data": null,
+              "message": "Authentication required"
+            }
+          }
+        },
+        "total_ms": 936
+      }
+    },
+    {
+      "agent": "copilot",
+      "runtime": "@github/copilot@1.0.109",
+      "online_install_version_check": "passed",
+      "offline_reuse": "passed",
+      "initialize": "passed",
+      "session_new": "authentication_required",
+      "shutdown": "passed",
+      "model_workflows": "not_run",
+      "evidence": {
+        "auth_methods": [
+          {
+            "description": "Run `copilot login` in the terminal",
+            "id": "copilot-login",
+            "name": "Log in with Copilot CLI"
+          }
+        ],
+        "authentication": "Required",
+        "capabilities": {
+          "close": true,
+          "history": true,
+          "list": true,
+          "resume": true,
+          "steer": false
+        },
+        "initialize_ms": 2812,
+        "preset": "copilot",
+        "session": {
+          "error": "agent RPC -32000: Authentication required",
+          "native_error": {
+            "Rpc": {
+              "code": -32000,
+              "data": null,
+              "message": "Authentication required"
+            }
+          }
+        },
+        "total_ms": 2829
+      }
+    },
+    {
+      "agent": "cursor",
+      "runtime": "official archive 2026.11.11-b912975",
+      "online_install_version_check": "passed",
+      "offline_reuse": "passed",
+      "initialize": "passed",
+      "session_new": "authentication_required",
+      "shutdown": "passed",
+      "model_workflows": "not_run",
+      "evidence": {
+        "auth_methods": [
+          {
+            "description": "Authenticate using existing Cursor login credentials. Run 'agent login' first if not logged in.",
+            "id": "cursor_login",
+            "name": "Cursor Login"
+          }
+        ],
+        "authentication": "Required",
+        "capabilities": {
+          "close": false,
+          "history": true,
+          "list": true,
+          "resume": true,
+          "steer": false
+        },
+        "initialize_ms": 2483,
+        "preset": "cursor",
+        "session": {
+          "error": "agent RPC -32000: Authentication required",
+          "native_error": {
+            "Rpc": {
+              "code": -32000,
+              "data": {
+                "message": "Authentication required. Please run 'agent login' first, then call authenticate() with methodId 'cursor_login'."
+              },
+              "message": "Authentication required"
+            }
+          }
+        },
+        "total_ms": 2490
+      }
+    }
+  ],
+  "cursor_archive": {
+    "url": "https://downloads.cursor.com/lab/2026.11.11-b912975/darwin/arm64/agent-cli-package.tar.gz",
+    "bytes": 175088185,
+    "inspection_copy_sha256": "2c60b58fb7d9a54c7cb9460f0cbb10d451d4af025d4451f252e5f1d956f8c66f",
+    "checksum_note": "locally measured for reproducibility, not a vendor-published checksum; SDK installer uses the pinned HTTPS URL",
+    "install": "real SDK online prepare, extraction, version check and offline reuse passed",
+    "other_platforms": "not_run"
+  },
+  "checks": {
+    "rust_default_suite_passed": 45,
+    "rust_sdk_fixture_separately_passed": 1,
+    "bridge_state_tests_passed": 7,
+    "compile_doctest_passed": 1,
+    "fmt": "passed",
+    "clippy_D_warnings": "passed"
+  },
+  "official_acp_dependencies_in_rust_and_claude_bridge": 0,
+  "limitations": [
+    "No new-preset LLM workflow, permissions, cancellation, compact, steering or resume tests run.",
+    "Successful session/new is not proof of model entitlement.",
+    "Generic custom Provider/model registration is explicitly Unsupported for the five new presets.",
+    "Client filesystem/terminal services and vendor private methods are not implemented.",
+    "Only macOS ARM64 tested."
+  ],
+  "raw_records": {
+    "test-results/mainstream/copilot.json": {
+      "bytes": 447,
+      "sha256": "4332e74f189366f34de56ae282c842cd253f30c58e794bbb2a2df2891347b294"
+    },
+    "test-results/mainstream/copilot.stderr": {
+      "bytes": 55,
+      "sha256": "8bd8a4ff4f9de4ca6045da7a3e6af4feaab8bc90f9860e34116e7dc45e0cc6e4"
+    },
+    "test-results/mainstream/cursor-install.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test-results/mainstream/cursor-install.stdout": {
+      "bytes": 364,
+      "sha256": "806e4c00d3f3e6907b451753fccf6066ac52c753d949b1a032035e23923b4abf"
+    },
+    "test-results/mainstream/cursor-offline.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test-results/mainstream/cursor-offline.stdout": {
+      "bytes": 364,
+      "sha256": "806e4c00d3f3e6907b451753fccf6066ac52c753d949b1a032035e23923b4abf"
+    },
+    "test-results/mainstream/cursor.json": {
+      "bytes": 616,
+      "sha256": "9ca54bcdcc992accc8df781567e9b766388fb0ba120e4abec81f7660770bc4fd"
+    },
+    "test-results/mainstream/cursor.stderr": {
+      "bytes": 219,
+      "sha256": "e2f01654e720dd6f5ad8276891c0255fc3334df26f71666db55e5969efca51e6"
+    },
+    "test-results/mainstream/gemini.json": {
+      "bytes": 766,
+      "sha256": "7729fddb7617f0f34a7caa46bbdf01c7dbbbea49f7dcb62c3605564933e2b7f0"
+    },
+    "test-results/mainstream/gemini.stderr": {
+      "bytes": 76,
+      "sha256": "e6e85f4030968f7daa3d84f3a9b3fd2004c93404b947f83c4a85cfd4d7c067bf"
+    },
+    "test-results/mainstream/kimi.json": {
+      "bytes": 419,
+      "sha256": "04b413254cf5041604fc9a8b9e9fe9480b4d1b14952f5c70906af2aac6c0dccb"
+    },
+    "test-results/mainstream/kimi.stderr": {
+      "bytes": 55,
+      "sha256": "8bd8a4ff4f9de4ca6045da7a3e6af4feaab8bc90f9860e34116e7dc45e0cc6e4"
+    },
+    "test-results/mainstream/offline-install.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test-results/mainstream/offline-install.stdout": {
+      "bytes": 808,
+      "sha256": "26719fc3bbcdbc818515568399231fbba39600671d7899f7b5c0430f37f0baf8"
+    },
+    "test-results/mainstream/qwen.json": {
+      "bytes": 749,
+      "sha256": "d26a124c0d96f7c794ae7a510714ccc8187249d417b46431e93d4125f2f6c1ea"
+    },
+    "test-results/mainstream/qwen.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

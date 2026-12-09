@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-11",
+  "scope": "independent ACP client: observable interactions, state, accessors and protocol authentication",
+  "agents": {
+    "codex": {
+      "versions": {
+        "adapter": "@agentclientprotocol/codex-acp 2.6.0",
+        "runtime": "codex-cli 0.164.0",
+        "model": "gpt-6.1-sol"
+      },
+      "checks": {
+        "question_pass": true,
+        "question_reply_blue": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "pending_after": 0,
+        "closed_state_pass": true
+      },
+      "final_message": "BLUE_ACCEPTED",
+      "blocking_question_waiting_observed": false,
+      "asynchronous_question_running_observed": true,
+      "cancel_while_permission_waiting": true,
+      "raw_files": {
+        "test-results/codex-interact.json": "3dc5ed7f873ea8eb94d04aaf288be7d053845252e387545d1af238ee2471b96a",
+        "test-results/codex-interact-cancel.json": "7a68d53b0149692af80f53a1bed7d01178b388cad61d54bd2779f48115b62a69"
+      }
+    },
+    "claude": {
+      "versions": {
+        "adapter": "@agentclientprotocol/claude-agent-acp 0.101.0",
+        "sdk": "@anthropic-ai/claude-agent-sdk 0.3.318",
+        "runtime": "official Claude Code JavaScript 2.1.100",
+        "provider": "user-configured custom provider; not Anthropic model service"
+      },
+      "checks": {
+        "question_pass": true,
+        "question_reply_blue": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "pending_after": 0,
+        "closed_state_pass": true
+      },
+      "final_message": "BLUE_ACCEPTED",
+      "blocking_question_waiting_observed": true,
+      "asynchronous_question_running_observed": false,
+      "cancel_while_permission_waiting": true,
+      "raw_files": {
+        "test-results/claude-interact.json": "9062e579912ef35600a0e2062c8f58f957ce12e366ecfb1630d1f2c31cd96b43",
+        "test-results/claude-interact-cancel.json": "8e16b5763b444a8ce85aeeff08d7348d0eef064b082067e5976ba3f4e44aaf55"
+      }
+    },
+    "opencode": {
+      "versions": {
+        "runtime": "OpenCode 2.1.4 native ACP",
+        "model": "configured-provider/GLM-5.3"
+      },
+      "checks": {
+        "question_pass": true,
+        "question_reply_blue": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "pending_after": 0,
+        "closed_state_pass": true
+      },
+      "final_message": "BLUE_ACCEPTED",
+      "blocking_question_waiting_observed": true,
+      "asynchronous_question_running_observed": false,
+      "cancel_while_permission_waiting": true,
+      "raw_files": {
+        "test-results/opencode-interact.json": "9a9e9f19aa78a74baa9a1a37c1b171ba960455454b81e3d80652b6a199990d55",
+        "test-results/opencode-interact-cancel.json": "48fe6164184ca5efc80d42104d023983b74f535022a5c939f4d488e193b203d4"
+      }
+    }
+  },
+  "deterministic_tests": {
+    "total": 29,
+    "new_interaction_tests": 14,
+    "authentication_url": "local deterministic ACP peer; not a real provider OAuth login",
+    "terminal_authentication": "explicit Unsupported; no terminal launcher implemented"
+  },
+  "protocol_facts": [
+    "Codex ACP 2.6.0 advertises asynchronous user input via _meta.codex.delivery=async; requests remain visible without claiming the turn is paused.",
+    "InteractionResolution.Answered records a host reply, not transport delivery or tool completion.",
+    "Native question replies are chosen by actual enum value/title, never arbitrary matching against option descriptions; the final native message must equal BLUE_ACCEPTED.",
+    "Current credentials were reused for real-agent runs; no real account logout or OAuth sign-in was performed."
+  ]
+}

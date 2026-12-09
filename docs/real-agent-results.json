@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-11",
+  "implementation": "independent ACP v1 stdio core; official schema 1.15.1; official SDK 5.0.0 dev-only",
+  "agents": {
+    "codex": {
+      "versions": {
+        "adapter": "@agentclientprotocol/codex-acp 2.6.0",
+        "runtime": "codex-cli 0.164.0",
+        "model": "gpt-6.1-sol"
+      },
+      "checks": {
+        "multi_turn_pass": true,
+        "streaming_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "cancel_pass": true,
+        "shutdown_pass": true
+      },
+      "workflows": {
+        "queue_pass": true,
+        "streaming_pass": true,
+        "steer_pass": true,
+        "steer_status": null,
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      },
+      "preset_prepare_initialize_create_session": true,
+      "permission_requests": 3,
+      "raw_files": {
+        "test-results/codex.json": "7bfe823d6227de5ae38ec4f61c49bc1e1b8ae452902b541b0d11842367d723d6",
+        "test-results/codex-workflows.json": "6ca811310bd9918b79df393c4f3300ae8641978a186acaef6c82c7d563070ead",
+        "test-results/codex-preset.json": "5229bdfaf07af22fe470abd3ef0b89785751621166dd0cb90fb43ff881cbb6d2"
+      }
+    },
+    "claude": {
+      "versions": {
+        "adapter": "@agentclientprotocol/claude-agent-acp 0.101.0",
+        "sdk": "@anthropic-ai/claude-agent-sdk 0.3.318",
+        "runtime": "official Claude Code JavaScript 2.1.100",
+        "provider": "user-configured custom provider; not Anthropic model service"
+      },
+      "checks": {
+        "multi_turn_pass": true,
+        "streaming_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "cancel_pass": true,
+        "shutdown_pass": true
+      },
+      "workflows": {
+        "queue_pass": true,
+        "streaming_pass": true,
+        "steer_pass": true,
+        "steer_status": null,
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      },
+      "preset_prepare_initialize_create_session": true,
+      "permission_requests": 3,
+      "raw_files": {
+        "test-results/claude.json": "3899cd38cc93c5ecdd358e0504491636586a4a0278689e757f1f8af51b536d6a",
+        "test-results/claude-workflows.json": "3ae741c4bd57f310d79854c4e3bc55709c826da416888a5462560c4faf6ac539",
+        "test-results/claude-preset.json": "08598d4443beb2572ac9ef787c0444d4baac6c890c80464eac29f16e1d2eb59e"
+      }
+    },
+    "opencode": {
+      "versions": {
+        "runtime": "OpenCode 2.1.4 native ACP",
+        "model": "configured-provider/GLM-5.3"
+      },
+      "checks": {
+        "multi_turn_pass": true,
+        "streaming_pass": true,
+        "permission_deny_pass": true,
+        "permission_allow_pass": true,
+        "cancel_pass": true,
+        "shutdown_pass": true
+      },
+      "workflows": {
+        "queue_pass": true,
+        "streaming_pass": true,
+        "steer_pass": null,
+        "steer_status": "unsupported",
+        "compact_completed": true,
+        "compact_native_completed": true,
+        "compact_memory_pass": true,
+        "resume_pass": true
+      },
+      "preset_prepare_initialize_create_session": true,
+      "permission_requests": 3,
+      "raw_files": {
+        "test-results/opencode.json": "81170798368ae6fa9934289e3374d13998cff90b9ce8e436af0d538aee3f8035",
+        "test-results/opencode-workflows.json": "3c02835f4827e12813c9691eb9d0946370270ffec796b8f99e31d867c6909213",
+        "test-results/opencode-preset.json": "aa5d5b3933603f43b34e0b980ac25dd3b59bb8be1c2ca28455e14c5d583de800"
+      }
+    }
+  },
+  "limitations": [
+    "OpenCode does not advertise _session/steering; SDK returns Unsupported, not a simulated pass.",
+    "Claude Code 2.1.79 JS emitted steered text but did not settle the original prompt with adapter 0.101.0. Official JS 2.1.100 fixed the real test. Matching native 2.1.318 verified by manifest SHA-256 exits SIGKILL on this host; no host security setting was changed.",
+    "Native compact completion was observed: Codex compact tool completed; Claude compaction_update completed; OpenCode session_info_update _meta opencode/compaction completed.",
+    "Form elicitation, structured input and lifecycle error cases have deterministic tests/compile coverage; not every optional feature has real-agent acceptance."
+  ]
+}

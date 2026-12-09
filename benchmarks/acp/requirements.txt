@@ -1,0 +1,7 @@
+# Reference SDK and exact transitive versions used by this benchmark only.
+agent-client-protocol==1.0.0
+annotated-types==0.8.0
+pydantic==2.14.3
+pydantic-core==2.50.4
+typing-extensions==4.16.0
+typing-inspection==0.4.5

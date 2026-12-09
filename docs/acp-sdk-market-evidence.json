@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-16",
+  "official_index": "https://github.com/agentclientprotocol/agent-client-protocol#integrations",
+  "community_index": "https://agentclientprotocol.com/libraries/community",
+  "additional_release_checks": [
+    {
+      "repo": "agentclientprotocol/rust-sdk",
+      "tag": "v5.3.0",
+      "published": "2026-11-14T16:02:32Z",
+      "url": "https://github.com/agentclientprotocol/rust-sdk/releases/tag/v5.3.0"
+    },
+    {
+      "repo": "agentclientprotocol/typescript-sdk",
+      "tag": "v2.7.0",
+      "published": "2026-11-14T15:35:03Z",
+      "url": "https://github.com/agentclientprotocol/typescript-sdk/releases/tag/v2.7.0"
+    },
+    {
+      "repo": "agentclientprotocol/python-sdk",
+      "tag": "1.0.0",
+      "published": "2026-11-09T00:33:39Z",
+      "url": "https://github.com/agentclientprotocol/python-sdk/releases/tag/1.0.0"
+    }
+  ],
+  "pinned_source_commits": {
+    "java": "af5f277fd52f580ec608be71129b5c5acad72810",
+    "kotlin": "eeed19f3fa8f6027a81d85d94cf4a14b963b2d42",
+    "swift_wiedymi": "e606d69b06f1af09675fa3a96393b1934f68038c",
+    "swift_aptove": "f4eaa34c74fa08bdad64ce92d83281eda798dae1"
+  },
+  "local_blocks": {
+    "go_nested_launch": "OS SIGKILL, no reason conclusively attributed; direct launch passes. Re-signing did not resolve. No protection disabled.",
+    "swift": "PackageDescription manifest linker ABI mismatch, compiler references SwiftVersion but local library exports SwiftLanguageMode. Application driver never compiled.",
+    "dotnet": "No SDK in PATH or checked standard installation locations.",
+    "ruby": "Local 2.6.10 versus package required >=3.3.",
+    "ironpark_go": "Local 1.25.1 versus v0.5.0 module requires 1.27.0."
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "recorded_at": "2026-11-11T08:19:30.596211+00:00",
+  "scope": "Model registration/query/switch, thinking effort, modes, explicit approval policies and resume; no performance claims",
+  "deterministic_tests": {
+    "passed": 38,
+    "notes": "Original 29 tests plus 9 model/configuration tests, including combined-mode alias behavior; README compile doctest passed."
+  },
+  "model_runs": [
+    {
+      "source": "test-results/models-codex.json",
+      "agent": "codex",
+      "pass": true,
+      "adapter_info": {
+        "name": "@agentclientprotocol/codex-acp",
+        "title": "Codex",
+        "version": "2.6.0"
+      },
+      "initial_model": "gpt-6.1-sol",
+      "selected_model": "gpt-6-astra",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 9793,
+      "registered_models_advertised": true,
+      "models_count": 8,
+      "custom_provider": false,
+      "controls": {
+        "thinking_effort": "pass",
+        "plan_build": "pass",
+        "yolo_restore": "pass",
+        "auto": "pass"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "process_restart_model_selection": "explicit_session_option",
+      "started_at_unix_ms": 1794385047677,
+      "finished_at_unix_ms": 1794385076716,
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "source": "test-results/models-codex-custom.json",
+      "agent": "codex",
+      "pass": true,
+      "adapter_info": {
+        "name": "@agentclientprotocol/codex-acp",
+        "title": "Codex",
+        "version": "2.6.0"
+      },
+      "initial_model": "gpt-5.6-sol",
+      "selected_model": "claude-sonnet-4-6",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 13565,
+      "registered_models_advertised": true,
+      "models_count": 2,
+      "custom_provider": true,
+      "controls": {
+        "thinking_effort": "unsupported",
+        "plan_build": "pass",
+        "yolo_restore": "pass",
+        "auto": "pass"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "process_restart_model_selection": "explicit_session_option",
+      "started_at_unix_ms": 1794385060255,
+      "finished_at_unix_ms": 1794385093284,
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "source": "test-results/models-claude.json",
+      "agent": "claude",
+      "pass": true,
+      "adapter_info": {
+        "name": "@agentclientprotocol/claude-agent-acp",
+        "title": "Claude Agent",
+        "version": "0.101.0"
+      },
+      "initial_model": "sonnet[1m]",
+      "selected_model": "opus[1m]",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 9942,
+      "registered_models_advertised": true,
+      "models_count": 4,
+      "custom_provider": false,
+      "controls": {
+        "thinking_effort": "pass",
+        "plan_build": "pass",
+        "yolo_restore": "pass",
+        "auto": "pass"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "started_at_unix_ms": 1794384724053,
+      "finished_at_unix_ms": 1794384747172,
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "source": "test-results/models-claude-custom.json",
+      "agent": "claude",
+      "pass": true,
+      "adapter_info": {
+        "name": "@agentclientprotocol/claude-agent-acp",
+        "title": "Claude Agent",
+        "version": "0.101.0"
+      },
+      "initial_model": "gpt-5.6-sol",
+      "selected_model": "opus[1m]",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 9237,
+      "registered_models_advertised": true,
+      "models_count": 5,
+      "custom_provider": true,
+      "controls": {
+        "thinking_effort": "unsupported",
+        "plan_build": "pass",
+        "yolo_restore": "pass",
+        "auto": "model_or_agent_unsupported"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "started_at_unix_ms": 1794384837511,
+      "finished_at_unix_ms": 1794384865484,
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "source": "test-results/models-opencode.json",
+      "agent": "opencode",
+      "pass": true,
+      "adapter_info": {
+        "name": "OpenCode",
+        "version": "2.1.4"
+      },
+      "initial_model": "configured-provider/GLM-5.3",
+      "selected_model": "configured-provider/Kimi-K3",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 18267,
+      "registered_models_advertised": true,
+      "models_count": 11,
+      "custom_provider": false,
+      "controls": {
+        "thinking_effort": "pass",
+        "plan_build": "pass",
+        "approval_runtime": "unsupported_explicit"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "started_at_unix_ms": 1794384534416,
+      "finished_at_unix_ms": 1794384585758,
+      "status": "passed",
+      "exit_code": 0
+    },
+    {
+      "source": "test-results/models-opencode-custom.json",
+      "agent": "opencode",
+      "pass": true,
+      "adapter_info": {
+        "name": "OpenCode",
+        "version": "2.1.4"
+      },
+      "initial_model": "sdk/GLM-5.3",
+      "selected_model": "sdk/Kimi-K3",
+      "same_session": true,
+      "context_retained": true,
+      "unknown_rejected": true,
+      "resume_model_preserved": true,
+      "elapsed_ms": 18883,
+      "registered_models_advertised": true,
+      "models_count": 13,
+      "custom_provider": true,
+      "controls": {
+        "thinking_effort": "pass",
+        "plan_build": "pass",
+        "approval_runtime": "unsupported_explicit"
+      },
+      "process_restart_resume": true,
+      "process_restart_context_retained": true,
+      "started_at_unix_ms": 1794384534416,
+      "finished_at_unix_ms": 1794384585793,
+      "status": "passed",
+      "exit_code": 0
+    }
+  ],
+  "permission_policy_runs": [
+    {
+      "source": "test-results/settings-permissions-codex.json",
+      "agent": "codex",
+      "cases": [
+        {
+          "policy": "ask",
+          "pass": true,
+          "permission_requests": 1,
+          "file_created": false
+        },
+        {
+          "policy": "yolo",
+          "pass": true,
+          "permission_requests": 0,
+          "file_created": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "source": "test-results/settings-permissions-claude.json",
+      "agent": "claude",
+      "cases": [
+        {
+          "policy": "ask",
+          "pass": true,
+          "permission_requests": 1,
+          "file_created": false
+        },
+        {
+          "policy": "yolo",
+          "pass": true,
+          "permission_requests": 0,
+          "file_created": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "source": "test-results/settings-permissions-opencode.json",
+      "agent": "opencode",
+      "cases": [
+        {
+          "policy": "ask",
+          "pass": true,
+          "permission_requests": 1,
+          "file_created": false
+        },
+        {
+          "policy": "yolo",
+          "pass": true,
+          "permission_requests": 0,
+          "file_created": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Codex cross-process resume uses SessionOptions.model explicitly; native resume alone returned the default model.",
+    "Unknown Codex gateway models without native reasoning metadata do not advertise thinking effort.",
+    "Claude gateway custom model may reject Auto or lack effort; errors are explicit; no silent bypass/fallback.",
+    "OpenCode exposes approval policy at startup; runtime policy switch returns Unsupported.",
+    "Other ACP agents have generic advertised-selector support only; custom provider registration adapters are implemented for the three tested presets.",
+    "Real tests ran on macOS. Windows symlink permissions and OpenCode JSONC user-config merging are not verified."
+  ],
+  "runtime_notes": [
+    "Claude tests use official JS CLI 2.1.100 with the existing user-configured gateway, not proof of Anthropic-hosted model availability.",
+    "Codex Responses custom-provider tests reuse the existing gateway, including its real accepted custom model IDs.",
+    "Model listing is not proof of account access. A real Claude Haiku request was rejected by the configured gateway; that was not counted as a pass.",
+    "Codex native model/catalog profiles remain under the native configuration cache for resumability; global config files are not rewritten."
+  ]
+}

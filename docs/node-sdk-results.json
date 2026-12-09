@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-12",
+  "version": "0.1.0",
+  "platform": "macOS ARM64",
+  "implementation": "Node-API cdylib links directly to the acp-rs Rust crate; shared engine and transport; no CLI downloader or HTTP service",
+  "official_acp_sdk_dependencies": 0,
+  "checks": {
+    "rust_default_tests": 45,
+    "rust_optional_sdk_fixture": 1,
+    "node_tests": 17,
+    "compile_doctest": 1,
+    "typescript_strict": "passed",
+    "clippy_workspace_D_warnings": "passed",
+    "cargo_package": "passed",
+    "npm_local_tarball": "built for macOS ARM64 only",
+    "npm_consumer_install_ignore_scripts": "passed in fresh consumer; ESM, CJS, actual native module from node_modules, multi-turn, streaming and strict TypeScript passed with no CLI override",
+    "remote_workflows": "not_run",
+    "registry_publication": "not_performed; development requested first",
+    "normal_rust_dependency_graph": "contains no napi dependency; binding crate is separate and private",
+    "macOS_binary_dependencies": "system libraries only; install name @rpath/acp_rs.node",
+    "incomplete_release_bundle": "correctly rejected by prepublishOnly platform completeness check",
+    "separate_consumer": {
+      "pass": true,
+      "esm": true,
+      "cjs": true,
+      "nativeAddonLoadedFromInstalledPackage": true,
+      "multiTurn": true,
+      "streaming": true,
+      "cliEntry": false,
+      "postinstall": false
+    },
+    "release_version_check_from_empty_cargo_home": "passed"
+  },
+  "real_agents": {
+    "opencode-controls": {
+      "agent": "opencode",
+      "status": "passed",
+      "startedAt": "2026-11-12T08:46:15.066Z",
+      "cases": {
+        "queue": {
+          "pass": true,
+          "queuedBeforeFirstCompleted": true,
+          "permissionCallbacks": 1
+        },
+        "permissionCancel": {
+          "pass": true,
+          "observedWaiting": true,
+          "pendingCleared": true,
+          "lateAnswerDidNotWriteFile": true,
+          "queuedInputNotStarted": true,
+          "sameSessionContinued": true
+        }
+      },
+      "finishedAt": "2026-11-12T08:46:24.958Z"
+    },
+    "opencode": {
+      "agent": "opencode",
+      "status": "passed",
+      "startedAt": "2026-11-12T08:42:34.615Z",
+      "cases": {
+        "multiTurnSeed": {
+          "pass": true,
+          "stopReason": "end_turn"
+        },
+        "streaming": {
+          "pass": true,
+          "chunks": 1,
+          "firstTextMs": 536.6755830000002,
+          "elapsedMs": 663.8792910000002
+        },
+        "coldResume": {
+          "pass": true,
+          "sameId": true,
+          "stopReason": "end_turn"
+        }
+      },
+      "sessionId": "ses_e3113aae5ffeSj2C5Qfyq2YVGp",
+      "capabilities": {
+        "close": true,
+        "history": true,
+        "list": true,
+        "resume": true,
+        "steer": false
+      },
+      "runtime": {
+        "name": "OpenCode",
+        "version": "2.1.4"
+      },
+      "finishedAt": "2026-11-12T08:42:44.776Z"
+    },
+    "claude": {
+      "agent": "claude",
+      "status": "passed",
+      "startedAt": "2026-11-12T08:43:17.331Z",
+      "cases": {
+        "multiTurnSeed": {
+          "pass": true,
+          "stopReason": "end_turn"
+        },
+        "streaming": {
+          "pass": true,
+          "chunks": 5,
+          "firstTextMs": 4633.233541,
+          "elapsedMs": 4661.744875
+        },
+        "coldResume": {
+          "pass": true,
+          "sameId": true,
+          "stopReason": "end_turn"
+        }
+      },
+      "sessionId": "576fef68-e9d6-450b-ad4f-840c0dbf0d13",
+      "capabilities": {
+        "close": true,
+        "history": false,
+        "list": false,
+        "resume": true,
+        "steer": true
+      },
+      "runtime": {
+        "name": "Claude Agent SDK",
+        "version": "0.3.322"
+      },
+      "finishedAt": "2026-11-12T08:43:31.986Z"
+    },
+    "codex": {
+      "agent": "codex",
+      "status": "passed",
+      "startedAt": "2026-11-12T08:43:12.104Z",
+      "cases": {
+        "multiTurnSeed": {
+          "pass": true,
+          "stopReason": "end_turn"
+        },
+        "streaming": {
+          "pass": true,
+          "chunks": 11,
+          "firstTextMs": 1975.7691250000007,
+          "elapsedMs": 3328.5527090000014
+        },
+        "coldResume": {
+          "pass": true,
+          "sameId": true,
+          "stopReason": "end_turn"
+        }
+      },
+      "sessionId": "01a1ceec-f408-75d3-baca-c767dd520660",
+      "capabilities": {
+        "close": true,
+        "history": true,
+        "list": true,
+        "resume": true,
+        "steer": true
+      },
+      "runtime": {
+        "name": "codex-native",
+        "version": "app-server"
+      },
+      "finishedAt": "2026-11-12T08:43:39.061Z"
+    }
+  },
+  "limits": [
+    "Only local macOS ARM64 native addon built/tested; other targets have a prepared workflow, not acceptance.",
+    "Codex/Claude/OpenCode each passed real multi-turn, streaming and cold native-agent resume through the Node SDK.",
+    "OpenCode additionally passed real FIFO, waiting permission, cancellation, late-answer nonexecution and same-session continuation.",
+    "Other Node controls use deterministic protocol fixture evidence, not a new full LLM acceptance for every agent.",
+    "Session-global notification subscriptions/history replay callbacks are not yet exposed by JS.",
+    "Single timing observations are not a throughput or quality comparison."
+  ],
+  "source_sha256": {
+    "Cargo.toml": "18d5ecab8b41fd35f1c4b14181e92850305fab0ea691bcdf597e6a2bda702633",
+    "Cargo.lock": "c45006d8f2504e143c9625e9769076e3a5f3b6b2ca6c7b91f84382e2c7ef7d27",
+    "bindings/node/Cargo.toml": "8e1739df9b00045091a358cba2080a56e4d20769c35e81b6619fc8fe871adceb",
+    "bindings/node/build.rs": "e6c0138a6c0bac74b344a171ee6a6f069a99e3c7a8bb9789f3e8f85c595f8713",
+    "bindings/node/src/lib.rs": "47ab0ecfa88a90027abb84e05696e8037cc6396fa96fa4e90880fff2fa2f4462",
+    "npm/index.cjs": "aef2bfc2c1776f6b50ad5010b7d4cd1b99421a585f510c4fe792931ccd7e2711",
+    "npm/index.mjs": "3d33871803ea11df44f9954592215fd453bd96d6788e332e2b3e2a57c8a74a10",
+    "npm/index.d.ts": "80bb05293a996e75316a55d1062f5eecc3d6747a00714acd1310c47a58c83189",
+    "npm/sdk.test.cjs": "0b2b56289ced8f4b2ac23f2adef6b6a67a5e6b84b2bef7b52dbbb196ed57e6b5",
+    "src/lib.rs": "a5c3c466a6b76b26dca0c220e97a48ca91c1fe6aee8f6558730fbeb0b753b287",
+    "src/connection.rs": "61cc6a6e3fe42be57e241579bc3780dfe76759806f815a31e85f2d921b1d6261",
+    "src/interaction.rs": "4fa5f17abdb9739d0d7fc79c91e599b5118d0996243f730b6f3924cd4a7a68cd"
+  },
+  "native_addon": {
+    "platform": "darwin-arm64",
+    "bytes": 4055488,
+    "sha256": "e4d59a42d84a6f634fbdde7ef45b10ab08c6674299cc4133d606fa2b4c942fe7"
+  },
+  "npm_archive": {
+    "name": "acp-rs-0.1.0.tgz",
+    "bytes": 1558795,
+    "sha256": "19b778c55d78311e211990acf8102b0469e6ebde69fc4051eba4fd35b873cb40",
+    "platforms_in_local_archive": [
+      "darwin-arm64"
+    ],
+    "contains_prebuilt_addon": true,
+    "cli_entry": false,
+    "postinstall": false,
+    "includes_dependency_notices": true
+  }
+}

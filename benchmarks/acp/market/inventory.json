@@ -1,0 +1,175 @@
+{
+  "date": "2026-11-16",
+  "scope": "ACP client SDKs; official mainline plus representative stable community implementations; not an exhaustive popularity ranking",
+  "official_source": "https://github.com/agentclientprotocol/agent-client-protocol#integrations",
+  "community_source": "https://agentclientprotocol.com/libraries/community",
+  "items": [
+    {
+      "repo": "agentclientprotocol/rust-sdk",
+      "url": "https://github.com/agentclientprotocol/rust-sdk",
+      "language": "Rust",
+      "kind": "official",
+      "version": "5.3.0",
+      "selected": true,
+      "role": "previous baseline rerun"
+    },
+    {
+      "repo": "agentclientprotocol/typescript-sdk",
+      "url": "https://github.com/agentclientprotocol/typescript-sdk",
+      "language": "TypeScript/Node",
+      "kind": "official",
+      "version": "2.7.0",
+      "selected": true,
+      "role": "previous baseline rerun"
+    },
+    {
+      "repo": "agentclientprotocol/python-sdk",
+      "url": "https://github.com/agentclientprotocol/python-sdk",
+      "language": "Python",
+      "kind": "official",
+      "version": "1.0.0",
+      "selected": true,
+      "role": "previous baseline rerun"
+    },
+    {
+      "repo": "agentclientprotocol/java-sdk",
+      "url": "https://github.com/agentclientprotocol/java-sdk",
+      "language": "Java",
+      "kind": "official",
+      "selected": true,
+      "variants": [
+        "Jackson 2",
+        "Jackson 3"
+      ],
+      "runtime": "JDK 23.0.1",
+      "version": "0.81.0",
+      "release": "v0.81.0",
+      "published": "2026-11-10T12:29:28Z",
+      "release_url": "https://github.com/agentclientprotocol/java-sdk/releases/tag/v0.81.0"
+    },
+    {
+      "repo": "agentclientprotocol/kotlin-sdk",
+      "url": "https://github.com/agentclientprotocol/kotlin-sdk",
+      "language": "Kotlin",
+      "kind": "official",
+      "selected": true,
+      "runtime": "JDK 23.0.1 / Kotlin 2.2.20",
+      "version": "0.34.0",
+      "release": "v0.34.0",
+      "published": "2026-10-21T12:00:43Z",
+      "release_url": "https://github.com/agentclientprotocol/kotlin-sdk/releases/tag/v0.34.0"
+    },
+    {
+      "repo": "coder/acp-go-sdk",
+      "url": "https://github.com/coder/acp-go-sdk",
+      "language": "Go",
+      "kind": "community listed",
+      "selected": true,
+      "runtime": "Go 1.25.1",
+      "version": "0.13.5",
+      "release": "v0.13.5",
+      "published": "2026-06-02T14:24:21Z",
+      "release_url": "https://github.com/coder/acp-go-sdk/releases/tag/v0.13.5"
+    },
+    {
+      "repo": "caelis-labs/acp-go-sdk",
+      "url": "https://github.com/caelis-labs/acp-go-sdk",
+      "language": "Go",
+      "kind": "community listed",
+      "selected": true,
+      "runtime": "Go 1.25.1",
+      "version": "1.7.0",
+      "release": "v1.7.0",
+      "published": "2026-11-13T07:14:19Z",
+      "release_url": "https://github.com/caelis-labs/acp-go-sdk/releases/tag/v1.7.0"
+    },
+    {
+      "repo": "ironpark/acp-go",
+      "url": "https://github.com/ironpark/acp-go",
+      "language": "Go",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "Pinned v0.5.0 requires Go 1.27.0; local Go 1.25.1. Not downgraded to a different release for ranking.",
+      "release": "v0.5.0",
+      "published": "2026-11-12T19:27:41Z",
+      "release_url": "https://github.com/ironpark/acp-go/releases/tag/v0.5.0"
+    },
+    {
+      "repo": "wiedymi/swift-acp",
+      "url": "https://github.com/wiedymi/swift-acp",
+      "language": "Swift",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "Build attempted with Swift 6.0.3; local PackageDescription manifest linker ABI mismatch before driver compilation. No SDK speed or correctness conclusion.",
+      "release": "v0.1.0",
+      "published": "2026-07-04T11:52:16Z",
+      "release_url": "https://github.com/wiedymi/swift-acp/releases/tag/v0.1.0"
+    },
+    {
+      "repo": "aptove/swift-sdk",
+      "url": "https://github.com/aptove/swift-sdk",
+      "language": "Swift",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "Build attempted with Swift 6.0.3; local PackageDescription manifest linker ABI mismatch before driver compilation. No SDK speed or correctness conclusion.",
+      "release": "v0.2.3",
+      "published": "2026-11-01T16:57:48Z",
+      "release_url": "https://github.com/aptove/swift-sdk/releases/tag/v0.2.3"
+    },
+    {
+      "repo": "rebornix/acp-swift-sdk",
+      "url": "https://github.com/rebornix/acp-swift-sdk",
+      "language": "Swift",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "No GitHub release returned; Swift toolchain gate already prevents local comparison. No published-version ranking.",
+      "release": null,
+      "published": null,
+      "release_url": null
+    },
+    {
+      "repo": "bottrall/acp-sdk",
+      "url": "https://github.com/bottrall/acp-sdk",
+      "language": "Ruby",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "v0.14.1 requires Ruby >=3.3; local Ruby 2.6.10.",
+      "release": "v0.14.1",
+      "published": "2026-11-15T19:22:39Z",
+      "release_url": "https://github.com/bottrall/acp-sdk/releases/tag/v0.14.1"
+    },
+    {
+      "repo": "langwatch/acp-ts-sdk",
+      "url": "https://github.com/langwatch/acp-ts-sdk",
+      "language": "TypeScript",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "No GitHub release returned; registry/source packaging not yet validated. Official TypeScript SDK remains measured; no speed claimed for this community package.",
+      "release": null,
+      "published": null,
+      "release_url": null
+    },
+    {
+      "repo": "nuskey8/acp-csharp",
+      "url": "https://github.com/nuskey8/acp-csharp",
+      "language": "C#",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "v0.1.5 inspected; no dotnet SDK installed in PATH or checked standard locations.",
+      "release": "v0.1.5",
+      "published": "2025-11-05T08:24:48Z",
+      "release_url": "https://github.com/nuskey8/acp-csharp/releases/tag/v0.1.5"
+    },
+    {
+      "repo": "MertBasar0/acp-net",
+      "url": "https://github.com/MertBasar0/acp-net",
+      "language": "C#",
+      "kind": "community listed",
+      "selected": false,
+      "reason": "v0.1.1 inspected; no dotnet SDK installed. A different runtime/tooling scope; no inferred performance.",
+      "release": "v0.1.1",
+      "published": "2026-07-26T16:16:23Z",
+      "release_url": "https://github.com/MertBasar0/acp-net/releases/tag/v0.1.1"
+    }
+  ]
+}

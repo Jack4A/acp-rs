@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/agentclientprotocol/agent-client-protocol",
+  "head": "13b765828f961812f0c78ae577220e994209fa2f",
+  "workspace_manifest_blob": "e60b877f23c0257c46a4d4ff67a6bef53a46f9f5",
+  "schema_manifest_blob": "bc7af1da7852c8ca788b7c41c3d6a8cf2ca54a4c",
+  "package_json_blob": "c862251862bd85457540984593072f96fb3a94b7",
+  "schema_version": "1.18.0",
+  "local_published_schema_vcs_commit": "13b765828f961812f0c78ae577220e994209fa2f",
+  "relationship": "Schema and generator repository; README points runtime consumers to agent-client-protocol in rust-sdk."
+}

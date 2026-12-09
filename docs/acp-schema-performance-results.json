@@ -1,0 +1,2251 @@
+{
+  "status": "completed_with_compatibility_gaps",
+  "date": "2026-11-16",
+  "started_at": "2026-11-16T03:40:10.342778+00:00",
+  "repository": "https://github.com/agentclientprotocol/agent-client-protocol",
+  "repository_commit": "13b765828f961812f0c78ae577220e994209fa2f",
+  "official_schema_version": "1.18.0",
+  "ours_version": "0.1.0",
+  "method": {
+    "iterations_per_operation": 100000,
+    "warmup_pairs": 2,
+    "measured_pairs": 8,
+    "same_payload_bytes": true,
+    "same_rust_source": true,
+    "separate_feature_graphs": true,
+    "feature_reason": "Official serde_json preserve_order must not silently change our normal dependency features through Cargo unification.",
+    "official_schemars": false,
+    "limits": "Serde only; no transport/runtime/FFI/LLM. Types differ in breadth, validation and optional-field omission. Extra emitted fields/bytes are reported, not hidden."
+  },
+  "source_sha256": {
+    "src/schema.rs": "54f466907ac0887b98ef094c7caa40a92f11144a6dfa99ebe2acff56d056637b",
+    "benchmarks/acp/schema/src/main.rs": "a3323d9511e11f93b27146abf1562f9d20a7d4a1224f23626262404d82b4346d",
+    "benchmarks/acp/schema/Cargo.toml": "1a81802f82a89501adc455d4e1147b292f59343e411e20e06427886e43762556",
+    "benchmarks/acp/schema/Cargo.lock": "8d5dbafe91e3e836e004f76495c9c4f0287f92e33a80f7d190de9b98c9abf6ff",
+    "benchmarks/acp/schema/run.py": "b8f0891ae74b08b620769a1728ff61253296c85b37f0c2e2ba6a4fb6f288a886",
+    "benchmarks/acp/schema/payloads/permission-meta.json": "d08d77525cf2d1828ee083bc3b5838181d240200d30758c253cf0d047a3dfdbe",
+    "benchmarks/acp/schema/payloads/permission.json": "3a8404f071534da509d3d0ffa27115ab8a0f8284355e449eaca65b73c59e46f1",
+    "benchmarks/acp/schema/payloads/text-meta.json": "807b46369962e20ca3e2cc949897a9f60eebe1f817c082ffce75ad6da237e059",
+    "benchmarks/acp/schema/payloads/text.json": "b16eb06c075934c9b49ca47fac9f198783fb63d680c8850e07b09bc17dedd3e2",
+    "benchmarks/acp/schema/payloads/tool.json": "632a26b5a46ed734328318dda45e8ba680a94d58ba9ef35bcb08a7fb54f6025e"
+  },
+  "binaries": {
+    "ours": "09939afbd382062e0346ce9fa6165b63adee59605507bdce72746aeefe0ab8b7",
+    "official": "8653ddde5ae5b55ce0bd7e6ec325665ad19f8f9f14a155b66c413de7f417bdb0"
+  },
+  "runs": [
+    {
+      "client": "ours",
+      "decode_ms": 64.8695,
+      "encode_ms": 19.510334,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 55.911042,
+      "encode_ms": 17.101791000000002,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 46.861833,
+      "encode_ms": 17.683667,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 53.89375,
+      "encode_ms": 23.249084,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 52.338708,
+      "encode_ms": 18.637084,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 46.07725,
+      "encode_ms": 18.626834,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 44.100917,
+      "encode_ms": 17.159416,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 49.438375,
+      "encode_ms": 18.161459,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 49.6015,
+      "encode_ms": 18.021917,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 44.998458,
+      "encode_ms": 17.419708,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 45.822458000000005,
+      "encode_ms": 17.1085,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 49.150333999999994,
+      "encode_ms": 32.127917,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 47.574083,
+      "encode_ms": 18.089958,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 44.6535,
+      "encode_ms": 16.425375,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 42.861375,
+      "encode_ms": 16.463915999999998,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 48.089708,
+      "encode_ms": 17.702416,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 49.907,
+      "encode_ms": 18.252959,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 45.532041,
+      "encode_ms": 17.411625,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 44.409334,
+      "encode_ms": 16.880084,
+      "input_bytes": 178,
+      "output_bytes": 177,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "pair": 9,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 48.041875,
+      "encode_ms": 17.797,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 178,
+      "iterations": 100000,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": true,
+      "scenario": "text",
+      "pair": 9,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 267.498584,
+      "encode_ms": 94.785625,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 274.367458,
+      "encode_ms": 95.46175,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 271.149292,
+      "encode_ms": 97.168542,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 255.160333,
+      "encode_ms": 93.58624999999999,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 255.40754199999998,
+      "encode_ms": 94.517791,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 271.684375,
+      "encode_ms": 96.90729200000001,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 269.024,
+      "encode_ms": 95.207584,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 278.15387499999997,
+      "encode_ms": 96.572125,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 273.286583,
+      "encode_ms": 96.896917,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 269.487459,
+      "encode_ms": 96.872,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 281.49183300000004,
+      "encode_ms": 97.098375,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 258.3795,
+      "encode_ms": 95.480584,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 257.390625,
+      "encode_ms": 96.631125,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 271.386958,
+      "encode_ms": 102.578958,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 279.112291,
+      "encode_ms": 102.399291,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 261.646833,
+      "encode_ms": 94.881083,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 256.746125,
+      "encode_ms": 95.30525,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 290.32433299999997,
+      "encode_ms": 97.573333,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 266.750833,
+      "encode_ms": 95.957708,
+      "input_bytes": 1212,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "edit-1",
+          "status": "completed",
+          "title": "Edit file",
+          "content": [
+            {
+              "type": "diff",
+              "path": "src/main.rs",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        }
+      },
+      "client": "official",
+      "scenario": "tool",
+      "pair": 9,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 254.637083,
+      "encode_ms": 94.32275,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": [
+            {
+              "newText": "let new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\nlet new = 2;\n",
+              "oldText": "let old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\nlet old = 1;\n",
+              "path": "src/main.rs",
+              "type": "diff"
+            }
+          ],
+          "rawOutput": {
+            "exitCode": 0,
+            "output": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          "sessionUpdate": "tool_call_update",
+          "status": "completed",
+          "title": "Edit file",
+          "toolCallId": "edit-1"
+        }
+      },
+      "input_bytes": 1212,
+      "iterations": 100000,
+      "output_bytes": 1211,
+      "roundtrip_fields_preserved": true,
+      "scenario": "tool",
+      "pair": 9,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 141.758042,
+      "encode_ms": 41.493542,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 204.972917,
+      "encode_ms": 43.094834,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 0,
+      "warmup": true
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 211.87087499999998,
+      "encode_ms": 43.200625,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 133.599541,
+      "encode_ms": 41.458875,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 1,
+      "warmup": true
+    },
+    {
+      "client": "ours",
+      "decode_ms": 134.98475,
+      "encode_ms": 41.303792,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 197.07174999999998,
+      "encode_ms": 40.89,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 2,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 197.68433299999998,
+      "encode_ms": 41.893583,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 133.999208,
+      "encode_ms": 40.895125,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 3,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 134.794166,
+      "encode_ms": 55.777583,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 199.163,
+      "encode_ms": 41.965375,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 4,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 198.23,
+      "encode_ms": 41.571083,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 141.765667,
+      "encode_ms": 43.888667,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 5,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 138.08920799999999,
+      "encode_ms": 41.128416,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 202.185541,
+      "encode_ms": 42.602125,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 6,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 201.128084,
+      "encode_ms": 41.955332999999996,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 134.884584,
+      "encode_ms": 43.035875000000004,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 7,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 143.404125,
+      "encode_ms": 42.433125000000004,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 199.614291,
+      "encode_ms": 41.649708000000004,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 8,
+      "warmup": false
+    },
+    {
+      "iterations": 100000,
+      "decode_ms": 201.165125,
+      "encode_ms": 43.201041000000004,
+      "input_bytes": 424,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      },
+      "client": "official",
+      "scenario": "permission",
+      "pair": 9,
+      "warmup": false
+    },
+    {
+      "client": "ours",
+      "decode_ms": 140.79208300000002,
+      "encode_ms": 42.595625,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 424,
+      "iterations": 100000,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": true,
+      "scenario": "permission",
+      "pair": 9,
+      "warmup": false
+    }
+  ],
+  "summary": {
+    "text": {
+      "ours": {
+        "decode_ms": 49.2943545,
+        "encode_ms": 18.125708500000002,
+        "input_bytes": 178.0,
+        "output_bytes": 194.0,
+        "samples": 8
+      },
+      "official": {
+        "decode_ms": 44.825979000000004,
+        "encode_ms": 17.133958,
+        "input_bytes": 178.0,
+        "output_bytes": 177.0,
+        "samples": 8
+      }
+    },
+    "tool": {
+      "ours": {
+        "decode_ms": 257.8850625,
+        "encode_ms": 95.392917,
+        "input_bytes": 1212.0,
+        "output_bytes": 1211.0,
+        "samples": 8
+      },
+      "official": {
+        "decode_ms": 271.5356665,
+        "encode_ms": 97.00283350000001,
+        "input_bytes": 1212.0,
+        "output_bytes": 1211.0,
+        "samples": 8
+      }
+    },
+    "permission": {
+      "ours": {
+        "decode_ms": 136.53697899999997,
+        "encode_ms": 42.514375,
+        "input_bytes": 424.0,
+        "output_bytes": 423.0,
+        "samples": 8
+      },
+      "official": {
+        "decode_ms": 199.3886455,
+        "encode_ms": 41.924458,
+        "input_bytes": 424.0,
+        "output_bytes": 423.0,
+        "samples": 8
+      }
+    }
+  },
+  "compatibility_probes": [
+    {
+      "client": "ours",
+      "decode_ms": 8.3e-05,
+      "encode_ms": 0.0,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "content": {
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "type": "text"
+          },
+          "messageId": null,
+          "sessionUpdate": "agent_message_chunk"
+        }
+      },
+      "input_bytes": 220,
+      "iterations": 0,
+      "output_bytes": 194,
+      "roundtrip_fields_preserved": false,
+      "scenario": "text",
+      "probe": "text-meta"
+    },
+    {
+      "iterations": 0,
+      "decode_ms": 4.1e-05,
+      "encode_ms": 4.2e-05,
+      "input_bytes": 220,
+      "output_bytes": 219,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        },
+        "_meta": {
+          "traceId": "schema-compare-test"
+        }
+      },
+      "client": "official",
+      "scenario": "text",
+      "probe": "text-meta"
+    },
+    {
+      "client": "ours",
+      "decode_ms": 4.2e-05,
+      "encode_ms": 0.0,
+      "encoded_example": {
+        "options": [
+          {
+            "kind": "allow_once",
+            "name": "Allow once",
+            "optionId": "allow"
+          },
+          {
+            "kind": "reject_once",
+            "name": "Reject once",
+            "optionId": "reject"
+          }
+        ],
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "content": [
+            {
+              "content": {
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "type": "text"
+              },
+              "type": "content"
+            }
+          ],
+          "kind": "execute",
+          "rawInput": {
+            "command": "cargo test"
+          },
+          "status": "pending",
+          "title": "Run tests",
+          "toolCallId": "bash-1"
+        }
+      },
+      "input_bytes": 466,
+      "iterations": 0,
+      "output_bytes": 423,
+      "roundtrip_fields_preserved": false,
+      "scenario": "permission",
+      "probe": "permission-meta"
+    },
+    {
+      "iterations": 0,
+      "decode_ms": 8.3e-05,
+      "encode_ms": 4.1e-05,
+      "input_bytes": 466,
+      "output_bytes": 465,
+      "roundtrip_fields_preserved": true,
+      "encoded_example": {
+        "sessionId": "schema-bench",
+        "toolCall": {
+          "toolCallId": "bash-1",
+          "kind": "execute",
+          "status": "pending",
+          "title": "Run tests",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              }
+            }
+          ],
+          "rawInput": {
+            "command": "cargo test"
+          }
+        },
+        "options": [
+          {
+            "optionId": "allow",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ],
+        "_meta": {
+          "traceId": "schema-compare-test"
+        }
+      },
+      "client": "official",
+      "scenario": "permission",
+      "probe": "permission-meta"
+    }
+  ],
+  "performance_cases_passed": true,
+  "finished_at": "2026-11-16T03:40:25.164661+00:00",
+  "upstream_evidence": {
+    "url": "https://github.com/agentclientprotocol/agent-client-protocol",
+    "head": "13b765828f961812f0c78ae577220e994209fa2f",
+    "workspace_manifest_blob": "e60b877f23c0257c46a4d4ff67a6bef53a46f9f5",
+    "schema_manifest_blob": "bc7af1da7852c8ca788b7c41c3d6a8cf2ca54a4c",
+    "package_json_blob": "c862251862bd85457540984593072f96fb3a94b7",
+    "schema_version": "1.18.0",
+    "local_published_schema_vcs_commit": "13b765828f961812f0c78ae577220e994209fa2f",
+    "relationship": "Schema and generator repository; README points runtime consumers to agent-client-protocol in rust-sdk."
+  },
+  "previous_benchmark_schema_version": "1.18.0",
+  "same_commit_as_previous_official_rust_dependency": true
+}

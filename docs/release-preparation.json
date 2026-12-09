@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-12",
+  "version": "0.1.0",
+  "intended_repository": "Jack4A/acp-rs",
+  "github_state": "public repository created; source push not completed; independent of registry publication",
+  "registries": {
+    "cargo": "acp-rs 0.1.0; official crates.io dry-run passed; not published; maintainer login required",
+    "npm": "acp-rs 0.1.0 importable JS/TS SDK implemented; local native build/tarball verified; not published; other platform builds pending"
+  },
+  "verification": {
+    "rust_default_tests": 45,
+    "rust_optional_claude_sdk_fixture": 1,
+    "node_tests": 17,
+    "compile_doctest": 1,
+    "fmt": "passed",
+    "clippy_D_warnings": "passed",
+    "cargo_package_verify": "passed; 45 allowlisted files including generated VCS metadata",
+    "cargo_install_unpacked_crate": "passed; private test install prefix",
+    "npm_pack": "passed; 6 allowlisted files",
+    "npm_install_tarball": "actual JS SDK installed --ignore-scripts in separate project; native addon loaded from installed package",
+    "real_binary_download": "historical CLI prototype test; superseded by bundled Node-API addon",
+    "workflow_yaml": "parsed; changed to build SDK registry packages; remote run not performed",
+    "release_version_and_checksum_checks": "positive and negative cases passed",
+    "credential_pattern_scan": "no credential-like values found in reviewed public files"
+  },
+  "limits": [
+    "Only macOS ARM64 local installation tested.",
+    "Release workflow is prepared for four targets but has not run.",
+    "No crates.io or npm version has been published; registry credentials currently unavailable.",
+    "The npm JS/TS SDK has only a locally tested macOS ARM64 build; workflow targets for other platforms are not accepted until run."
+  ],
+  "real_binary_fixture": {
+    "pass": true,
+    "source": "real local release executable through loopback HTTP fixture; not a public GitHub download",
+    "bytes": 1236064,
+    "sha256": "71465958d39c15dc8079e88d15f0f23113184618a0ae1f036cf96695223bae55",
+    "requests": 2,
+    "version": "agent-acp 0.1.0"
+  },
+  "rename_validation": "Jack4A/acp-rs URLs updated; 6 npm installer tests and Cargo package verification passed",
+  "publication_target": "official crates.io and npm registries; GitHub Release is not package publication",
+  "previous_artifacts": {
+    "agent-acp-0.1.0.crate": {
+      "bytes": 109818,
+      "sha256": "c19b2566335acf420f89b0219e173028ce735cd1c966a14a9b14986263aa4618"
+    },
+    "agent-acp-rs-0.1.0.tgz": {
+      "bytes": 10116,
+      "sha256": "8a4098970510c28c6e95e56b613f00f747e90dbe314b4339bb2bace23183c110"
+    },
+    "agent-acp": {
+      "bytes": 1236064,
+      "sha256": "71465958d39c15dc8079e88d15f0f23113184618a0ae1f036cf96695223bae55"
+    }
+  },
+  "current_rust_validation": {
+    "crate": "acp-rs",
+    "rust_namespace": "acp_rs",
+    "default_tests_passed": 45,
+    "compile_doctest_passed": 1,
+    "clippy_D_warnings": "passed",
+    "publish_dry_run": "passed with --registry crates-io",
+    "actual_upload": "not performed; no registry credential configured"
+  },
+  "node_sdk": "Current evidence: docs/node-sdk-results.json; old CLI prototype removed"
+}
