@@ -33,7 +33,7 @@ through the SDK. Existing agent login and provider configuration remain native.
 JavaScript/TypeScript uses the same Rust core through an in-process Node-API addon:
 
 ```js
-import { Agent } from 'acp-ts';
+import { Agent } from '@jack4a/acp-ts';
 
 const agent = await Agent.codex({
   approvalMode: 'ask',
@@ -52,10 +52,10 @@ try {
 }
 ```
 
-The npm package is [`acp-ts`](https://github.com/Jack4A/acp-ts). It exports an actual SDK for ESM and CommonJS, with
+The npm package is [`@jack4a/acp-ts`](https://github.com/Jack4A/acp-ts). It exports an actual SDK for ESM and CommonJS, with
 TypeScript declarations, no CLI entry and no installation script. Published npm
 archives will contain prebuilt native addons; they do not download a Rust CLI.
-The first registry publication is still pending. Node development and native addon builds live in the independent [acp-ts repository](https://github.com/Jack4A/acp-ts).
+Node development and native addon builds live in the independent [acp-ts repository](https://github.com/Jack4A/acp-ts); install the registry package with `npm install @jack4a/acp-ts`.
 
 See [Node SDK usage and verification](docs/node-sdk.md) and
 [registry publication](docs/releasing.md).
@@ -79,8 +79,8 @@ async def main():
 asyncio.run(main())
 ```
 
-The Python distribution is [`acp-py`](https://github.com/Jack4A/acp-py), imported as `acp_rs`. PyPI publication is
-pending; Python wheels are built from the independent acp-py repository. See
+The Python distribution is [`acp-local-py`](https://github.com/Jack4A/acp-py), imported as `acp_rs`.
+Python wheels are built from the independent acp-py repository; install with `python -m pip install acp-local-py`. See
 [Python installation, controls and verification](docs/python-sdk.md).
 
 ```rust,no_run

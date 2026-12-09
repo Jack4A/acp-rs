@@ -4,7 +4,7 @@
 
 ## 一键安装与选择 Agent
 
-Rust SDK 目标发布到 crates.io，使用 `cargo add acp-rs` 引入，Rust 中 `use acp_rs::Agent`。`cargo install acp-rs` 仅安装可选的 `agent-acp` runtime 准备工具；不是引入 SDK。npm 包 `acp-ts` 现已实现可 import 的 JS/TS SDK，通过 Node-API 共用 Rust 核心，见 [Node SDK](node-sdk.md)。两种包都尚未正式发布。正式 registry 发布与认证步骤见 [安装与发布](releasing.md)。
+Rust SDK 目标发布到 crates.io，使用 `cargo add acp-rs` 引入，Rust 中 `use acp_rs::Agent`。`cargo install acp-rs` 仅安装可选的 `agent-acp` runtime 准备工具；不是引入 SDK。npm 包 `@jack4a/acp-ts` 现已实现可 import 的 JS/TS SDK，通过 Node-API 共用 Rust 核心，见 [Node SDK](node-sdk.md)。正式 registry 发布由手动工作流完成，步骤见 [安装与发布](releasing.md)。
 
 在当前源码目录执行一个命令：
 

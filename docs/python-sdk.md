@@ -1,6 +1,6 @@
 # Python SDK
 
-Distribution: [`acp-py`](https://github.com/Jack4A/acp-py); import: `acp_rs`. The PyO3 extension calls the same Rust
+Distribution: [`acp-local-py`](https://github.com/Jack4A/acp-py); import: `acp_rs`. The PyO3 extension calls the same Rust
 engine as Rust/Node, with asyncio futures backed by Tokio. No Python ACP
 package, CLI wrapper or HTTP service. Python runtime dependencies are stdlib and
 the bundled extension. Native agents, credentials and Claude's official Agent
@@ -8,7 +8,7 @@ SDK host remain unchanged.
 
 ## Install and develop
 
-**Not published to PyPI yet.** Source development requires CPython 3.10+,
+Source development requires CPython 3.10+,
 Rust 1.88+ and maturin 1.16+:
 
 ```sh
@@ -22,7 +22,7 @@ python3.12 -m venv .venv
 Activate the venv first, or set `VIRTUAL_ENV` for `maturin develop`.
 `maturin build --release --out dist` builds a standalone wheel. Install it with
 `python -m pip install dist/<wheel>.whl`; matching wheels require no Rust compiler
-or maturin. After publication: `pip install acp-py`. Source distributions do
+or maturin. Registry installation: `pip install acp-local-py`. Source distributions do
 require a Rust toolchain, maturin build dependency and network access to the pinned acp-rs Git revision.
 
 The extension uses CPython's stable ABI (`cp310-abi3`). Local tests cover macOS

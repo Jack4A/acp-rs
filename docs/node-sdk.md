@@ -1,11 +1,11 @@
 # JavaScript / TypeScript SDK
 
-The npm package is [**acp-ts**](https://github.com/Jack4A/acp-ts), with an actual importable API. It uses Node-API to
+The npm package is [**@jack4a/acp-ts**](https://github.com/Jack4A/acp-ts), with an actual importable API. It uses Node-API to
 call the same Rust crate that crates.io consumers use. There is no second agent
 loop, HTTP service, Rust CLI process or CLI downloader in this binding. Native
 agent processes and Claude's existing official Agent SDK host remain unchanged.
 
-The first registry publication is pending. From a source checkout:
+From a source checkout:
 
 ```sh
 npm ci --ignore-scripts
@@ -14,14 +14,14 @@ npm test
 npm run typecheck
 ```
 
-After publication, consumers use `npm install acp-ts`. The npm archive contains
+Registry consumers use `npm install @jack4a/acp-ts`. The npm archive contains
 the JS API, declarations and prebuilt addons; installation does not run Cargo,
 download a CLI or require a postinstall script. Node 22.19+ is required. ESM and
 CommonJS are both supported. This is a Node SDK, not a browser/WASM SDK.
 Declarations require TypeScript 5.2+; strict checks use TypeScript 5.9.3.
 
 ```js
-import { Agent } from 'acp-ts'; // CommonJS: const { Agent } = require('acp-ts')
+import { Agent } from '@jack4a/acp-ts'; // CommonJS: const { Agent } = require('@jack4a/acp-ts')
 
 const agent = await Agent.codex({
   // model: 'an-agent-advertised-model-id',
