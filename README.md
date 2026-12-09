@@ -2,7 +2,7 @@
 
 An async SDK for local coding agents, with Rust, JavaScript/TypeScript and Python APIs sharing one Rust core. One API for Codex, Claude Code, OpenCode, Gemini, Qwen, Kimi, Copilot, Cursor and custom ACP stdio agents.
 
-**Documentation：[在线使用文档](https://jack4a.github.io/acp-rs/) · [完整 Markdown 指南](docs/sdk-guide.md) · [API 索引](docs/sdk-guide.md#api-reference)**
+**Documentation：[在线使用文档](https://jack4a.github.io/acp-rs/) · [完整 Markdown 指南](docs/sdk-guide.md) · [API 索引](docs/sdk-guide.md#api)**
 
 ## Install and import
 
