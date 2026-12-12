@@ -161,10 +161,34 @@ Use `prompt_with_tools` for first-seen tool history. For structured input, use
 `start_blocks_with_tools` and read `turn.control().tool_calls()` after `turn.result().await`.
 Ordinary `prompt` returns an empty history. The observer also runs for streaming and queued turns.
 
+`AgentBuilder::before_prompt` filters content blocks before starting or queuing
+a turn, running a slash command, or steering a running turn. Return
+`Ok(blocks)` to submit the transformed blocks or `Err(Error::PromptRejected)`
+to reject them. Queued input is filtered once. The hook deadline applies to
+the filter. Register multiple tool observers in the order they should run.
+
+`tool_limits(max_calls, max_bytes)` defaults to 1024 IDs and 4 MiB per turn.
+`hook_stats.skipped_updates` counts notifications beyond the ID limit.
+`truncated` marks records missing fields due to the cumulative byte budget.
+`redact_tools(true)` hides display titles, arguments, output and content in
+hooks and history. Explicit names and IDs remain visible. Raw ACP events are unchanged.
+
 `name` uses the agent's tool name when available and falls back to the display
 `title`. A later title change preserves an explicit name. Missing or null
 updates retain prior input, output and content. An empty content array clears
 previous content.
+
+Use `session.start_with_tools(text)` or `session.enqueue_with_tools(text)`.
+For structured inputs use `start_blocks_with_tools` or `enqueue_blocks_with_tools`.
+Read `turn.control().tool_calls()` after `turn.result().await`.
+
+`agent.lifecycle()` subscribes immediately. Each subscription starts with
+`agent_ready` on a live connection, observes future session and turn changes,
+and ends with `agent_closed`. Read it concurrently with prompts. A slow reader
+can miss events beyond the 256-event buffer and receives a `Lagged` error.
+For capability checks, `tool_events`, `tool_results` and `usage` are unknown until observed on the
+connection, including replay. Tool results include structured content or raw
+output. Observation never grants permission to veto execution.
 
 Records follow first appearance within a turn. The SDK merges updates by tool
 call ID. Agents may omit inputs, outputs, or even entire calls. Check `content`

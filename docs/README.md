@@ -2,7 +2,7 @@
 
 Start with [usage](usage.md), [architecture](design.md) and [test evidence](testing.md).
 
-完整三语言示例：[SDK 使用指南](sdk-guide.md)。由文档网站的同一内容源导出，覆盖 28 个主题和 156 个语言示例，API 索引由三个 SDK 的源码生成。
+完整三语言示例：[SDK 使用指南](sdk-guide.md)。由文档网站的同一内容源导出，覆盖 28 个主题和 162 个语言示例，API 索引由三个 SDK 的源码生成。
 
 | Topic | Document |
 | --- | --- |

@@ -61,6 +61,10 @@ struct Options {
     agent: Option<String>,
     hook_timeout_ms: Option<u32>,
     hook_capacity: Option<u32>,
+    max_tool_calls: Option<u32>,
+    max_tool_bytes: Option<u32>,
+    #[serde(default)]
+    redact_tools: bool,
     executable: Option<String>,
     #[serde(default)]
     args: Vec<String>,
@@ -93,6 +97,14 @@ struct ProviderOptions {
     api_key_env: Option<String>,
     api_key: Option<String>,
 }
+pub fn filter_result(value: Value) -> acp_rs::Result<Vec<ContentBlock>> {
+    match value {
+        Value::Null => Err(Error::PromptRejected),
+        Value::String(text) => Ok(vec![ContentBlock::Text(TextContent::new(text))]),
+        Value::Array(_) => parse(value),
+        _ => Err(Error::PromptRejected),
+    }
+}
 pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
     let options: Options = parse(options)?;
     let mut builder = match &options.agent {
@@ -108,6 +120,12 @@ pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
         options.hook_timeout_ms.unwrap_or(5000),
         options.hook_capacity.unwrap_or(256),
     )?;
+    builder = builder
+        .tool_limits(
+            options.max_tool_calls.unwrap_or(1024) as usize,
+            options.max_tool_bytes.unwrap_or(4 * 1024 * 1024) as usize,
+        )
+        .redact_tools(options.redact_tools);
     builder = builder.args(options.args).offline(options.offline);
     for (key, val) in options.env {
         builder = builder.env(key, val);

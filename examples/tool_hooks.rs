@@ -1,6 +1,6 @@
 //! cargo run --example tool_hooks [-- codex]
 use acp_rs::{Agent, AgentKind, ToolEvent};
-use serde_json::{Value, json};
+use serde_json::json;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -21,20 +21,19 @@ async fn main() -> anyhow::Result<()> {
         }
     };
     let agent = builder
+        .redact_tools(true)
         .on_tool(|event| async move {
             match event {
                 ToolEvent::Started(tool) => {
                     println!(
-                        "[开始] {} {} 参数={}",
+                        "[开始] {} {}",
                         tool.tool_call_id,
-                        tool.name.as_deref().unwrap_or("未知"),
-                        json!(tool.input)
+                        tool.name.as_deref().unwrap_or("未知")
                     );
                 }
                 ToolEvent::Finished(tool) => {
-                    let output = tool.output.unwrap_or(Value::Array(tool.content));
                     println!(
-                        "[结束] {} {} 耗时(ms)={} 结果={output}",
+                        "[结束] {} {} 耗时(ms)={}",
                         tool.tool_call_id,
                         json!(tool.status),
                         json!(tool.duration_ms)

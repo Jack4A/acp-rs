@@ -147,6 +147,75 @@ async fn resume_by_id_across_process_and_replay_before_response() -> anyhow::Res
     Ok(())
 }
 #[tokio::test]
+async fn steering_filters_input_and_rechecks_the_target_after_await() -> anyhow::Result<()> {
+    use acp_rs::schema::ContentBlock;
+    use std::sync::Arc;
+    use tokio::sync::Notify;
+    let entered = Arc::new(Notify::new());
+    let release = Arc::new(Notify::new());
+    let agent = builder()
+        .before_prompt({
+            let entered = entered.clone();
+            let release = release.clone();
+            move |mut blocks| {
+                let entered = entered.clone();
+                let release = release.clone();
+                async move {
+                    let ContentBlock::Text(text) = &mut blocks[0] else {
+                        unreachable!()
+                    };
+                    match text.text.as_str() {
+                        "deny" => return Err(Error::PromptRejected),
+                        "delayed" => {
+                            entered.notify_one();
+                            release.notified().await;
+                        }
+                        "rewrite" => text.text = "filtered".into(),
+                        _ => {}
+                    }
+                    Ok(blocks)
+                }
+            }
+        })
+        .spawn()
+        .await?;
+    let session = agent.session(".").await?;
+    let mut turn = session.start("wait").await?;
+    while !turn
+        .next_event()
+        .await?
+        .is_some_and(|e| e.tool_call().is_some())
+    {}
+    let queued = session.enqueue("next").await?;
+    assert!(matches!(
+        queued.steer("deny").await,
+        Err(Error::NoActiveTurn)
+    ));
+    assert!(matches!(
+        turn.steer("deny").await,
+        Err(Error::PromptRejected)
+    ));
+    let delayed = tokio::spawn({
+        let control = turn.control();
+        async move { control.steer("delayed").await }
+    });
+    tokio::time::timeout(Duration::from_secs(2), entered.notified()).await?;
+    turn.steer("rewrite").await?;
+    let mut text = String::new();
+    while let Some(event) = turn.next_event().await? {
+        if let Some(chunk) = event.text() {
+            text.push_str(chunk);
+        }
+    }
+    assert_eq!(text, "filtered");
+    queued.result().await?;
+    release.notify_one();
+    assert!(matches!(delayed.await?, Err(Error::NoActiveTurn)));
+    agent.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
 async fn fifo_steer_and_targeted_cancel() -> anyhow::Result<()> {
     let a = builder().spawn().await?;
     let s = a.session(".").await?;
@@ -466,5 +535,72 @@ async fn blocked_tool_hook_does_not_stall_stream_or_another_session() -> anyhow:
         Some(&StopReason::EndTurn)
     );
     agent.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn lifecycle_distinguishes_queued_and_skipped_turns() -> anyhow::Result<()> {
+    use acp_rs::LifecycleEvent::*;
+    let agent = builder().spawn().await?;
+    let mut stream = agent.lifecycle();
+    let session = agent.session(".").await?;
+    let mut active = session.start_with_tools("wait").await?;
+    while !active
+        .next_event()
+        .await?
+        .is_some_and(|e| e.tool_call().is_some())
+    {}
+    let queued = session.enqueue_with_tools("tools").await?;
+    let skipped = session.enqueue_with_tools("tools").await?;
+    skipped.cancel().await?;
+    active.steer("continue").await?;
+    queued.result().await?;
+    assert_eq!(active.control().tool_calls().len(), 1);
+    assert_eq!(queued.control().tool_calls().len(), 2);
+    assert!(skipped.control().tool_calls().is_empty());
+    session.close().await?;
+    agent.shutdown().await?;
+    let mut events = Vec::new();
+    while let Some(event) = stream.next().await? {
+        events.push(event);
+    }
+    assert!(
+        matches!(events.as_slice(), [
+        AgentReady, SessionStarted {resumed:false,..}, TurnStarted{..}, TurnQueued{..}, TurnQueued{..},
+        TurnSkipped{turn_id,..}, TurnFinished{..}, TurnStarted{..}, TurnFinished{..}, SessionClosed{..}, AgentClosed
+    ] if turn_id == &skipped.control().id().to_string()),
+        "{events:?}"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn lifecycle_readers_surface_rpc_errors_and_lag_independently() -> anyhow::Result<()> {
+    use acp_rs::LifecycleEvent::*;
+    let agent = builder().spawn().await?;
+    let session = agent.session(".").await?;
+    let mut slow = agent.lifecycle();
+    let mut fast = agent.lifecycle();
+    assert!(matches!(slow.next().await?, Some(AgentReady)));
+    assert!(matches!(fast.next().await?, Some(AgentReady)));
+    for _ in 0..129 {
+        assert!(matches!(
+            session.prompt("rpc_error").await,
+            Err(Error::Rpc { .. })
+        ));
+        assert!(matches!(fast.next().await?, Some(TurnStarted { .. })));
+        assert!(matches!(
+            fast.next().await?,
+            Some(TurnError {
+                error: Error::Rpc { code: -32603, .. },
+                ..
+            })
+        ));
+    }
+    assert!(matches!(slow.next().await, Err(Error::Lagged(2))));
+    assert!(matches!(slow.next().await?, Some(TurnStarted { .. })));
+    agent.shutdown().await?;
+    assert!(matches!(fast.next().await?, Some(AgentClosed)));
+    assert!(fast.next().await?.is_none());
     Ok(())
 }

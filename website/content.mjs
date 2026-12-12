@@ -302,7 +302,9 @@ console.log(await turn.result());`,
             print(event.update["sessionUpdate"], event.update)
     print(await turn.result())`)),
 section('tool-hooks','工具 Hook 与调用历史',
-p('开发版支持在启动 Agent 时注册观察回调。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。'),
+p('在启动 Agent 前注册工具观察回调。多个回调按注册顺序运行。Node 的 ToolHooks.on 和 Python 的 Hooks.on 支持按工具名筛选。Node 调用 on 返回的函数即可取消订阅，Python 使用 hooks.remove(handler)。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。'),
+p('输入过滤器 before_prompt（Node 为 beforePrompt）在启动、入队、执行斜杠命令和 steer 前接收内容块。排队输入只过滤一次。Rust 返回 Ok(blocks) 放行，返回 Err(Error::PromptRejected) 拒绝。Python 和 Node 可以返回修改后的文本或内容块，分别用 None 和 null 拒绝。只注册输入过滤器不会启动工具回调队列。'),
+p('每轮默认最多跟踪 1024 个工具 ID，字段累计预算为 4 MiB。Rust 使用 tool_limits，Python 使用 max_tool_calls 和 max_tool_bytes，Node 使用 maxToolCalls 和 maxToolBytes。skipped_updates（Node 为 skippedUpdates）统计超出 ID 上限的通知，truncated 表示字段因字节预算不足被省略。开启 redact_tools（Node 为 redactTools）后，回调和历史会隐藏标题、参数、输出和内容。显式工具名、ID 和原始 ACP 事件仍然可见。'),
 code('观察工具完成事件并读取本轮历史',
 `let agent = Agent::codex().tool_hook_limits(1000, 64)?.on_tool(|event| async move {
     if let acp_rs::ToolEvent::Finished(tool) = event {
@@ -338,6 +340,24 @@ async with await Agent.codex(hooks=hooks, hook_timeout_ms=1000, hook_capacity=64
 p('每轮队列默认可容纳 256 个事件，每次回调默认超时 5000 毫秒。结束后剩余回调共享一次超时预算。dropped 统计队列满或等待结束时未分发的事件，timed_out（Node 为 timedOut）统计超时回调，failed 统计回调报错。Rust 可用 on_tool_fallible 返回错误。即使关闭历史收集，也能读取本轮统计。流式调用请在 result 完成后读取 Rust turn.control().hook_stats()、Python turn.hook_stats 或 Node turn.hookStats。'),
 p('开始事件对应 Rust ToolEvent::Started、Node toolStarted 和 Python @hooks.tool_started。只收到结束更新时，SDK 不补发开始事件，耗时为空。name 优先使用 Agent 上报的工具名，缺失时使用显示标题 title。更新省略字段或传 null 时保留已有值，content 传 [] 时清空内容。Rust 原始 ToolCallUpdate.content 现为 Option<Vec<Value>>，需要切片时使用 update.content.as_deref().unwrap_or_default()。'),
 note('Hook 只能观察 Agent 上报的调用。需要批准或拒绝操作时，请使用权限请求接口。回调队列满或超时可能丢失事件。输入和输出可能包含敏感数据，请按需记录。')),
+section('stream-history','流式和排队调用的工具历史',
+code('等待完成后读取历史快照',
+`let turn = session.start_with_tools("读取 README.md").await?;
+let queued = session.enqueue_with_tools("总结内容").await?;
+turn.result().await?;
+queued.result().await?;
+println!("{:?}", turn.control().tool_calls());`,
+`const turn = await session.start("读取 README.md", { collectTools: true });
+const queued = await session.enqueue("总结内容", { collectTools: true });
+await turn.result();
+await queued.result();
+console.log(turn.toolCalls);`,
+`turn = await session.start("读取 README.md", collect_tools=True)
+queued = await session.enqueue("总结内容", collect_tools=True)
+await turn.result()
+await queued.result()
+print(turn.tool_calls)`),
+p('默认关闭收集。读取历史会复制当前快照，大结果建议等本轮完成后再读取。Python 可用 Hooks(run_sync_in_thread=True) 将线程安全的同步回调交给线程池，异步回调仍在事件循环内执行。超时无法终止已运行的线程。Node 可用 workerHook(moduleURL) 在工作线程中调用模块默认导出的观察函数。')),
 section('events','事件字段',table(['字段 / 类型','含义'],[['sessionId / session_id','原生会话 ID'],['turnId / turn_id','SDK 本地轮次 ID；不能代替 resume 的 ID'],['sequence','会话递增序号，可用于 UI 去重和排序'],['text / thought / update','正文、思考、完整原生通知；思考只在 Agent 提供时出现'],['queued / submitted','本地队列 / 已提交；不代表模型已开始推理'],['interaction / steer / finished','交互变化 / 已确认注入 / 终止结果或错误']]),note('保持持续消费。每个订阅 256 条；落后时明确报 Lagged，不能将不完整正文作为完整答案。Node/Python 内部最多批量转移 64 条已就绪事件，公开接口仍逐条交付。')),
 section('helpers','Rust 事件辅助方法与快照',code('观察更细的进度',
 `let mut turn = session.start("分析架构并列计划").await?;
@@ -872,6 +892,20 @@ console.log(agent.stderr, agent.closed);
 print(agent.stderr, agent.closed)
 # Python 使用快照；没有 watch_authentication 接口。`))]),
 page('lifecycle','参考与边界','清理与资源生命周期','关闭连接前，结算应用关心的执行结果。',[
+section('subscribe','订阅生命周期事件',
+p('调用 agent.lifecycle() 即开始订阅，已有连接先返回 agent_ready。可以在独立任务中运行以下循环，主任务继续发起请求。每个订阅有 256 条缓冲，读取落后时会收到 Lagged 错误。'),
+code('监听用量、结束和失败事件',
+`let mut events = agent.lifecycle();
+while let Some(event) = events.next().await? {
+    println!("{event:?}");
+}`,
+`for await (const event of agent.lifecycle()) {
+  console.log(event.type);
+}`,
+`async for event in agent.lifecycle():
+    print(event["type"])`),
+p('session_started 的 resumed 标识恢复会话。turn_queued 表示排队，turn_started 表示 SDK 开始提交。usage_updated 仅在 Agent 上报时出现。turn_finished 包含停止原因，turn_skipped 表示未启动，turn_error 表示请求失败。显式关闭会话成功后触发 session_closed。连接断开后以 agent_closed 结束，断线时请用 turn.result() 确认最终结果。'),
+p('能力查询的 toolEvents、toolResults、usage 在本连接首次观察到相应数据前为空，历史回放也会计入。Rust 字段使用 snake_case。toolInterception 为 false，工具回调不拦截操作。')),
 section('close','关闭会话与 Agent',code('close 与 shutdown 不同',
 `if agent.capabilities().close { session.close().await?; }
 agent.shutdown().await?;`,

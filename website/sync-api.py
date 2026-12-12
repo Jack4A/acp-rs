@@ -23,7 +23,12 @@ def topic(cls,name):
     if cls in ('Model','Provider'): return 'providers'
     if cls=='AgentKind': return 'install' if n in ('install','installoffline','builder','id','name') else 'rust-advanced'
     if cls=='InteractionKind' or cls=='InteractionEvent' or cls=='InteractionEvents': return 'interactions'
-    if cls=='Hooks' or n in ('ontool','ontoolfallible','toolhooklimits','hookstats','promptwithtools','startblockswithtools','toolcalls'): return 'streaming'
+    if cls=='LifecycleEvents' or n=='lifecycle': return 'lifecycle'
+    if cls in ('Hooks','ToolHooks') or n in (
+        'beforeprompt','workerhook','toollimits','redacttools','ontool','ontoolfallible',
+        'toolhooklimits','hookstats','promptwithtools','startblockswithtools',
+        'enqueueblockswithtools','startwithtools','enqueuewithtools','toolcalls',
+    ): return 'streaming'
     if cls=='Event' or cls=='Events': return 'streaming'
     if cls=='TurnOutcome' or cls=='SdkError': return 'errors'
     if n in ('onpermission',): return 'permissions'
@@ -55,6 +60,10 @@ def add(lang,cls,name,signature,path,line):
 
 source=(ts_root/'npm/index.d.ts').read_text(); cls=None
 for line,text in enumerate(source.splitlines(),1):
+    function=re.match(r'export function (\w+)\(',text)
+    if function:
+        add('node','@jack4a/acp-ts',function[1],text.removeprefix('export function ').rstrip(';'),'npm/index.d.ts',line)
+        continue
     m=re.match(r'export class (\w+)',text)
     if text=='export interface Hooks {': cls='Hooks';continue
     if m: cls=m[1];continue
@@ -77,8 +86,8 @@ for path, public in [('python/acp_py/__init__.py', ('Agent','Session','Turn','Sd
             if len(signature)>170: signature=signature[:167]+'…'
             add('python',node.name,name,signature,path,method.lineno)
 
-classes={'Command','AgentBuilder','Agent','SessionOptions','Session','Turn','TurnControl','Event','TurnOutcome','Events','AgentKind','Model','Provider','InteractionKind','InteractionEvent','InteractionEvents'}
-for path in ['src/lib.rs','src/setup.rs','src/models.rs','src/settings.rs','src/presets.rs','src/authentication.rs','src/interaction.rs']:
+classes={'LifecycleEvents','Command','AgentBuilder','Agent','SessionOptions','Session','Turn','TurnControl','Event','TurnOutcome','Events','AgentKind','Model','Provider','InteractionKind','InteractionEvent','InteractionEvents'}
+for path in ['src/lib.rs','src/setup.rs','src/models.rs','src/settings.rs','src/presets.rs','src/authentication.rs','src/interaction.rs','src/lifecycle.rs']:
     original=(root/path).read_text()
     clean=re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/',lambda m:' '*len(m[0]),original)
     for impl in re.finditer(r'impl\s+(\w+)\s*\{',clean):

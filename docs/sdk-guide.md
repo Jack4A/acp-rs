@@ -678,7 +678,11 @@ async with await session.start("检查项目并汇报进度") as turn:
 
 ### 工具 Hook 与调用历史
 
-开发版支持在启动 Agent 时注册观察回调。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。
+在启动 Agent 前注册工具观察回调。多个回调按注册顺序运行。Node 的 ToolHooks.on 和 Python 的 Hooks.on 支持按工具名筛选。Node 调用 on 返回的函数即可取消订阅，Python 使用 hooks.remove(handler)。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。
+
+输入过滤器 before_prompt（Node 为 beforePrompt）在启动、入队、执行斜杠命令和 steer 前接收内容块。排队输入只过滤一次。Rust 返回 Ok(blocks) 放行，返回 Err(Error::PromptRejected) 拒绝。Python 和 Node 可以返回修改后的文本或内容块，分别用 None 和 null 拒绝。只注册输入过滤器不会启动工具回调队列。
+
+每轮默认最多跟踪 1024 个工具 ID，字段累计预算为 4 MiB。Rust 使用 tool_limits，Python 使用 max_tool_calls 和 max_tool_bytes，Node 使用 maxToolCalls 和 maxToolBytes。skipped_updates（Node 为 skippedUpdates）统计超出 ID 上限的通知，truncated 表示字段因字节预算不足被省略。开启 redact_tools（Node 为 redactTools）后，回调和历史会隐藏标题、参数、输出和内容。显式工具名、ID 和原始 ACP 事件仍然可见。
 
 **观察工具完成事件并读取本轮历史 · Rust**
 
@@ -731,6 +735,41 @@ async with await Agent.codex(hooks=hooks, hook_timeout_ms=1000, hook_capacity=64
 开始事件对应 Rust ToolEvent::Started、Node toolStarted 和 Python @hooks.tool_started。只收到结束更新时，SDK 不补发开始事件，耗时为空。name 优先使用 Agent 上报的工具名，缺失时使用显示标题 title。更新省略字段或传 null 时保留已有值，content 传 [] 时清空内容。Rust 原始 ToolCallUpdate.content 现为 Option<Vec<Value>>，需要切片时使用 update.content.as_deref().unwrap_or_default()。
 
 > Hook 只能观察 Agent 上报的调用。需要批准或拒绝操作时，请使用权限请求接口。回调队列满或超时可能丢失事件。输入和输出可能包含敏感数据，请按需记录。
+
+
+### 流式和排队调用的工具历史
+
+**等待完成后读取历史快照 · Rust**
+
+```rust
+let turn = session.start_with_tools("读取 README.md").await?;
+let queued = session.enqueue_with_tools("总结内容").await?;
+turn.result().await?;
+queued.result().await?;
+println!("{:?}", turn.control().tool_calls());
+```
+
+**等待完成后读取历史快照 · Node / TypeScript**
+
+```javascript
+const turn = await session.start("读取 README.md", { collectTools: true });
+const queued = await session.enqueue("总结内容", { collectTools: true });
+await turn.result();
+await queued.result();
+console.log(turn.toolCalls);
+```
+
+**等待完成后读取历史快照 · Python**
+
+```python
+turn = await session.start("读取 README.md", collect_tools=True)
+queued = await session.enqueue("总结内容", collect_tools=True)
+await turn.result()
+await queued.result()
+print(turn.tool_calls)
+```
+
+默认关闭收集。读取历史会复制当前快照，大结果建议等本轮完成后再读取。Python 可用 Hooks(run_sync_in_thread=True) 将线程安全的同步回调交给线程池，异步回调仍在事件循环内执行。超时无法终止已运行的线程。Node 可用 workerHook(moduleURL) 在工作线程中调用模块默认导出的观察函数。
 
 
 ### 事件字段
@@ -1882,6 +1921,39 @@ print(agent.stderr, agent.closed)
 
 关闭连接前，结算应用关心的执行结果。
 
+### 订阅生命周期事件
+
+调用 agent.lifecycle() 即开始订阅，已有连接先返回 agent_ready。可以在独立任务中运行以下循环，主任务继续发起请求。每个订阅有 256 条缓冲，读取落后时会收到 Lagged 错误。
+
+**监听用量、结束和失败事件 · Rust**
+
+```rust
+let mut events = agent.lifecycle();
+while let Some(event) = events.next().await? {
+    println!("{event:?}");
+}
+```
+
+**监听用量、结束和失败事件 · Node / TypeScript**
+
+```javascript
+for await (const event of agent.lifecycle()) {
+  console.log(event.type);
+}
+```
+
+**监听用量、结束和失败事件 · Python**
+
+```python
+async for event in agent.lifecycle():
+    print(event["type"])
+```
+
+session_started 的 resumed 标识恢复会话。turn_queued 表示排队，turn_started 表示 SDK 开始提交。usage_updated 仅在 Agent 上报时出现。turn_finished 包含停止原因，turn_skipped 表示未启动，turn_error 表示请求失败。显式关闭会话成功后触发 session_closed。连接断开后以 agent_closed 结束，断线时请用 turn.result() 确认最终结果。
+
+能力查询的 toolEvents、toolResults、usage 在本连接首次观察到相应数据前为空，历史回放也会计入。Rust 字段使用 snake_case。toolInterception 为 false，工具回调不拦截操作。
+
+
 ### 关闭会话与 Agent
 
 **close 与 shutdown 不同 · Rust**
@@ -2227,6 +2299,7 @@ await session.cancel()
 | Agent | authentication(...) | [auth](#auth) |
 | Agent | watch_authentication(...) | [auth](#auth) |
 | Agent | async authenticate(...) | [auth](#auth) |
+| Agent | lifecycle(...) | [lifecycle](#lifecycle) |
 | Agent | pending_interactions(...) | [interactions](#interactions) |
 | Agent | interactions(...) | [interactions](#interactions) |
 | Agent | is_closed(...) | [lifecycle](#lifecycle) |
@@ -2258,6 +2331,7 @@ await session.cancel()
 | AgentBuilder | model(...) | [models](#models) |
 | AgentBuilder | add_model(...) | [providers](#providers) |
 | AgentBuilder | provider(...) | [providers](#providers) |
+| AgentBuilder | before_prompt(...) | [streaming](#streaming) |
 | AgentBuilder | arg(...) | [agents](#agents) |
 | AgentBuilder | args(...) | [agents](#agents) |
 | AgentBuilder | env(...) | [agents](#agents) |
@@ -2265,6 +2339,8 @@ await session.cancel()
 | AgentBuilder | on_tool(...) | [streaming](#streaming) |
 | AgentBuilder | on_tool_fallible(...) | [streaming](#streaming) |
 | AgentBuilder | tool_hook_limits(...) | [streaming](#streaming) |
+| AgentBuilder | tool_limits(...) | [streaming](#streaming) |
+| AgentBuilder | redact_tools(...) | [streaming](#streaming) |
 | AgentBuilder | on_permission(...) | [permissions](#permissions) |
 | AgentBuilder | on_elicitation(...) | [questions](#questions) |
 | AgentBuilder | on_interaction(...) | [interactions](#interactions) |
@@ -2302,6 +2378,7 @@ await session.cancel()
 | InteractionKind | session_id(...) | [interactions](#interactions) |
 | InteractionKind | permission(...) | [interactions](#interactions) |
 | InteractionKind | elicitation(...) | [interactions](#interactions) |
+| LifecycleEvents | async next(...) | [lifecycle](#lifecycle) |
 | Model | new(...) | [providers](#providers) |
 | Model | name(...) | [providers](#providers) |
 | Model | context_window(...) | [providers](#providers) |
@@ -2331,6 +2408,9 @@ await session.cancel()
 | Session | async start(...) | [streaming](#streaming) |
 | Session | async enqueue(...) | [queue](#queue) |
 | Session | async start_blocks_with_tools(...) | [streaming](#streaming) |
+| Session | async enqueue_blocks_with_tools(...) | [streaming](#streaming) |
+| Session | async start_with_tools(...) | [streaming](#streaming) |
+| Session | async enqueue_with_tools(...) | [streaming](#streaming) |
 | Session | async prompt(...) | [sessions](#sessions) |
 | Session | async prompt_with_tools(...) | [streaming](#streaming) |
 | Session | async prompt_blocks(...) | [input](#input) |
@@ -2369,6 +2449,7 @@ await session.cancel()
 
 | 对象 | 方法 / 属性 | 示例章节 |
 | --- | --- | --- |
+| @jack4a/acp-ts | workerHook(moduleURL: string \| { toString(): string }, options?: { timeoutMs?: number; concurrency?: number }): ToolHandler | [streaming](#streaming) |
 | Agent | static spawn(options: SpawnOptions): Promise<Agent> | [agents](#agents) |
 | Agent | static codex(options?: PresetOptions): Promise<Agent> | [agents](#agents) |
 | Agent | static claude(options?: PresetOptions): Promise<Agent> | [agents](#agents) |
@@ -2382,6 +2463,7 @@ await session.cancel()
 | Agent | static available(): { id: AgentKind; name: string }[] | [install](#install) |
 | Agent | static install(agent: AgentKind, options?: { offline?: boolean }): Promise<{ agent: AgentKind; version: string; launcher: string; cached: boolean }> | [install](#install) |
 | Agent | readonly info: InitializeInfo | [agents](#agents) |
+| Agent | lifecycle(): AsyncIterableIterator<LifecycleEvent> | [lifecycle](#lifecycle) |
 | Agent | readonly capabilities: Capabilities | [capabilities](#capabilities) |
 | Agent | readonly authentication: AuthenticationState | [auth](#auth) |
 | Agent | readonly authMethods: AuthMethod[] | [auth](#auth) |
@@ -2394,6 +2476,7 @@ await session.cancel()
 | Agent | authenticate(methodId: string): Promise<JsonObject> | [auth](#auth) |
 | Agent | shutdown(): Promise<void> | [lifecycle](#lifecycle) |
 | Agent | [Symbol.asyncDispose](): Promise<void> | [lifecycle](#lifecycle) |
+| Hooks | beforePrompt?: (blocks: ContentBlock[]) => MaybePromise<Input \| null> | [streaming](#streaming) |
 | Hooks | toolStarted?: (tool: ToolRecord) => MaybePromise<void> | [streaming](#streaming) |
 | Hooks | toolFinished?: (tool: ToolRecord) => MaybePromise<void> | [streaming](#streaming) |
 | SdkError | constructor(message: string, code: string, details?: unknown, cause?: unknown) | [errors](#errors) |
@@ -2409,8 +2492,8 @@ await session.cancel()
 | Session | readonly queue: string[] | [queue](#queue) |
 | Session | readonly pendingInteractions: Interaction[] | [interactions](#interactions) |
 | Session | prompt(input: Input, options?: { collectTools?: boolean }): Promise<Reply> | [sessions](#sessions) |
-| Session | start(input: Input): Promise<Turn> | [streaming](#streaming) |
-| Session | enqueue(input: Input): Promise<Turn> | [queue](#queue) |
+| Session | start(input: Input, options?: { collectTools?: boolean }): Promise<Turn> | [streaming](#streaming) |
+| Session | enqueue(input: Input, options?: { collectTools?: boolean }): Promise<Turn> | [queue](#queue) |
 | Session | compact(): Promise<Turn> | [compact](#compact) |
 | Session | command(name: string, args?: string): Promise<Turn> | [compact](#compact) |
 | Session | setModel(id: string): Promise<void> | [models](#models) |
@@ -2423,8 +2506,13 @@ await session.cancel()
 | Session | clearQueue(): Promise<void> | [queue](#queue) |
 | Session | close(): Promise<void> | [lifecycle](#lifecycle) |
 | Session | [Symbol.asyncDispose](): Promise<void> | [lifecycle](#lifecycle) |
+| ToolHooks | beforePrompt?: (blocks: ContentBlock[]) => MaybePromise<Input \| null> | [streaming](#streaming) |
+| ToolHooks | on(phase: 'started' \| 'finished', handler: ToolHandler, options?: { name?: string }): () => void | [streaming](#streaming) |
+| ToolHooks | toolStarted(tool: ToolRecord): Promise<void> | [streaming](#streaming) |
+| ToolHooks | toolFinished(tool: ToolRecord): Promise<void> | [streaming](#streaming) |
 | Turn | readonly id: string | [streaming](#streaming) |
 | Turn | readonly state: TurnState | [interactions](#interactions) |
+| Turn | readonly toolCalls: ToolRecord[] | [streaming](#streaming) |
 | Turn | readonly hookStats: HookStats | [streaming](#streaming) |
 | Turn | result(): Promise<TurnOutcome> | [streaming](#streaming) |
 | Turn | steer(input: string): Promise<JsonObject> | [steer](#steer) |
@@ -2451,6 +2539,7 @@ await session.cancel()
 | Agent | async install(agent: str, *, offline: bool=False) | [install](#install) |
 | Agent | info | [agents](#agents) |
 | Agent | capabilities | [capabilities](#capabilities) |
+| Agent | lifecycle(self) | [lifecycle](#lifecycle) |
 | Agent | authentication | [auth](#auth) |
 | Agent | auth_methods | [auth](#auth) |
 | Agent | pending_interactions | [interactions](#interactions) |
@@ -2463,6 +2552,9 @@ await session.cancel()
 | Agent | async shutdown(self) | [lifecycle](#lifecycle) |
 | Agent | async __aenter__(self) | [lifecycle](#lifecycle) |
 | Agent | async __aexit__(self, exc_type: type[BaseException] \| None, exc: BaseException \| None, tb: TracebackType \| None) | [lifecycle](#lifecycle) |
+| Hooks | before_prompt(self, handler: _Prompt) | [streaming](#streaming) |
+| Hooks | on(self, phase: Literal['started', 'finished'], *, name: str \| None=None) | [streaming](#streaming) |
+| Hooks | remove(self, handler: ToolHandler) | [streaming](#streaming) |
 | Hooks | tool_started(self, handler: _Handler) | [streaming](#streaming) |
 | Hooks | tool_finished(self, handler: _Handler) | [streaming](#streaming) |
 | Session | id | [sessions](#sessions) |
@@ -2474,8 +2566,8 @@ await session.cancel()
 | Session | commands | [streaming](#streaming) |
 | Session | queue | [queue](#queue) |
 | Session | pending_interactions | [interactions](#interactions) |
-| Session | async start(self, input: Input) | [streaming](#streaming) |
-| Session | async enqueue(self, input: Input) | [queue](#queue) |
+| Session | async start(self, input: Input, *, collect_tools: bool=False) | [streaming](#streaming) |
+| Session | async enqueue(self, input: Input, *, collect_tools: bool=False) | [queue](#queue) |
 | Session | async prompt(self, input: Input, *, collect_tools: bool=False) | [sessions](#sessions) |
 | Session | async compact(self) | [compact](#compact) |
 | Session | async command(self, name: str, args: str='') | [compact](#compact) |
@@ -2492,6 +2584,7 @@ await session.cancel()
 | Session | async __aexit__(self, exc_type: type[BaseException] \| None, exc: BaseException \| None, tb: TracebackType \| None) | [lifecycle](#lifecycle) |
 | Turn | id | [streaming](#streaming) |
 | Turn | state | [interactions](#interactions) |
+| Turn | tool_calls | [streaming](#streaming) |
 | Turn | hook_stats | [streaming](#streaming) |
 | Turn | async result(self) | [streaming](#streaming) |
 | Turn | async steer(self, text: str) | [steer](#steer) |

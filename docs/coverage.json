@@ -6,10 +6,10 @@
   },
   "revision": "开发版 · 2026-12-12",
   "pages": 28,
-  "examples": 156,
+  "examples": 162,
   "api": {
-    "rust": 141,
-    "node": 63,
-    "python": 64
+    "rust": 149,
+    "node": 71,
+    "python": 69
   }
 }

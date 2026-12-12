@@ -131,6 +131,8 @@ for line in sys.stdin:
         prompt = params['prompt'][0]['text']
         if prompt == 'crash':
             os._exit(17)
+        elif prompt == 'rpc_error':
+            send({'jsonrpc':'2.0','id':request_id,'error':{'code':-32603,'message':'Fixture failure'}})
         elif prompt == 'wait':
             waiting[sid] = request_id
             send({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':sid,'update':{'sessionUpdate':'tool_call','toolCallId':'wait','title':'Waiting','status':'in_progress','kind':'execute'}}})

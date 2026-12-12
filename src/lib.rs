@@ -14,10 +14,12 @@ mod settings;
 pub use settings::{SessionSettings, Setting, SettingChoice};
 mod claude_sdk;
 mod cursor;
+mod lifecycle;
 mod native;
 mod presets;
 mod setup;
 mod tools;
+pub use lifecycle::{LifecycleEvent, LifecycleEvents};
 pub use setup::{AgentKind, Installation};
 pub use tools::{HookStats, ToolEvent, ToolRecord};
 pub mod schema;
@@ -56,6 +58,8 @@ pub enum Error {
     Busy,
     #[error("unsupported capability: {0}")]
     Unsupported(String),
+    #[error("prompt rejected by before_prompt")]
+    PromptRejected,
     #[error("invalid configuration: {0}")]
     InvalidConfig(String),
     #[error("unknown model: {0}")]
@@ -136,10 +140,29 @@ pub struct AgentBuilder {
     offline: bool,
     models: models::Settings,
     defaults: settings::Defaults,
+    prompt_handler: Option<PromptHandler>,
     tool_handler: Option<tools::Handler>,
     hook_limits: tools::Limits,
 }
+type PromptHandler = Arc<
+    dyn Fn(
+            Vec<ContentBlock>,
+        ) -> std::pin::Pin<Box<dyn Future<Output = Result<Vec<ContentBlock>>> + Send>>
+        + Send
+        + Sync,
+>;
+
 impl AgentBuilder {
+    /// Transform or reject prompts, queued inputs, slash commands and steering.
+    /// A queued prompt is filtered once, before admission.
+    pub fn before_prompt<F, Fut>(mut self, handler: F) -> Self
+    where
+        F: Fn(Vec<ContentBlock>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Vec<ContentBlock>>> + Send + 'static,
+    {
+        self.prompt_handler = Some(Arc::new(move |blocks| Box::pin(handler(blocks))));
+        self
+    }
     fn new(command: Command) -> Self {
         Self {
             command,
@@ -150,6 +173,7 @@ impl AgentBuilder {
             offline: false,
             models: models::Settings::default(),
             defaults: settings::Defaults::default(),
+            prompt_handler: None,
             tool_handler: None,
             hook_limits: Default::default(),
             permission: Arc::new(|_| {
@@ -196,16 +220,37 @@ impl AgentBuilder {
         F: Fn(ToolEvent) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = std::result::Result<(), E>> + Send + 'static,
     {
+        let previous = self.tool_handler.take();
+        let handler = Arc::new(handler);
         self.tool_handler = Some(Arc::new(move |event| {
-            let future = handler(event);
-            Box::pin(async move { future.await.map_err(|_| ()) })
+            let previous = previous.clone();
+            let handler = handler.clone();
+            Box::pin(async move {
+                let first = if let Some(run) = previous {
+                    run(event.clone()).await
+                } else {
+                    Ok(())
+                };
+                first.and(handler(event).await.map_err(|_| ()))
+            })
         }));
         self
     }
     /// Set the callback and final drain timeout in milliseconds and per-turn queue capacity.
     pub fn tool_hook_limits(mut self, timeout_ms: u32, capacity: u32) -> Result<Self> {
-        self.hook_limits = tools::Limits::new(timeout_ms, capacity)?;
+        self.hook_limits = self.hook_limits.with_queue(timeout_ms, capacity)?;
         Ok(self)
+    }
+    /// Limit distinct tool IDs and cumulative JSON field bytes per turn.
+    pub fn tool_limits(mut self, max_calls: usize, max_bytes: usize) -> Self {
+        self.hook_limits.max_calls = max_calls;
+        self.hook_limits.max_bytes = max_bytes;
+        self
+    }
+    /// Hide display titles, arguments, results and content in snapshots and hooks.
+    pub fn redact_tools(mut self, enabled: bool) -> Self {
+        self.hook_limits.redact = enabled;
+        self
     }
     pub fn on_permission<F, Fut>(mut self, handler: F) -> Self
     where
@@ -282,10 +327,13 @@ impl PermissionDecision {
     }
 }
 struct AgentInner {
+    lifecycle: std::sync::OnceLock<broadcast::Sender<LifecycleEvent>>,
+    observed: AtomicU8,
     connection: Arc<Connection>,
     info: InitializeResponse,
     models: models::Settings,
     defaults: settings::Defaults,
+    prompt_handler: Option<PromptHandler>,
     tool_handler: Option<tools::Handler>,
     hook_limits: tools::Limits,
 }
@@ -297,7 +345,14 @@ impl Drop for AgentInner {
 #[derive(Clone)]
 pub struct Agent(Arc<AgentInner>);
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Capabilities {
+    /// None until observed on this connection, including replay.
+    pub tool_events: Option<bool>,
+    pub tool_results: Option<bool>,
+    pub usage: Option<bool>,
+    /// Observation hooks cannot veto tool execution.
+    pub tool_interception: bool,
     pub resume: bool,
     pub history: bool,
     pub steer: bool,
@@ -351,6 +406,7 @@ impl Agent {
             url_elicitation,
             models,
             defaults,
+            prompt_handler,
             tool_handler,
             hook_limits,
             ..
@@ -395,10 +451,13 @@ impl Agent {
             }
         };
         Ok(Self(Arc::new(AgentInner {
+            lifecycle: Default::default(),
+            observed: AtomicU8::new(0),
             connection,
             info,
             models,
             defaults,
+            prompt_handler,
             tool_handler,
             hook_limits,
         })))
@@ -406,9 +465,29 @@ impl Agent {
     pub fn info(&self) -> &InitializeResponse {
         &self.0.info
     }
+    async fn filter_prompt(&self, input: Vec<ContentBlock>) -> Result<Vec<ContentBlock>> {
+        if self.is_closed() {
+            return Err(Error::Closed);
+        }
+        let Some(filter) = &self.0.prompt_handler else {
+            return Ok(input);
+        };
+        let filtered = tokio::time::timeout(self.0.hook_limits.timeout, filter(input))
+            .await
+            .map_err(|_| Error::PromptRejected)??;
+        if self.is_closed() {
+            return Err(Error::Closed);
+        }
+        Ok(filtered)
+    }
     pub fn capabilities(&self) -> Capabilities {
         let c = &self.info().agent_capabilities;
+        let observed = self.0.observed.load(Ordering::Relaxed);
         Capabilities {
+            tool_events: (observed & SEEN_TOOL != 0).then_some(true),
+            tool_results: (observed & SEEN_RESULT != 0).then_some(true),
+            usage: (observed & SEEN_USAGE != 0).then_some(true),
+            tool_interception: false,
             resume: c.session_capabilities.resume.is_some() || c.load_session,
             history: c.load_session,
             steer: self
@@ -435,7 +514,7 @@ impl Agent {
         let mut pending = tokio::spawn(async move { agent.create_session(options).await })
             .await
             .map_err(|e| Error::Io(e.to_string()))??;
-        Ok(pending.0.take().unwrap())
+        Ok(pending.claim(false))
     }
     async fn create_session(&self, options: SessionOptions) -> Result<UnclaimedSession> {
         let cwd = absolute(options.cwd)?;
@@ -483,6 +562,7 @@ impl Agent {
     }
     fn attach(&self, id: SessionId, cwd: PathBuf, capacity: usize) -> Result<Session> {
         let state = Arc::new(SessionState {
+            claimed: AtomicBool::new(false),
             agent: self.clone(),
             id: id.clone(),
             cwd,
@@ -524,7 +604,7 @@ impl Agent {
         let mut pending = tokio::spawn(async move { agent.restore_session(id, options).await })
             .await
             .map_err(|e| Error::Io(e.to_string()))??;
-        Ok(pending.0.take().unwrap())
+        Ok(pending.claim(true))
     }
     async fn restore_session(
         &self,
@@ -610,7 +690,7 @@ impl Agent {
         loop {
             tokio::select! {biased;event=events.next()=>history(event?),r=&mut load=>{session.apply_metadata(&r?);break;}}
         }
-        Ok(pending.0.take().unwrap())
+        Ok(pending.claim(true))
     }
     pub async fn list_sessions(
         &self,
@@ -669,7 +749,11 @@ struct Control {
     closing: Option<watch::Receiver<Option<Result<()>>>>,
     pending_controls: usize,
 }
+const SEEN_TOOL: u8 = 1;
+const SEEN_RESULT: u8 = 2;
+const SEEN_USAGE: u8 = 4;
 pub(crate) struct SessionState {
+    claimed: AtomicBool,
     agent: Agent,
     id: SessionId,
     cwd: PathBuf,
@@ -687,6 +771,21 @@ pub(crate) struct SessionState {
 }
 impl SessionState {
     pub fn publish(&self, notification: Arc<SessionNotification>) {
+        let tool = match &notification.update {
+            SessionUpdate::ToolCall(call) => Some((&call.extra, !call.content.is_empty())),
+            SessionUpdate::ToolCallUpdate(call) => Some((
+                &call.extra,
+                call.content.as_ref().is_some_and(|v| !v.is_empty()),
+            )),
+            _ => None,
+        };
+        if let Some((extra, content)) = tool {
+            let result = content || extra.get("rawOutput").is_some_and(|v| !v.is_null());
+            self.agent.0.observed.fetch_or(
+                SEEN_TOOL | if result { SEEN_RESULT } else { 0 },
+                Ordering::Relaxed,
+            );
+        }
         if let SessionUpdate::AvailableCommandsUpdate(update) = &notification.update {
             *self.commands.lock().unwrap() = Some(update.available_commands.clone());
         }
@@ -701,6 +800,10 @@ impl SessionState {
             self.config_revision.fetch_add(1, Ordering::Release);
         }
         if let SessionUpdate::UsageUpdate(update) = &notification.update {
+            self.agent
+                .0
+                .observed
+                .fetch_or(SEEN_USAGE, Ordering::Relaxed);
             *self.usage.lock().unwrap() = Some(update.clone());
         }
         if let SessionUpdate::Plan(update) = &notification.update {
@@ -713,6 +816,13 @@ impl SessionState {
                 tools.observe(turn.id, &notification);
             }
             match &notification.update {
+                SessionUpdate::UsageUpdate(usage) => {
+                    self.agent.notify(|| LifecycleEvent::UsageUpdated {
+                        session_id: self.id.clone(),
+                        turn_id: turn.id.to_string(),
+                        usage: usage.clone(),
+                    })
+                }
                 SessionUpdate::CompactionUpdate(c) => {
                     let mut active = turn.compactions.lock().unwrap();
                     active.insert(c.compaction_id.clone(), c.status.clone());
@@ -744,6 +854,15 @@ pub struct Session(Arc<SessionState>);
 // A detached task's result is dropped by Tokio, triggering the same cleanup.
 struct UnclaimedSession(Option<Session>);
 impl UnclaimedSession {
+    fn claim(&mut self, resumed: bool) -> Session {
+        let session = self.0.take().unwrap();
+        session.0.claimed.store(true, Ordering::Release);
+        session.0.agent.notify(|| LifecycleEvent::SessionStarted {
+            session_id: session.id().clone(),
+            resumed,
+        });
+        session
+    }
     async fn cleanup(&mut self) {
         if let Some(session) = self.0.take()
             && session.0.agent.capabilities().close
@@ -1012,42 +1131,43 @@ impl Session {
         self.0.plan.lock().unwrap().clone()
     }
     pub async fn start_blocks(&self, input: Vec<ContentBlock>) -> Result<Turn> {
-        self.begin(input, false, false)
+        self.begin_turn(input, false, false, false).await
     }
     pub async fn enqueue_blocks(&self, input: Vec<ContentBlock>) -> Result<Turn> {
-        self.begin(input, true, false)
+        self.begin_turn(input, true, false, false).await
     }
     pub async fn start(&self, input: impl Into<String>) -> Result<Turn> {
-        self.begin(
-            vec![ContentBlock::Text(TextContent::new(input.into()))],
-            false,
-            false,
-        )
+        self.start_blocks(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await
     }
     pub async fn enqueue(&self, input: impl Into<String>) -> Result<Turn> {
-        self.begin(
-            vec![ContentBlock::Text(TextContent::new(input.into()))],
-            true,
-            false,
-        )
+        self.enqueue_blocks(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await
     }
     /// Start a turn with ordered, per-call history available via TurnControl::tool_calls.
     pub async fn start_blocks_with_tools(&self, input: Vec<ContentBlock>) -> Result<Turn> {
-        self.begin_turn(input, false, false, true)
+        self.begin_turn(input, false, false, true).await
     }
-    fn begin(&self, input: Vec<ContentBlock>, queue: bool, compacting: bool) -> Result<Turn> {
-        self.begin_turn(input, queue, compacting, false)
+    /// Queue a turn with history, or submit immediately if the session is idle.
+    pub async fn enqueue_blocks_with_tools(&self, input: Vec<ContentBlock>) -> Result<Turn> {
+        self.begin_turn(input, true, false, true).await
     }
-    fn begin_turn(
+    pub async fn start_with_tools(&self, input: impl Into<String>) -> Result<Turn> {
+        self.start_blocks_with_tools(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await
+    }
+    pub async fn enqueue_with_tools(&self, input: impl Into<String>) -> Result<Turn> {
+        self.enqueue_blocks_with_tools(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await
+    }
+    async fn begin_turn(
         &self,
         input: Vec<ContentBlock>,
         queue: bool,
         compacting: bool,
         collect: bool,
     ) -> Result<Turn> {
-        if *self.0.agent.0.connection.closed.borrow() {
-            return Err(Error::Closed);
-        }
+        let input = self.0.agent.filter_prompt(input).await?;
         advance(self);
         let state = Arc::new(TurnState {
             tools: tools::Tracker::new(
@@ -1088,6 +1208,10 @@ impl Session {
             if control.queue.len() >= self.0.queue_capacity {
                 return Err(Error::QueueFull);
             }
+            self.0.agent.notify(|| LifecycleEvent::TurnQueued {
+                session_id: self.id().clone(),
+                turn_id: state.id.to_string(),
+            });
             self.0.emit(&state, EventKind::Queued);
             control.queue.push_back(state);
         } else {
@@ -1101,9 +1225,7 @@ impl Session {
         self.prompt_inner(self.start(input).await?, false).await
     }
     pub async fn prompt_with_tools(&self, input: impl Into<String>) -> Result<Reply> {
-        let turn = self
-            .start_blocks_with_tools(vec![ContentBlock::Text(TextContent::new(input.into()))])
-            .await?;
+        let turn = self.start_with_tools(input).await?;
         self.prompt_inner(turn, true).await
     }
     async fn prompt_inner(&self, turn: Turn, collect: bool) -> Result<Reply> {
@@ -1217,6 +1339,11 @@ impl Session {
                     .await;
                     let mut c = session.0.control.lock().unwrap();
                     c.closed = result.is_ok();
+                    if c.closed && session.0.claimed.load(Ordering::Acquire) {
+                        session.0.agent.notify(|| LifecycleEvent::SessionClosed {
+                            session_id: session.id().clone(),
+                        });
+                    }
                     c.closing = None;
                     tx.send_replace(Some(result));
                 });
@@ -1344,7 +1471,7 @@ impl Session {
         if !commands.iter().any(|c| c.name == name) {
             return Err(Error::Unsupported(format!("slash command {name}")));
         }
-        self.begin(
+        self.begin_turn(
             vec![ContentBlock::Text(TextContent::new(format!(
                 "/{name}{}{}",
                 if args.is_empty() { "" } else { " " },
@@ -1352,7 +1479,9 @@ impl Session {
             )))],
             false,
             name == "compact",
+            false,
         )
+        .await
     }
     pub async fn compact(&self) -> Result<Turn> {
         self.command("compact", "").await
@@ -1548,23 +1677,34 @@ impl TurnControl {
     pub async fn cancel(&self) -> Result<()> {
         cancel_turn(&self.session, self.state.clone()).await
     }
+    fn check_steer(&self, control: &Control) -> Result<()> {
+        if control.pending_controls > 0 || control.closing.is_some() {
+            return Err(Error::Busy);
+        }
+        if control.current.as_ref().map(|s| s.id) != Some(self.id()) || self.is_finished() {
+            return Err(Error::NoActiveTurn);
+        }
+        Ok(())
+    }
     pub async fn steer(&self, input: impl Into<String>) -> Result<Value> {
         if !self.session.0.agent.capabilities().steer {
             return Err(Error::Unsupported("steer".into()));
         }
         let state = self.state.clone();
         let session = self.session.clone();
-        let input = input.into();
+        // Never hold a control slot while awaiting user code. Recheck the turn
+        // under the lock afterwards, as the queue may have advanced meanwhile.
+        if session.0.agent.0.prompt_handler.is_some() {
+            self.check_steer(&session.0.control.lock().unwrap())?;
+        }
+        let input = session
+            .0
+            .agent
+            .filter_prompt(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await?;
         {
             let mut c = session.0.control.lock().unwrap();
-            if c.pending_controls > 0 || c.closing.is_some() {
-                return Err(Error::Busy);
-            }
-            if c.current.as_ref().map(|s| s.id) != Some(state.id)
-                || state.completion.borrow().is_some()
-            {
-                return Err(Error::NoActiveTurn);
-            }
+            self.check_steer(&c)?;
             c.pending_controls += 1;
         }
         // This owned operation survives a caller dropping its waiter, so the
@@ -1577,7 +1717,7 @@ impl TurnControl {
             }
             let response = session.0.agent.0.connection.request::<_, Value>(
                 "_session/steering",
-                json!({"sessionId":session.id(),"prompt":[{"type":"text","text":input}],"_meta":{"steering":{"idleBehavior":"promptRequired"}}}),
+                json!({"sessionId":session.id(),"prompt":input,"_meta":{"steering":{"idleBehavior":"promptRequired"}}}),
             ).await;
             if let Ok(value) = &response
                 && value.get("outcome").and_then(Value::as_str) == Some("injected")
@@ -1634,11 +1774,36 @@ fn finish(session: &Session, state: &TurnState, result: Result<TurnOutcome>) {
         tools.close();
     }
     state.status.store(TURN_FINISHED, Ordering::Release);
+    session.0.agent.notify(|| {
+        let session_id = session.id().clone();
+        let turn_id = state.id.to_string();
+        match &result {
+            Ok(TurnOutcome::Agent(response)) => LifecycleEvent::TurnFinished {
+                session_id,
+                turn_id,
+                stop_reason: response.stop_reason.clone(),
+            },
+            Ok(TurnOutcome::NotStarted(reason)) => LifecycleEvent::TurnSkipped {
+                session_id,
+                turn_id,
+                reason: reason.clone(),
+            },
+            Err(error) => LifecycleEvent::TurnError {
+                session_id,
+                turn_id,
+                error: error.clone(),
+            },
+        }
+    });
     session.0.emit(state, EventKind::Finished(result.clone()));
     state.completion.send_replace(Some(result));
 }
 fn launch(session: Session, state: Arc<TurnState>) {
     state.status.store(TURN_SUBMITTED, Ordering::Release);
+    session.0.agent.notify(|| LifecycleEvent::TurnStarted {
+        session_id: session.id().clone(),
+        turn_id: state.id.to_string(),
+    });
     session.0.emit(&state, EventKind::Submitted);
     tokio::spawn(async move {
         let input = state.input.lock().unwrap().take().unwrap();

@@ -31,6 +31,8 @@ pub struct ToolRecord {
     pub input: Option<Value>,
     pub output: Option<Value>,
     pub content: Vec<Value>,
+    /// One or more fields were omitted by the configured byte budget.
+    pub truncated: bool,
     /// Elapsed time between observed start and terminal notifications.
     pub duration_ms: Option<u64>,
 }
@@ -54,19 +56,25 @@ struct Entry {
 
 #[derive(Clone, Copy)]
 pub(crate) struct Limits {
-    timeout: Duration,
+    pub timeout: Duration,
     capacity: usize,
+    pub max_calls: usize,
+    pub max_bytes: usize,
+    pub redact: bool,
 }
 impl Default for Limits {
     fn default() -> Self {
         Self {
             timeout: HOOK_TIMEOUT,
             capacity: HOOK_CAPACITY,
+            max_calls: 1024,
+            max_bytes: 4 * 1024 * 1024,
+            redact: false,
         }
     }
 }
 impl Limits {
-    pub fn new(timeout_ms: u32, capacity: u32) -> crate::Result<Self> {
+    pub fn with_queue(mut self, timeout_ms: u32, capacity: u32) -> crate::Result<Self> {
         if timeout_ms == 0
             || capacity == 0
             || capacity as usize > tokio::sync::Semaphore::MAX_PERMITS
@@ -75,10 +83,9 @@ impl Limits {
                 "hookTimeoutMs and hookCapacity must be positive and fit the runtime limits".into(),
             ));
         }
-        Ok(Self {
-            timeout: Duration::from_millis(timeout_ms.into()),
-            capacity: capacity as usize,
-        })
+        self.timeout = Duration::from_millis(timeout_ms.into());
+        self.capacity = capacity as usize;
+        Ok(self)
     }
 }
 
@@ -92,6 +99,8 @@ pub struct HookStats {
     pub timed_out: usize,
     /// Callbacks reporting an error.
     pub failed: usize,
+    /// Notifications for IDs beyond the distinct-call limit.
+    pub skipped_updates: usize,
 }
 
 #[derive(Default)]
@@ -168,11 +177,41 @@ type Drain = (watch::Sender<Option<Instant>>, Arc<Mutex<Progress>>);
 #[derive(Default)]
 struct History {
     indices: HashMap<ToolCallId, usize>,
+    skipped: usize,
+    remaining: Budget,
     entries: Vec<Option<Entry>>,
     handler: Option<Handler>,
     observer: Option<Observer>,
     closed: bool,
     drain: Option<Drain>,
+}
+
+// Count compact JSON bytes without allocating a second copy of the payload.
+// A cumulative budget also bounds repeated replacements retained in the queue.
+#[derive(Default, Clone, Copy)]
+struct Budget(usize);
+impl std::io::Write for Budget {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0 = self
+            .0
+            .checked_sub(buf.len())
+            .ok_or(std::io::ErrorKind::WriteZero)?;
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+impl Budget {
+    fn accept(&mut self, value: &impl Serialize, truncated: &mut bool) -> bool {
+        let mut trial = *self;
+        if serde_json::to_writer(&mut trial, value).is_err() {
+            *truncated = true;
+            return false;
+        }
+        *self = trial;
+        true
+    }
 }
 
 pub(crate) struct Tracker {
@@ -191,6 +230,7 @@ impl Tracker {
             collect,
             history: Mutex::new(History {
                 handler: handler.cloned(),
+                remaining: Budget(limits.max_bytes),
                 ..History::default()
             }),
         }))
@@ -224,6 +264,10 @@ impl Tracker {
         if history.closed {
             return;
         }
+        if history.indices.len() >= self.limits.max_calls && !history.indices.contains_key(id) {
+            history.skipped += 1;
+            return;
+        }
         // Text-only and never-submitted turns need no task or callback queue.
         if let Some(handler) = history.handler.take() {
             history.observer = Some(Observer::start(handler, self.limits));
@@ -231,6 +275,7 @@ impl Tracker {
         let History {
             indices,
             entries,
+            remaining,
             observer,
             ..
         } = &mut *history;
@@ -250,6 +295,7 @@ impl Tracker {
                     input: None,
                     output: None,
                     content: Vec::new(),
+                    truncated: false,
                     duration_ms: None,
                 },
             }));
@@ -263,26 +309,43 @@ impl Tracker {
             return;
         }
         let record = &mut entry.record;
-        if let Some(title) = title {
-            record.title = Some(title.clone());
+        if !self.limits.redact
+            && let Some(title) = title
+        {
+            record.title = remaining
+                .accept(title, &mut record.truncated)
+                .then(|| title.clone());
         }
         if let Some(name) = extra.get("name").and_then(Value::as_str) {
             entry.has_name = true;
-            record.name = Some(name.to_owned());
+            record.name = remaining
+                .accept(&name, &mut record.truncated)
+                .then(|| name.to_owned());
         } else if !entry.has_name && title.is_some() {
             record.name.clone_from(&record.title);
         }
         if kind.is_some() {
             record.kind = kind;
         }
-        if let Some(input) = extra.get("rawInput").filter(|value| !value.is_null()) {
-            record.input = Some(input.clone());
-        }
-        if let Some(output) = extra.get("rawOutput").filter(|value| !value.is_null()) {
-            record.output = Some(output.clone());
-        }
-        if let Some(content) = content {
-            record.content.clone_from(content);
+        if !self.limits.redact {
+            for (key, field) in [
+                ("rawInput", &mut record.input),
+                ("rawOutput", &mut record.output),
+            ] {
+                if let Some(value) = extra.get(key).filter(|value| !value.is_null()) {
+                    *field = remaining
+                        .accept(value, &mut record.truncated)
+                        .then(|| value.clone());
+                }
+            }
+            if let Some(content) = content {
+                record.content =
+                    if !content.is_empty() && remaining.accept(content, &mut record.truncated) {
+                        content.clone()
+                    } else {
+                        Vec::new()
+                    };
+            }
         }
         if status.is_some() {
             record.status.clone_from(status);
@@ -348,13 +411,15 @@ impl Tracker {
 
     pub fn stats(&self) -> HookStats {
         let history = self.history.lock().unwrap();
-        history
+        let mut stats = history
             .observer
             .as_ref()
             .map(|o| &o.progress)
             .or_else(|| history.drain.as_ref().map(|(_, p)| p))
             .map(|p| p.lock().unwrap().stats)
-            .unwrap_or_default()
+            .unwrap_or_default();
+        stats.skipped_updates = history.skipped;
+        stats
     }
 
     pub fn records(&self) -> Vec<ToolRecord> {
@@ -480,7 +545,12 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn custom_capacity_and_timeout_account_for_all_events() {
         let handler: Handler = Arc::new(|_| Box::pin(std::future::pending()));
-        let tracker = Tracker::new(Some(&handler), true, Limits::new(23, 1).unwrap()).unwrap();
+        let tracker = Tracker::new(
+            Some(&handler),
+            true,
+            Limits::default().with_queue(23, 1).unwrap(),
+        )
+        .unwrap();
         tracker.observe(1, &update("in_progress"));
         tracker.observe(1, &update("completed"));
         tracker.close();
@@ -492,7 +562,7 @@ mod tests {
             HookStats {
                 dropped: 1,
                 timed_out: 1,
-                failed: 0
+                ..Default::default()
             }
         );
         assert_eq!(tracker.records()[0].status, Some(ToolCallStatus::Completed));
@@ -531,7 +601,7 @@ mod tests {
             HookStats {
                 timed_out: 1,
                 dropped: 1,
-                failed: 0
+                ..Default::default()
             }
         );
         tokio::time::timeout(Duration::from_millis(500), tracker.drain())
