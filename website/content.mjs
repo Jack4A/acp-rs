@@ -302,9 +302,9 @@ console.log(await turn.result());`,
             print(event.update["sessionUpdate"], event.update)
     print(await turn.result())`)),
 section('tool-hooks','工具 Hook 与调用历史',
-p('在启动 Agent 前注册工具观察回调。多个回调按注册顺序运行。Node 的 ToolHooks.on 和 Python 的 Hooks.on 支持按工具名筛选。Node 调用 on 返回的函数即可取消订阅，Python 使用 hooks.remove(handler)。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。'),
+p('在启动 Agent 前注册工具观察回调。多个回调按注册顺序运行。Rust 的 ToolHooks::on、Node 的 ToolHooks.on 和 Python 的 Hooks.on 支持按工具名筛选。Rust 用 AgentBuilder::tool_hooks 挂载注册表。Rust 和 Node 调用 on 返回的函数即可取消订阅，Python 使用 hooks.remove(handler)。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。'),
 p('输入过滤器 before_prompt（Node 为 beforePrompt）在启动、入队、执行斜杠命令和 steer 前接收内容块。排队输入只过滤一次。Rust 返回 Ok(blocks) 放行，返回 Err(Error::PromptRejected) 拒绝。Python 和 Node 可以返回修改后的文本或内容块，分别用 None 和 null 拒绝。只注册输入过滤器不会启动工具回调队列。'),
-p('每轮默认最多跟踪 1024 个工具 ID，字段累计预算为 4 MiB。Rust 使用 tool_limits，Python 使用 max_tool_calls 和 max_tool_bytes，Node 使用 maxToolCalls 和 maxToolBytes。skipped_updates（Node 为 skippedUpdates）统计超出 ID 上限的通知，truncated 表示字段因字节预算不足被省略。开启 redact_tools（Node 为 redactTools）后，回调和历史会隐藏标题、参数、输出和内容。显式工具名、ID 和原始 ACP 事件仍然可见。'),
+p('每轮默认最多跟踪 1024 个工具 ID，字段累计预算为 4 MiB。Rust 使用 tool_limits，Python 使用 max_tool_calls 和 max_tool_bytes，Node 使用 maxToolCalls 和 maxToolBytes。skipped_updates（Node 为 skippedUpdates）统计超出 ID 上限的通知，truncated 表示字段因字节预算不足被省略。开启 redact_tools（Node 为 redactTools）后，观察回调和历史会隐藏标题、参数、输出和内容。显式工具名、ID 和原始 ACP 事件仍然可见。'),
 code('观察工具完成事件并读取本轮历史',
 `let agent = Agent::codex().tool_hook_limits(1000, 64)?.on_tool(|event| async move {
     if let acp_rs::ToolEvent::Finished(tool) = event {
@@ -339,7 +339,78 @@ async with await Agent.codex(hooks=hooks, hook_timeout_ms=1000, hook_capacity=64
     print(len(reply.tool_calls), reply.hook_stats)`),
 p('每轮队列默认可容纳 256 个事件，每次回调默认超时 5000 毫秒。结束后剩余回调共享一次超时预算。dropped 统计队列满或等待结束时未分发的事件，timed_out（Node 为 timedOut）统计超时回调，failed 统计回调报错。Rust 可用 on_tool_fallible 返回错误。即使关闭历史收集，也能读取本轮统计。流式调用请在 result 完成后读取 Rust turn.control().hook_stats()、Python turn.hook_stats 或 Node turn.hookStats。'),
 p('开始事件对应 Rust ToolEvent::Started、Node toolStarted 和 Python @hooks.tool_started。只收到结束更新时，SDK 不补发开始事件，耗时为空。name 优先使用 Agent 上报的工具名，缺失时使用显示标题 title。更新省略字段或传 null 时保留已有值，content 传 [] 时清空内容。Rust 原始 ToolCallUpdate.content 现为 Option<Vec<Value>>，需要切片时使用 update.content.as_deref().unwrap_or_default()。'),
-note('Hook 只能观察 Agent 上报的调用。需要批准或拒绝操作时，请使用权限请求接口。回调队列满或超时可能丢失事件。输入和输出可能包含敏感数据，请按需记录。')),
+note('观察回调只接收 Agent 上报的调用，队列满或超时可能丢失事件。需要回应权限请求时，请使用权限审批接口。')),
+section('tool-control','执行前决策与执行后结果替换',
+p('源码版支持 Claude Code 及显式协商 toolHooks v1 的 ACP Agent。启用这些回调时，外部 Claude CLI 需为 2.1.322 或更新版本。没有指定或找到本地 CLI 时使用官方 SDK 自带的版本。Codex 等只提供事件或审批请求的适配器不支持这项扩展，注册后启动会报 Unsupported。'),
+p('每个阶段注册一个决策回调。before_tool（Node 为 beforeTool）可返回 continue、deny 或 replace_input，替换时要提供完整参数。继续执行和改写参数都保留原生审批。after_tool（Node 为 afterTool）在工具成功后运行，可返回 continue 或 replace_output。替换值应保持原工具结果的结构，只改变发给模型的结果，无法撤销已发生的操作。'),
+code('拒绝 Edit、修改指定 Read 路径并替换文本内容',
+`use acp_rs::{BeforeToolDecision, AfterToolDecision};
+
+let agent = Agent::claude()
+    .before_tool(|mut t| async move {
+        if t.name == "Edit" {
+            return Ok(BeforeToolDecision::Deny { reason: "Editing disabled".into() });
+        }
+        if t.name == "Read" && t.input.get("file_path").and_then(|v| v.as_str()) == Some("draft.txt") {
+            t.input.insert("file_path".into(), "public.txt".into());
+            return Ok(BeforeToolDecision::ReplaceInput { input: t.input });
+        }
+        Ok(BeforeToolDecision::Continue)
+    })
+    .after_tool(|mut t| async move {
+        if t.name == "Read" && t.output["file"]["content"].is_string() {
+            t.output["file"]["content"] = "[hidden]".into();
+            return Ok(AfterToolDecision::ReplaceOutput { output: t.output });
+        }
+        Ok(AfterToolDecision::Continue)
+    })
+    .spawn().await?;
+agent.shutdown().await?;`,
+`const client = await Agent.claude({
+  hooks: {
+    beforeTool({ name, input }) {
+      if (name === 'Edit') return { action: 'deny', reason: 'Editing disabled' };
+      if (name === 'Read' && input.file_path === 'draft.txt') {
+        return { action: 'replace_input', input: { ...input, file_path: 'public.txt' } };
+      }
+      return { action: 'continue' };
+    },
+    afterTool({ name, output }) {
+      const result = output as { file?: { content?: string } } | null;
+      if (name === 'Read' && typeof result?.file?.content === 'string') {
+        return { action: 'replace_output', output: {
+          ...result, file: { ...result.file, content: '[hidden]' }
+        } };
+      }
+      return { action: 'continue' };
+    }
+  }
+});
+await client.shutdown();`,
+`from acp_py import Hooks, ToolRequest, BeforeToolDecision, AfterToolDecision
+
+hooks = Hooks()
+
+@hooks.before_tool
+def before(tool: ToolRequest) -> BeforeToolDecision:
+    if tool.name == "Edit":
+        return {"action": "deny", "reason": "Editing disabled"}
+    if tool.name == "Read" and tool.input.get("file_path") == "draft.txt":
+        return {"action": "replace_input", "input": {**tool.input, "file_path": "public.txt"}}
+    return {"action": "continue"}
+
+@hooks.after_tool
+def after(tool: ToolRequest) -> AfterToolDecision:
+    if tool.name == "Read" and isinstance(tool.output, dict):
+        file = tool.output.get("file")
+        if isinstance(file, dict) and isinstance(file.get("content"), str):
+            file["content"] = "[hidden]"
+            return {"action": "replace_output", "output": tool.output}
+    return {"action": "continue"}
+
+async with await Agent.claude(hooks=hooks) as client:
+    print(client.capabilities["toolInterception"])`),
+note('决策回调需要真实输入和输出，不受观察历史的脱敏和字节预算影响。回调超时默认 5000 毫秒，连接上的并发请求上限使用 hookCapacity。执行前异常、超时或无效返回会拒绝调用，执行后失败会使 Claude 当前轮报错。取消后会忽略迟到的结果，已在宿主运行的代码可能继续执行。请勿把应用级 Hook 作为安全沙箱。')),
 section('stream-history','流式和排队调用的工具历史',
 code('等待完成后读取历史快照',
 `let turn = session.start_with_tools("读取 README.md").await?;
@@ -905,7 +976,7 @@ while let Some(event) = events.next().await? {
 `async for event in agent.lifecycle():
     print(event["type"])`),
 p('session_started 的 resumed 标识恢复会话。turn_queued 表示排队，turn_started 表示 SDK 开始提交。usage_updated 仅在 Agent 上报时出现。turn_finished 包含停止原因，turn_skipped 表示未启动，turn_error 表示请求失败。显式关闭会话成功后触发 session_closed。连接断开后以 agent_closed 结束，断线时请用 turn.result() 确认最终结果。'),
-p('能力查询的 toolEvents、toolResults、usage 在本连接首次观察到相应数据前为空，历史回放也会计入。Rust 字段使用 snake_case。toolInterception 为 false，工具回调不拦截操作。')),
+p('能力查询的 toolEvents、toolResults、usage 在本连接首次观察到相应数据前为空，历史回放也会计入。Rust 字段使用 snake_case。toolInterception 和 toolOutputReplacement 分别表示 Agent 在初始化时确认了执行前决策和执行后结果替换能力。观察回调本身不参与决策。')),
 section('close','关闭会话与 Agent',code('close 与 shutdown 不同',
 `if agent.capabilities().close { session.close().await?; }
 agent.shutdown().await?;`,

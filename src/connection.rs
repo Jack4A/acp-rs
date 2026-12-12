@@ -55,6 +55,7 @@ pub(crate) struct Connection {
     pending: Pending,
     pub routes: Mutex<HashMap<SessionId, Weak<SessionState>>>,
     pub interactions: Interactions,
+    pub tool_requests: crate::tool_control::Requests,
     pub authentication: watch::Sender<crate::AuthenticationStatus>,
     early: Mutex<VecDeque<Arc<SessionNotification>>>,
     pub closed: watch::Sender<bool>,
@@ -133,6 +134,7 @@ impl Connection {
             pending: Default::default(),
             routes: Default::default(),
             interactions: Default::default(),
+            tool_requests: Default::default(),
             authentication: watch::channel(crate::AuthenticationStatus::Unverified).0,
             early: Default::default(),
             closed,
@@ -240,6 +242,7 @@ impl Connection {
     }
     pub fn cancel_inputs(&self, id: &SessionId) {
         self.interactions.cancel_session(id, None);
+        self.tool_requests.cancel_session(id);
     }
     pub fn stop(&self) {
         self.stop.send_replace(true);
@@ -430,6 +433,13 @@ async fn read_loop<R: tokio::io::AsyncRead + Unpin>(
         if let Some(method) = frame.method {
             if let Some(id) = frame.id {
                 let params = frame.params.map(|p| p.get()).unwrap_or("{}");
+                if matches!(method, "_session/before_tool" | "_session/after_tool") {
+                    let before = method == "_session/before_tool";
+                    if let Err(error) = crate::tool_control::dispatch(&conn, &id, before, params) {
+                        conn.send(error_reply(id, error)).await?;
+                    }
+                    continue;
+                }
                 let kind: Result<InteractionKind> = match method {
                     "session/request_permission" => serde_json::from_str(params)
                         .map(|r| InteractionKind::Permission(Arc::new(r)))
@@ -467,6 +477,7 @@ async fn read_loop<R: tokio::io::AsyncRead + Unpin>(
                         .map_err(|e| Error::Json(e.to_string()))?;
                 if let Some(id) = params.get("requestId") {
                     conn.interactions.cancel_request(&id.to_string());
+                    conn.tool_requests.cancel(&id.to_string());
                 }
             } else if method == "elicitation/complete" {
                 let complete = serde_json::from_str(frame.params.map(|p| p.get()).unwrap_or("{}"))
@@ -511,7 +522,7 @@ async fn read_loop<R: tokio::io::AsyncRead + Unpin>(
     }
 }
 
-fn error_reply(id: Value, error: Error) -> Value {
+pub(crate) fn error_reply(id: Value, error: Error) -> Value {
     let (code, message, data) = match error {
         Error::Rpc {
             code,

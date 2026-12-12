@@ -1,6 +1,7 @@
 // Thin host adapter over the official Claude Agent SDK. No ACP SDK imports.
 import { randomUUID } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile, spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
@@ -38,12 +39,30 @@ const content = blocks => blocks.map(block => {
   throw unsupported(`Claude input block ${block.type}`);
 });
 
+// SDK 0.3.322 ships Claude Code 2.1.322. Require that baseline for both
+// updatedToolOutput and blocking matcher failures on external launchers.
+export async function negotiateHooks(request, native) {
+  if (request?.version !== 1 || !(request.before || request.after)) return null;
+  if (native) {
+    try {
+      const { stdout } = await promisify(execFile)(native.executable, [...native.args, '--version'],
+        { timeout: 5000, maxBuffer: 4096 });
+      const match = /^(\d+)\.(\d+)\.(\d+)\b/.exec(stdout.trim());
+      if (!match) return null;
+      const [major, minor, patch] = match.slice(1).map(Number);
+      if (major < 2 || (major === 2 && (minor < 1 || (minor === 1 && patch < 322)))) return null;
+    } catch { return null; }
+  }
+  return { version: 1, before: request.before === true, after: request.after === true,
+    timeoutMs: request.timeoutMs };
+}
+
 export class Session {
   active = null; q = null; input = null; openInputs = 0; hosts = new Set(); children = new Set();
   model = 'default'; mode = 'default'; effort = 'medium'; models = []; resume = false;
   streamed = false; messageId = null; lastState = null; owedIdles = 0;
-  constructor({ id, cwd, query, send, ask, native, mcpServers = [] }) {
-    Object.assign(this, { id, cwd, query, send, ask, native, mcpServers });
+  constructor({ id, cwd, query, send, ask, native, toolHooks, mcpServers = [] }) {
+    Object.assign(this, { id, cwd, query, send, ask, native, toolHooks, mcpServers });
   }
   update(update) { return this.send({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: this.id, update } }); }
   async startQuery() {
@@ -59,6 +78,14 @@ export class Session {
       ...(this.resume ? { resume: this.id } : { sessionId: this.id }),
       ...(this.model !== 'default' ? { model: this.model } : {}),
     };
+    if (this.toolHooks) {
+      const matcher = before => [{ onFailure: 'block',
+        timeout: Math.ceil(this.toolHooks.timeoutMs / 1000) + 5,
+        hooks: [(data, id, ctx) => this.decideTool(before, data, id, ctx.signal)] }];
+      options.hooks = {};
+      if (this.toolHooks.before) options.hooks.PreToolUse = matcher(true);
+      if (this.toolHooks.after) options.hooks.PostToolUse = matcher(false);
+    }
     if (this.native) {
       // Supported SDK process hook preserves existing CLI paths/npm launchers.
       // The SDK still owns all CLI flags, framing and control requests.
@@ -124,12 +151,12 @@ export class Session {
     else throw unsupported(`Claude setting ${key}`);
     return this.config();
   }
-  async prompt(blocks) {
+  async prompt(blocks, turnId) {
     const converted = content(blocks);
     await this.startQuery();
     if (this.active) throw new Error('Claude session is busy');
     const promise = new Promise((resolve, reject) => {
-      this.active = { resolve, reject, cancelled: false, ids: new Set(), echoes: new Set(), candidate: null, awaitingResult: false };
+      this.active = { turnId, resolve, reject, cancelled: false, ids: new Set(), echoes: new Set(), candidate: null, awaitingResult: false };
     });
     this.active.done = promise;
     this.streamed = false;
@@ -155,6 +182,7 @@ export class Session {
     const t = this.active; if (!t) return;
     this.active = null;
     if (t.cancelled) t.resolve({ stopReason: 'cancelled', native });
+    else if (t.resultHookFailed) t.reject(new Error('Tool result hook failed or was cancelled'));
     else if (native.is_error) t.reject(Object.assign(new Error(native.result ?? native.errors?.join('; ') ?? 'Claude SDK turn failed'), {
       code: /not logged in/i.test(native.result ?? '') ? -32000 : -32603, data: native,
     }));
@@ -219,6 +247,39 @@ export class Session {
     try { for await (const message of q) { if (this.q !== q) break; await this.event(message); } }
     catch (error) { if (this.q === q) { if (this.active?.cancelEvidence) this.active.cancelEvidence.reject(error); else this.fail(error); } }
     finally { if (this.q === q) { this.q = null; this.resume = true; this.input?.close(); if (this.active?.cancelEvidence) this.active.cancelEvidence.reject(new Error('Claude SDK stream ended')); else this.fail(new Error('Claude SDK stream ended')); } }
+  }
+  async decideTool(before, data, id, signal) {
+    const turn = this.active;
+    const deny = reason => ({ hookSpecificOutput: { hookEventName: 'PreToolUse',
+      permissionDecision: 'deny', permissionDecisionReason: reason } });
+    const fail = () => {
+      if (before) return deny('Tool hook failed or was cancelled');
+      // The CLI can emit a successful, empty result when a hook stops the loop.
+      // Wait for that terminal event, then surface a failed turn to the host.
+      if (turn) turn.resultHookFailed = true;
+      return { continue: false, stopReason: 'Tool result hook failed or was cancelled' };
+    };
+    if (!turn?.turnId || turn.cancelled || signal?.aborted) return fail();
+    this.openInputs++;
+    try {
+      const decision = await this.ask(this, before ? '_session/before_tool' : '_session/after_tool', {
+        sessionId: this.id, turnId: turn.turnId, toolCallId: data.tool_use_id ?? id, name: data.tool_name,
+        input: data.tool_input, ...(!before && { output: data.tool_response }),
+      }, signal);
+      if (this.active !== turn || turn.cancelled || signal?.aborted) return fail();
+      if (decision?.action === 'continue') return {};
+      if (before && decision?.action === 'deny' && typeof decision.reason === 'string') return deny(decision.reason);
+      if (before && decision?.action === 'replace_input' && decision.input &&
+          typeof decision.input === 'object' && !Array.isArray(decision.input)) {
+        // Do not supply an allow decision. Native permission checks still apply.
+        return { hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput: decision.input } };
+      }
+      if (!before && decision?.action === 'replace_output' && Object.hasOwn(decision, 'output')) {
+        return { hookSpecificOutput: { hookEventName: 'PostToolUse', updatedToolOutput: decision.output } };
+      }
+      return fail();
+    } catch { return fail(); }
+    finally { this.openInputs--; }
   }
   async permission(tool, value, ctx) {
     const question = tool === 'AskUserQuestion';
@@ -286,7 +347,7 @@ export class Session {
 
 export async function serve(query, native) {
   const sessions = new Map(), pending = new Map();
-  let next = 1, stopped = false;
+  let next = 1, stopped = false, toolHooks = null;
   async function send(frame) {
     if (stopped) throw new Error('bridge closed');
     if (!process.stdout.write(`${JSON.stringify(frame)}\n`)) await once(process.stdout, 'drain');
@@ -303,15 +364,19 @@ export async function serve(query, native) {
     });
   }
   async function handle(method, p) {
-    if (method === 'initialize') return { protocolVersion: 1, agentInfo: { name: 'Claude Agent SDK', version: SDK_VERSION },
-      agentCapabilities: { sessionCapabilities: { resume: {}, close: {} } }, authMethods: [], _meta: { steering: { supported: true } } };
+    if (method === 'initialize') {
+      toolHooks = await negotiateHooks(p._meta?.toolHooks, native);
+      return { protocolVersion: 1, agentInfo: { name: 'Claude Agent SDK', version: SDK_VERSION },
+        agentCapabilities: { sessionCapabilities: { resume: {}, close: {} } }, authMethods: [],
+        _meta: { steering: { supported: true }, ...(toolHooks && { toolHooks }) } };
+    }
     if (method === '_agent/close') { await Promise.all([...sessions.values()].map(s => s.close())); sessions.clear(); return {}; }
     if (['session/new', 'session/resume'].includes(method)) {
       if (p._meta && Object.keys(p._meta).length) throw unsupported('Claude private ACP metadata');
       const id = p.sessionId ?? randomUUID();
       let session = sessions.get(id);
       if (!session) {
-        session = new Session({ id, cwd: p.cwd, query, send, ask, native, mcpServers: p.mcpServers });
+        session = new Session({ id, cwd: p.cwd, query, send, ask, native, toolHooks, mcpServers: p.mcpServers });
         session.resume = method === 'session/resume'; sessions.set(id, session);
         try { await session.startQuery(); } catch (error) { sessions.delete(id); throw error; }
       }
@@ -320,7 +385,7 @@ export async function serve(query, native) {
     const session = sessions.get(p.sessionId);
     if (!session) throw new Error('unknown Claude session');
     switch (method) {
-      case 'session/prompt': return session.prompt(p.prompt);
+      case 'session/prompt': return session.prompt(p.prompt, p._meta?.toolTurnId);
       case '_session/steering': return session.steer(p.prompt);
       case 'session/set_config_option': return session.configure(p.configId, p.value);
       case 'session/set_mode': return session.configure('mode', p.modeId);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Input, Session } from './claude.mjs';
+import { Input, Session, negotiateHooks } from './claude.mjs';
 function fixture() {
   const messages = [];
   const session = new Session({ id: 'session', cwd: '.', query: null,
@@ -110,4 +110,59 @@ test('closing one Session releases its pending prompt instead of leaving a waite
   const failed = assert.rejects(done, /session closed/);
   s.q = { close: () => {} }; s.consumer = Promise.resolve();
   await s.close(); await failed; assert.equal(s.active, null);
+});
+
+test('tool controls are opt-in and reject incompatible launchers', async () => {
+  const offer = { version: 1, before: true, after: true, timeoutMs: 250 };
+  assert.equal(await negotiateHooks(undefined, null), null);
+  assert.equal(await negotiateHooks({ ...offer, version: 2 }, null), null);
+  assert.deepEqual(await negotiateHooks(offer, null), offer);
+  const cli = version => ({ executable: process.execPath, args: ['-e', `console.log('${version} (Claude Code)')`, '--'] });
+  assert.equal(await negotiateHooks(offer, cli('2.1.100')), null);
+  assert.deepEqual(await negotiateHooks(offer, cli('2.1.322')), offer);
+});
+
+test('pre/post callbacks rewrite the actual SDK values without pre-approving permission', async () => {
+  let options, resolve;
+  const pending = new Promise(r => { resolve = r; });
+  const responses = [{ action: 'replace_input', input: { path: 'new' } },
+    { outcome: { optionId: 'reject' } }, { action: 'replace_output', output: 'filtered' },
+    { action: 'deny', reason: 'blocked' }, null];
+  const requests = [];
+  const session = new Session({
+    id: 'session', cwd: '.', send: async () => {},
+    toolHooks: { before: true, after: true, timeoutMs: 100 },
+    ask: async (_, method, params) => { requests.push([method, params]); return responses.shift(); },
+    query: args => {
+      options = args.options;
+      return { initializationResult: async () => ({ models: [] }),
+        async *[Symbol.asyncIterator]() { await pending; }, close: resolve };
+    },
+  });
+  await session.startQuery();
+  const done = session.prompt(blocks('test'), '42');
+  await Promise.resolve();
+  const { PreToolUse: [pre], PostToolUse: [post] } = options.hooks;
+  assert.equal(pre.onFailure, 'block');
+  const data = { tool_name: 'Read', tool_use_id: 'id', tool_input: { path: 'old' } };
+  const ctx = { signal: new AbortController().signal };
+  const replacement = await pre.hooks[0](data, 'id', ctx);
+  assert.deepEqual(replacement, { hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput: { path: 'new' } } });
+  assert.deepEqual(requests[0], ['_session/before_tool', {
+    sessionId: 'session', turnId: '42', toolCallId: 'id', name: 'Read', input: { path: 'old' },
+  }]);
+  assert.equal((await options.canUseTool('Read', { path: 'new' }, ctx)).behavior, 'deny');
+  const after = { ...data, tool_input: { path: 'new' }, tool_response: 'raw' };
+  assert.deepEqual(await post.hooks[0](after, 'id', ctx),
+    { hookSpecificOutput: { hookEventName: 'PostToolUse', updatedToolOutput: 'filtered' } });
+  assert.equal(requests[2][0], '_session/after_tool');
+  assert.equal(requests[2][1].output, 'raw');
+  assert.equal((await pre.hooks[0](data, 'id', ctx)).hookSpecificOutput.permissionDecisionReason, 'blocked');
+  assert.equal((await pre.hooks[0](data, 'id', ctx)).hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal((await post.hooks[0](after, 'id', ctx)).continue, false);
+  const failed = assert.rejects(done, /Tool result hook failed/);
+  await session.event(result(''));
+  await failed;
+  assert.equal(session.openInputs, 0);
+  await session.close();
 });

@@ -70,7 +70,7 @@
       "signature": "command(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 363
+      "line": 375
     },
     {
       "class": "Agent",
@@ -78,7 +78,7 @@
       "signature": "opencode(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 366
+      "line": 378
     },
     {
       "class": "Agent",
@@ -86,7 +86,7 @@
       "signature": "codex(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 369
+      "line": 381
     },
     {
       "class": "Agent",
@@ -94,7 +94,7 @@
       "signature": "claude(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 372
+      "line": 384
     },
     {
       "class": "Agent",
@@ -102,7 +102,7 @@
       "signature": "gemini(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 375
+      "line": 387
     },
     {
       "class": "Agent",
@@ -110,7 +110,7 @@
       "signature": "qwen(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 378
+      "line": 390
     },
     {
       "class": "Agent",
@@ -118,7 +118,7 @@
       "signature": "kimi(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 381
+      "line": 393
     },
     {
       "class": "Agent",
@@ -126,7 +126,7 @@
       "signature": "copilot(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 384
+      "line": 396
     },
     {
       "class": "Agent",
@@ -134,7 +134,7 @@
       "signature": "cursor(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 387
+      "line": 399
     },
     {
       "class": "Agent",
@@ -142,7 +142,7 @@
       "signature": "async spawn(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 391
+      "line": 403
     },
     {
       "class": "Agent",
@@ -150,7 +150,7 @@
       "signature": "info(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 465
+      "line": 486
     },
     {
       "class": "Agent",
@@ -158,7 +158,7 @@
       "signature": "capabilities(...)",
       "page": "capabilities",
       "source": "src/lib.rs",
-      "line": 483
+      "line": 504
     },
     {
       "class": "Agent",
@@ -166,7 +166,7 @@
       "signature": "stderr(...)",
       "page": "auth",
       "source": "src/lib.rs",
-      "line": 505
+      "line": 527
     },
     {
       "class": "Agent",
@@ -174,7 +174,7 @@
       "signature": "async session(...)",
       "page": "sessions",
       "source": "src/lib.rs",
-      "line": 508
+      "line": 530
     },
     {
       "class": "Agent",
@@ -182,7 +182,7 @@
       "signature": "async session_with(...)",
       "page": "sessions",
       "source": "src/lib.rs",
-      "line": 512
+      "line": 534
     },
     {
       "class": "Agent",
@@ -190,7 +190,7 @@
       "signature": "async resume(...)",
       "page": "resume",
       "source": "src/lib.rs",
-      "line": 590
+      "line": 612
     },
     {
       "class": "Agent",
@@ -198,7 +198,7 @@
       "signature": "async resume_with_options(...)",
       "page": "resume",
       "source": "src/lib.rs",
-      "line": 597
+      "line": 619
     },
     {
       "class": "Agent",
@@ -206,7 +206,7 @@
       "signature": "async resume_with(...)",
       "page": "resume",
       "source": "src/lib.rs",
-      "line": 670
+      "line": 692
     },
     {
       "class": "Agent",
@@ -214,7 +214,7 @@
       "signature": "async list_sessions(...)",
       "page": "resume",
       "source": "src/lib.rs",
-      "line": 695
+      "line": 717
     },
     {
       "class": "Agent",
@@ -222,7 +222,7 @@
       "signature": "async shutdown(...)",
       "page": "lifecycle",
       "source": "src/lib.rs",
-      "line": 708
+      "line": 730
     },
     {
       "class": "AgentBuilder",
@@ -266,6 +266,22 @@
     },
     {
       "class": "AgentBuilder",
+      "name": "before_tool",
+      "signature": "before_tool(...)",
+      "page": "streaming",
+      "source": "src/tool_control.rs",
+      "line": 63
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "after_tool",
+      "signature": "after_tool(...)",
+      "page": "streaming",
+      "source": "src/tool_control.rs",
+      "line": 74
+    },
+    {
+      "class": "AgentBuilder",
       "name": "model",
       "signature": "model(...)",
       "page": "models",
@@ -294,7 +310,7 @@
       "signature": "before_prompt(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 158
+      "line": 161
     },
     {
       "class": "AgentBuilder",
@@ -302,7 +318,7 @@
       "signature": "arg(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 186
+      "line": 190
     },
     {
       "class": "AgentBuilder",
@@ -310,7 +326,7 @@
       "signature": "args(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 190
+      "line": 194
     },
     {
       "class": "AgentBuilder",
@@ -318,7 +334,7 @@
       "signature": "env(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 194
+      "line": 198
     },
     {
       "class": "AgentBuilder",
@@ -326,7 +342,7 @@
       "signature": "executable(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 198
+      "line": 202
     },
     {
       "class": "AgentBuilder",
@@ -334,7 +350,7 @@
       "signature": "on_tool(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 204
+      "line": 208
     },
     {
       "class": "AgentBuilder",
@@ -342,7 +358,7 @@
       "signature": "on_tool_fallible(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 218
+      "line": 222
     },
     {
       "class": "AgentBuilder",
@@ -350,7 +366,7 @@
       "signature": "tool_hook_limits(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 240
+      "line": 244
     },
     {
       "class": "AgentBuilder",
@@ -358,7 +374,7 @@
       "signature": "tool_limits(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 245
+      "line": 249
     },
     {
       "class": "AgentBuilder",
@@ -366,7 +382,7 @@
       "signature": "redact_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 251
+      "line": 256
     },
     {
       "class": "AgentBuilder",
@@ -374,7 +390,7 @@
       "signature": "on_permission(...)",
       "page": "permissions",
       "source": "src/lib.rs",
-      "line": 255
+      "line": 260
     },
     {
       "class": "AgentBuilder",
@@ -382,7 +398,7 @@
       "signature": "on_elicitation(...)",
       "page": "questions",
       "source": "src/lib.rs",
-      "line": 267
+      "line": 272
     },
     {
       "class": "AgentBuilder",
@@ -390,7 +406,7 @@
       "signature": "on_interaction(...)",
       "page": "interactions",
       "source": "src/lib.rs",
-      "line": 277
+      "line": 282
     },
     {
       "class": "AgentBuilder",
@@ -398,7 +414,7 @@
       "signature": "allow_url_elicitation(...)",
       "page": "questions",
       "source": "src/lib.rs",
-      "line": 286
+      "line": 291
     },
     {
       "class": "AgentBuilder",
@@ -406,7 +422,15 @@
       "signature": "async spawn(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 290
+      "line": 295
+    },
+    {
+      "class": "AgentBuilder",
+      "name": "tool_hooks",
+      "signature": "tool_hooks(...)",
+      "page": "streaming",
+      "source": "src/tools.rs",
+      "line": 502
     },
     {
       "class": "AgentKind",
@@ -478,7 +502,7 @@
       "signature": "new(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 105
+      "line": 107
     },
     {
       "class": "Command",
@@ -486,7 +510,7 @@
       "signature": "arg(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 113
+      "line": 115
     },
     {
       "class": "Command",
@@ -494,7 +518,7 @@
       "signature": "args(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 117
+      "line": 119
     },
     {
       "class": "Command",
@@ -502,7 +526,7 @@
       "signature": "env(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 121
+      "line": 123
     },
     {
       "class": "Command",
@@ -510,7 +534,7 @@
       "signature": "command(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 125
+      "line": 127
     },
     {
       "class": "Command",
@@ -518,7 +542,7 @@
       "signature": "arguments(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 128
+      "line": 130
     },
     {
       "class": "Event",
@@ -526,7 +550,7 @@
       "signature": "text(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 924
+      "line": 946
     },
     {
       "class": "Event",
@@ -534,7 +558,7 @@
       "signature": "message_id(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 935
+      "line": 957
     },
     {
       "class": "Event",
@@ -542,7 +566,7 @@
       "signature": "thought(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 943
+      "line": 965
     },
     {
       "class": "Event",
@@ -550,7 +574,7 @@
       "signature": "tool_call(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 952
+      "line": 974
     },
     {
       "class": "Event",
@@ -558,7 +582,7 @@
       "signature": "tool_update(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 959
+      "line": 981
     },
     {
       "class": "Event",
@@ -566,7 +590,7 @@
       "signature": "plan(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 966
+      "line": 988
     },
     {
       "class": "Event",
@@ -574,7 +598,7 @@
       "signature": "usage(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 973
+      "line": 995
     },
     {
       "class": "Event",
@@ -582,7 +606,7 @@
       "signature": "compaction(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 980
+      "line": 1002
     },
     {
       "class": "Event",
@@ -590,7 +614,7 @@
       "signature": "compaction_summary(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 987
+      "line": 1009
     },
     {
       "class": "Event",
@@ -598,7 +622,7 @@
       "signature": "notice(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 994
+      "line": 1016
     },
     {
       "class": "Event",
@@ -606,7 +630,7 @@
       "signature": "interaction(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1001
+      "line": 1023
     },
     {
       "class": "Event",
@@ -614,7 +638,7 @@
       "signature": "native(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1008
+      "line": 1030
     },
     {
       "class": "Events",
@@ -622,7 +646,7 @@
       "signature": "async next(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1918
+      "line": 1944
     },
     {
       "class": "InteractionEvent",
@@ -806,7 +830,7 @@
       "signature": "id(...)",
       "page": "sessions",
       "source": "src/lib.rs",
-      "line": 1066
+      "line": 1088
     },
     {
       "class": "Session",
@@ -814,7 +838,7 @@
       "signature": "events(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1069
+      "line": 1091
     },
     {
       "class": "Session",
@@ -822,7 +846,7 @@
       "signature": "config(...)",
       "page": "settings",
       "source": "src/lib.rs",
-      "line": 1075
+      "line": 1097
     },
     {
       "class": "Session",
@@ -830,7 +854,7 @@
       "signature": "modes(...)",
       "page": "settings",
       "source": "src/lib.rs",
-      "line": 1078
+      "line": 1100
     },
     {
       "class": "Session",
@@ -838,7 +862,7 @@
       "signature": "commands(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1081
+      "line": 1103
     },
     {
       "class": "Session",
@@ -846,7 +870,7 @@
       "signature": "state(...)",
       "page": "interactions",
       "source": "src/lib.rs",
-      "line": 1085
+      "line": 1107
     },
     {
       "class": "Session",
@@ -854,7 +878,7 @@
       "signature": "usage(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1126
+      "line": 1148
     },
     {
       "class": "Session",
@@ -862,7 +886,7 @@
       "signature": "plan(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1130
+      "line": 1152
     },
     {
       "class": "Session",
@@ -870,7 +894,7 @@
       "signature": "async start_blocks(...)",
       "page": "input",
       "source": "src/lib.rs",
-      "line": 1133
+      "line": 1155
     },
     {
       "class": "Session",
@@ -878,7 +902,7 @@
       "signature": "async enqueue_blocks(...)",
       "page": "input",
       "source": "src/lib.rs",
-      "line": 1136
+      "line": 1158
     },
     {
       "class": "Session",
@@ -886,7 +910,7 @@
       "signature": "async start(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1139
+      "line": 1161
     },
     {
       "class": "Session",
@@ -894,7 +918,7 @@
       "signature": "async enqueue(...)",
       "page": "queue",
       "source": "src/lib.rs",
-      "line": 1143
+      "line": 1165
     },
     {
       "class": "Session",
@@ -902,7 +926,7 @@
       "signature": "async start_blocks_with_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1148
+      "line": 1170
     },
     {
       "class": "Session",
@@ -910,7 +934,7 @@
       "signature": "async enqueue_blocks_with_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1152
+      "line": 1174
     },
     {
       "class": "Session",
@@ -918,7 +942,7 @@
       "signature": "async start_with_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1155
+      "line": 1177
     },
     {
       "class": "Session",
@@ -926,7 +950,7 @@
       "signature": "async enqueue_with_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1159
+      "line": 1181
     },
     {
       "class": "Session",
@@ -934,7 +958,7 @@
       "signature": "async prompt(...)",
       "page": "sessions",
       "source": "src/lib.rs",
-      "line": 1224
+      "line": 1246
     },
     {
       "class": "Session",
@@ -942,7 +966,7 @@
       "signature": "async prompt_with_tools(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1227
+      "line": 1249
     },
     {
       "class": "Session",
@@ -950,7 +974,7 @@
       "signature": "async prompt_blocks(...)",
       "page": "input",
       "source": "src/lib.rs",
-      "line": 1252
+      "line": 1274
     },
     {
       "class": "Session",
@@ -958,7 +982,7 @@
       "signature": "async prompt_with(...)",
       "page": "input",
       "source": "src/lib.rs",
-      "line": 1257
+      "line": 1279
     },
     {
       "class": "Session",
@@ -966,7 +990,7 @@
       "signature": "async cancel(...)",
       "page": "cancel",
       "source": "src/lib.rs",
-      "line": 1274
+      "line": 1296
     },
     {
       "class": "Session",
@@ -974,7 +998,7 @@
       "signature": "async clear_queue(...)",
       "page": "queue",
       "source": "src/lib.rs",
-      "line": 1282
+      "line": 1304
     },
     {
       "class": "Session",
@@ -982,7 +1006,7 @@
       "signature": "async cancel_all(...)",
       "page": "cancel",
       "source": "src/lib.rs",
-      "line": 1286
+      "line": 1308
     },
     {
       "class": "Session",
@@ -990,7 +1014,7 @@
       "signature": "queue(...)",
       "page": "queue",
       "source": "src/lib.rs",
-      "line": 1290
+      "line": 1312
     },
     {
       "class": "Session",
@@ -998,7 +1022,7 @@
       "signature": "async close(...)",
       "page": "lifecycle",
       "source": "src/lib.rs",
-      "line": 1300
+      "line": 1322
     },
     {
       "class": "Session",
@@ -1006,7 +1030,7 @@
       "signature": "async set_config(...)",
       "page": "settings",
       "source": "src/lib.rs",
-      "line": 1452
+      "line": 1474
     },
     {
       "class": "Session",
@@ -1014,7 +1038,7 @@
       "signature": "async set_mode(...)",
       "page": "settings",
       "source": "src/lib.rs",
-      "line": 1463
+      "line": 1485
     },
     {
       "class": "Session",
@@ -1022,7 +1046,7 @@
       "signature": "async command(...)",
       "page": "compact",
       "source": "src/lib.rs",
-      "line": 1467
+      "line": 1489
     },
     {
       "class": "Session",
@@ -1030,7 +1054,7 @@
       "signature": "async compact(...)",
       "page": "compact",
       "source": "src/lib.rs",
-      "line": 1486
+      "line": 1508
     },
     {
       "class": "SessionOptions",
@@ -1038,7 +1062,7 @@
       "signature": "new(...)",
       "page": "agents",
       "source": "src/lib.rs",
-      "line": 731
+      "line": 753
     },
     {
       "class": "SessionOptions",
@@ -1046,7 +1070,15 @@
       "signature": "model(...)",
       "page": "models",
       "source": "src/lib.rs",
-      "line": 740
+      "line": 762
+    },
+    {
+      "class": "ToolHooks",
+      "name": "on",
+      "signature": "on(...)",
+      "page": "streaming",
+      "source": "src/tools.rs",
+      "line": 459
     },
     {
       "class": "Turn",
@@ -1054,7 +1086,7 @@
       "signature": "control(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 1550
+      "line": 1572
     },
     {
       "class": "Turn",
@@ -1062,7 +1094,7 @@
       "signature": "state(...)",
       "page": "interactions",
       "source": "src/lib.rs",
-      "line": 1556
+      "line": 1578
     },
     {
       "class": "Turn",
@@ -1070,7 +1102,7 @@
       "signature": "id(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1559
+      "line": 1581
     },
     {
       "class": "Turn",
@@ -1078,7 +1110,7 @@
       "signature": "is_finished(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1562
+      "line": 1584
     },
     {
       "class": "Turn",
@@ -1086,7 +1118,7 @@
       "signature": "async result(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1565
+      "line": 1587
     },
     {
       "class": "Turn",
@@ -1094,7 +1126,7 @@
       "signature": "async cancel(...)",
       "page": "cancel",
       "source": "src/lib.rs",
-      "line": 1568
+      "line": 1590
     },
     {
       "class": "Turn",
@@ -1102,7 +1134,7 @@
       "signature": "async steer(...)",
       "page": "steer",
       "source": "src/lib.rs",
-      "line": 1571
+      "line": 1593
     },
     {
       "class": "Turn",
@@ -1110,7 +1142,7 @@
       "signature": "async next_event(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1642
+      "line": 1664
     },
     {
       "class": "Turn",
@@ -1118,7 +1150,7 @@
       "signature": "try_next_event(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1659
+      "line": 1681
     },
     {
       "class": "TurnControl",
@@ -1126,7 +1158,7 @@
       "signature": "hook_stats(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1577
+      "line": 1599
     },
     {
       "class": "TurnControl",
@@ -1134,7 +1166,7 @@
       "signature": "tool_calls(...)",
       "page": "streaming",
       "source": "src/lib.rs",
-      "line": 1584
+      "line": 1606
     },
     {
       "class": "TurnControl",
@@ -1142,7 +1174,7 @@
       "signature": "state(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 1591
+      "line": 1613
     },
     {
       "class": "TurnControl",
@@ -1150,7 +1182,7 @@
       "signature": "id(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 1621
+      "line": 1643
     },
     {
       "class": "TurnControl",
@@ -1158,7 +1190,7 @@
       "signature": "is_finished(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 1624
+      "line": 1646
     },
     {
       "class": "TurnControl",
@@ -1166,7 +1198,7 @@
       "signature": "async result(...)",
       "page": "rust-advanced",
       "source": "src/lib.rs",
-      "line": 1627
+      "line": 1649
     },
     {
       "class": "TurnControl",
@@ -1174,7 +1206,7 @@
       "signature": "async cancel(...)",
       "page": "cancel",
       "source": "src/lib.rs",
-      "line": 1677
+      "line": 1699
     },
     {
       "class": "TurnControl",
@@ -1182,7 +1214,7 @@
       "signature": "async steer(...)",
       "page": "steer",
       "source": "src/lib.rs",
-      "line": 1689
+      "line": 1711
     },
     {
       "class": "TurnOutcome",
@@ -1190,7 +1222,7 @@
       "signature": "stop_reason(...)",
       "page": "errors",
       "source": "src/lib.rs",
-      "line": 899
+      "line": 921
     }
   ],
   "node": [
@@ -1200,7 +1232,7 @@
       "signature": "workerHook(moduleURL: string | { toString(): string }, options?: { timeoutMs?: number; concurrency?: number }): ToolHandler",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 53
+      "line": 64
     },
     {
       "class": "Agent",
@@ -1208,7 +1240,7 @@
       "signature": "static spawn(options: SpawnOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 135
+      "line": 150
     },
     {
       "class": "Agent",
@@ -1216,7 +1248,7 @@
       "signature": "static codex(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 136
+      "line": 151
     },
     {
       "class": "Agent",
@@ -1224,7 +1256,7 @@
       "signature": "static claude(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 137
+      "line": 152
     },
     {
       "class": "Agent",
@@ -1232,7 +1264,7 @@
       "signature": "static opencode(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 138
+      "line": 153
     },
     {
       "class": "Agent",
@@ -1240,7 +1272,7 @@
       "signature": "static gemini(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 139
+      "line": 154
     },
     {
       "class": "Agent",
@@ -1248,7 +1280,7 @@
       "signature": "static qwen(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 140
+      "line": 155
     },
     {
       "class": "Agent",
@@ -1256,7 +1288,7 @@
       "signature": "static kimi(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 141
+      "line": 156
     },
     {
       "class": "Agent",
@@ -1264,7 +1296,7 @@
       "signature": "static copilot(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 142
+      "line": 157
     },
     {
       "class": "Agent",
@@ -1272,7 +1304,7 @@
       "signature": "static cursor(options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 143
+      "line": 158
     },
     {
       "class": "Agent",
@@ -1280,7 +1312,7 @@
       "signature": "static command(executable: string, options?: PresetOptions): Promise<Agent>",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 144
+      "line": 159
     },
     {
       "class": "Agent",
@@ -1288,7 +1320,7 @@
       "signature": "static available(): { id: AgentKind; name: string }[]",
       "page": "install",
       "source": "npm/index.d.ts",
-      "line": 145
+      "line": 160
     },
     {
       "class": "Agent",
@@ -1296,7 +1328,7 @@
       "signature": "static install(agent: AgentKind, options?: { offline?: boolean }): Promise<{ agent: AgentKind; version: string; launcher: string; cached: boolean }>",
       "page": "install",
       "source": "npm/index.d.ts",
-      "line": 146
+      "line": 161
     },
     {
       "class": "Agent",
@@ -1304,7 +1336,7 @@
       "signature": "readonly info: InitializeInfo",
       "page": "agents",
       "source": "npm/index.d.ts",
-      "line": 147
+      "line": 162
     },
     {
       "class": "Agent",
@@ -1312,7 +1344,7 @@
       "signature": "lifecycle(): AsyncIterableIterator<LifecycleEvent>",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 148
+      "line": 163
     },
     {
       "class": "Agent",
@@ -1320,7 +1352,7 @@
       "signature": "readonly capabilities: Capabilities",
       "page": "capabilities",
       "source": "npm/index.d.ts",
-      "line": 149
+      "line": 164
     },
     {
       "class": "Agent",
@@ -1328,7 +1360,7 @@
       "signature": "readonly authentication: AuthenticationState",
       "page": "auth",
       "source": "npm/index.d.ts",
-      "line": 150
+      "line": 165
     },
     {
       "class": "Agent",
@@ -1336,7 +1368,7 @@
       "signature": "readonly authMethods: AuthMethod[]",
       "page": "auth",
       "source": "npm/index.d.ts",
-      "line": 151
+      "line": 166
     },
     {
       "class": "Agent",
@@ -1344,7 +1376,7 @@
       "signature": "readonly pendingInteractions: Interaction[]",
       "page": "interactions",
       "source": "npm/index.d.ts",
-      "line": 152
+      "line": 167
     },
     {
       "class": "Agent",
@@ -1352,7 +1384,7 @@
       "signature": "readonly closed: boolean",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 153
+      "line": 168
     },
     {
       "class": "Agent",
@@ -1360,7 +1392,7 @@
       "signature": "readonly stderr: string",
       "page": "auth",
       "source": "npm/index.d.ts",
-      "line": 154
+      "line": 169
     },
     {
       "class": "Agent",
@@ -1368,7 +1400,7 @@
       "signature": "session(options?: string | SessionOptions): Promise<Session>",
       "page": "sessions",
       "source": "npm/index.d.ts",
-      "line": 155
+      "line": 170
     },
     {
       "class": "Agent",
@@ -1376,7 +1408,7 @@
       "signature": "resume(id: string, options?: string | SessionOptions): Promise<Session>",
       "page": "resume",
       "source": "npm/index.d.ts",
-      "line": 156
+      "line": 171
     },
     {
       "class": "Agent",
@@ -1384,7 +1416,7 @@
       "signature": "listSessions(options?: { cwd?: string; cursor?: string }): Promise<{ sessions: { sessionId: string; cwd: string; [key: string]: unknown }[]; nextCursor?: string }>",
       "page": "resume",
       "source": "npm/index.d.ts",
-      "line": 157
+      "line": 172
     },
     {
       "class": "Agent",
@@ -1392,7 +1424,7 @@
       "signature": "authenticate(methodId: string): Promise<JsonObject>",
       "page": "auth",
       "source": "npm/index.d.ts",
-      "line": 158
+      "line": 173
     },
     {
       "class": "Agent",
@@ -1400,7 +1432,7 @@
       "signature": "shutdown(): Promise<void>",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 159
+      "line": 174
     },
     {
       "class": "Agent",
@@ -1408,7 +1440,23 @@
       "signature": "[Symbol.asyncDispose](): Promise<void>",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 160
+      "line": 175
+    },
+    {
+      "class": "Hooks",
+      "name": "beforeTool",
+      "signature": "beforeTool?: (request: ToolRequest) => MaybePromise<BeforeToolDecision>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 74
+    },
+    {
+      "class": "Hooks",
+      "name": "afterTool",
+      "signature": "afterTool?: (request: ToolRequest) => MaybePromise<AfterToolDecision>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 75
     },
     {
       "class": "Hooks",
@@ -1416,7 +1464,7 @@
       "signature": "beforePrompt?: (blocks: ContentBlock[]) => MaybePromise<Input | null>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 61
+      "line": 76
     },
     {
       "class": "Hooks",
@@ -1424,7 +1472,7 @@
       "signature": "toolStarted?: (tool: ToolRecord) => MaybePromise<void>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 62
+      "line": 77
     },
     {
       "class": "Hooks",
@@ -1432,7 +1480,7 @@
       "signature": "toolFinished?: (tool: ToolRecord) => MaybePromise<void>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 63
+      "line": 78
     },
     {
       "class": "SdkError",
@@ -1440,7 +1488,7 @@
       "signature": "constructor(message: string, code: string, details?: unknown, cause?: unknown)",
       "page": "errors",
       "source": "npm/index.d.ts",
-      "line": 129
+      "line": 144
     },
     {
       "class": "SdkError",
@@ -1448,7 +1496,7 @@
       "signature": "readonly code: string",
       "page": "errors",
       "source": "npm/index.d.ts",
-      "line": 130
+      "line": 145
     },
     {
       "class": "SdkError",
@@ -1456,7 +1504,7 @@
       "signature": "readonly details?: unknown",
       "page": "errors",
       "source": "npm/index.d.ts",
-      "line": 131
+      "line": 146
     },
     {
       "class": "Session",
@@ -1464,7 +1512,7 @@
       "signature": "readonly id: string",
       "page": "sessions",
       "source": "npm/index.d.ts",
-      "line": 164
+      "line": 179
     },
     {
       "class": "Session",
@@ -1472,7 +1520,7 @@
       "signature": "readonly state: SessionState",
       "page": "interactions",
       "source": "npm/index.d.ts",
-      "line": 165
+      "line": 180
     },
     {
       "class": "Session",
@@ -1480,7 +1528,7 @@
       "signature": "readonly settings: SessionSettings",
       "page": "settings",
       "source": "npm/index.d.ts",
-      "line": 166
+      "line": 181
     },
     {
       "class": "Session",
@@ -1488,7 +1536,7 @@
       "signature": "readonly models: ModelList",
       "page": "models",
       "source": "npm/index.d.ts",
-      "line": 167
+      "line": 182
     },
     {
       "class": "Session",
@@ -1496,7 +1544,7 @@
       "signature": "readonly usage: JsonObject | null",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 168
+      "line": 183
     },
     {
       "class": "Session",
@@ -1504,7 +1552,7 @@
       "signature": "readonly plan: JsonObject | null",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 169
+      "line": 184
     },
     {
       "class": "Session",
@@ -1512,7 +1560,7 @@
       "signature": "readonly commands: { name: string; description: string; [key: string]: unknown }[]",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 170
+      "line": 185
     },
     {
       "class": "Session",
@@ -1520,7 +1568,7 @@
       "signature": "readonly queue: string[]",
       "page": "queue",
       "source": "npm/index.d.ts",
-      "line": 171
+      "line": 186
     },
     {
       "class": "Session",
@@ -1528,7 +1576,7 @@
       "signature": "readonly pendingInteractions: Interaction[]",
       "page": "interactions",
       "source": "npm/index.d.ts",
-      "line": 172
+      "line": 187
     },
     {
       "class": "Session",
@@ -1536,7 +1584,7 @@
       "signature": "prompt(input: Input, options?: { collectTools?: boolean }): Promise<Reply>",
       "page": "sessions",
       "source": "npm/index.d.ts",
-      "line": 173
+      "line": 188
     },
     {
       "class": "Session",
@@ -1544,7 +1592,7 @@
       "signature": "start(input: Input, options?: { collectTools?: boolean }): Promise<Turn>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 174
+      "line": 189
     },
     {
       "class": "Session",
@@ -1552,7 +1600,7 @@
       "signature": "enqueue(input: Input, options?: { collectTools?: boolean }): Promise<Turn>",
       "page": "queue",
       "source": "npm/index.d.ts",
-      "line": 175
+      "line": 190
     },
     {
       "class": "Session",
@@ -1560,7 +1608,7 @@
       "signature": "compact(): Promise<Turn>",
       "page": "compact",
       "source": "npm/index.d.ts",
-      "line": 176
+      "line": 191
     },
     {
       "class": "Session",
@@ -1568,7 +1616,7 @@
       "signature": "command(name: string, args?: string): Promise<Turn>",
       "page": "compact",
       "source": "npm/index.d.ts",
-      "line": 177
+      "line": 192
     },
     {
       "class": "Session",
@@ -1576,7 +1624,7 @@
       "signature": "setModel(id: string): Promise<void>",
       "page": "models",
       "source": "npm/index.d.ts",
-      "line": 178
+      "line": 193
     },
     {
       "class": "Session",
@@ -1584,7 +1632,7 @@
       "signature": "setMode(id: string): Promise<unknown>",
       "page": "settings",
       "source": "npm/index.d.ts",
-      "line": 179
+      "line": 194
     },
     {
       "class": "Session",
@@ -1592,7 +1640,7 @@
       "signature": "setThinkingEffort(effort: string): Promise<void>",
       "page": "settings",
       "source": "npm/index.d.ts",
-      "line": 180
+      "line": 195
     },
     {
       "class": "Session",
@@ -1600,7 +1648,7 @@
       "signature": "setApprovalMode(mode: string): Promise<void>",
       "page": "settings",
       "source": "npm/index.d.ts",
-      "line": 181
+      "line": 196
     },
     {
       "class": "Session",
@@ -1608,7 +1656,7 @@
       "signature": "setConfig(id: string, value: string): Promise<unknown>",
       "page": "settings",
       "source": "npm/index.d.ts",
-      "line": 182
+      "line": 197
     },
     {
       "class": "Session",
@@ -1616,7 +1664,7 @@
       "signature": "cancel(): Promise<void>",
       "page": "cancel",
       "source": "npm/index.d.ts",
-      "line": 183
+      "line": 198
     },
     {
       "class": "Session",
@@ -1624,7 +1672,7 @@
       "signature": "cancelAll(): Promise<void>",
       "page": "cancel",
       "source": "npm/index.d.ts",
-      "line": 184
+      "line": 199
     },
     {
       "class": "Session",
@@ -1632,7 +1680,7 @@
       "signature": "clearQueue(): Promise<void>",
       "page": "queue",
       "source": "npm/index.d.ts",
-      "line": 185
+      "line": 200
     },
     {
       "class": "Session",
@@ -1640,7 +1688,7 @@
       "signature": "close(): Promise<void>",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 186
+      "line": 201
     },
     {
       "class": "Session",
@@ -1648,7 +1696,23 @@
       "signature": "[Symbol.asyncDispose](): Promise<void>",
       "page": "lifecycle",
       "source": "npm/index.d.ts",
-      "line": 187
+      "line": 202
+    },
+    {
+      "class": "ToolHooks",
+      "name": "beforeTool",
+      "signature": "beforeTool?: (request: ToolRequest) => MaybePromise<BeforeToolDecision>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 66
+    },
+    {
+      "class": "ToolHooks",
+      "name": "afterTool",
+      "signature": "afterTool?: (request: ToolRequest) => MaybePromise<AfterToolDecision>",
+      "page": "streaming",
+      "source": "npm/index.d.ts",
+      "line": 67
     },
     {
       "class": "ToolHooks",
@@ -1656,7 +1720,7 @@
       "signature": "beforePrompt?: (blocks: ContentBlock[]) => MaybePromise<Input | null>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 55
+      "line": 68
     },
     {
       "class": "ToolHooks",
@@ -1664,7 +1728,7 @@
       "signature": "on(phase: 'started' | 'finished', handler: ToolHandler, options?: { name?: string }): () => void",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 56
+      "line": 69
     },
     {
       "class": "ToolHooks",
@@ -1672,7 +1736,7 @@
       "signature": "toolStarted(tool: ToolRecord): Promise<void>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 57
+      "line": 70
     },
     {
       "class": "ToolHooks",
@@ -1680,7 +1744,7 @@
       "signature": "toolFinished(tool: ToolRecord): Promise<void>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 58
+      "line": 71
     },
     {
       "class": "Turn",
@@ -1688,7 +1752,7 @@
       "signature": "readonly id: string",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 191
+      "line": 206
     },
     {
       "class": "Turn",
@@ -1696,7 +1760,7 @@
       "signature": "readonly state: TurnState",
       "page": "interactions",
       "source": "npm/index.d.ts",
-      "line": 192
+      "line": 207
     },
     {
       "class": "Turn",
@@ -1704,7 +1768,7 @@
       "signature": "readonly toolCalls: ToolRecord[]",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 193
+      "line": 208
     },
     {
       "class": "Turn",
@@ -1712,7 +1776,7 @@
       "signature": "readonly hookStats: HookStats",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 194
+      "line": 209
     },
     {
       "class": "Turn",
@@ -1720,7 +1784,7 @@
       "signature": "result(): Promise<TurnOutcome>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 195
+      "line": 210
     },
     {
       "class": "Turn",
@@ -1728,7 +1792,7 @@
       "signature": "steer(input: string): Promise<JsonObject>",
       "page": "steer",
       "source": "npm/index.d.ts",
-      "line": 196
+      "line": 211
     },
     {
       "class": "Turn",
@@ -1736,7 +1800,7 @@
       "signature": "cancel(): Promise<void>",
       "page": "cancel",
       "source": "npm/index.d.ts",
-      "line": 197
+      "line": 212
     },
     {
       "class": "Turn",
@@ -1744,7 +1808,7 @@
       "signature": "nextEvent(): Promise<Event | null>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 198
+      "line": 213
     },
     {
       "class": "Turn",
@@ -1752,7 +1816,7 @@
       "signature": "next(): Promise<IteratorResult<Event>>",
       "page": "streaming",
       "source": "npm/index.d.ts",
-      "line": 200
+      "line": 215
     },
     {
       "class": "Turn",
@@ -1760,7 +1824,7 @@
       "signature": "return(): Promise<IteratorResult<Event>>",
       "page": "cancel",
       "source": "npm/index.d.ts",
-      "line": 202
+      "line": 217
     }
   ],
   "python": [
@@ -1770,7 +1834,7 @@
       "signature": "async spawn(cls, *, agent: str | None=None, executable: str | None=None, args: list[str] | None=None, env: dict[str, str] | None=None, offline: bool=False, model: str …",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 175
+      "line": 177
     },
     {
       "class": "Agent",
@@ -1778,7 +1842,7 @@
       "signature": "async codex(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 254
+      "line": 278
     },
     {
       "class": "Agent",
@@ -1786,7 +1850,7 @@
       "signature": "async claude(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 258
+      "line": 282
     },
     {
       "class": "Agent",
@@ -1794,7 +1858,7 @@
       "signature": "async opencode(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 262
+      "line": 286
     },
     {
       "class": "Agent",
@@ -1802,7 +1866,7 @@
       "signature": "async gemini(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 266
+      "line": 290
     },
     {
       "class": "Agent",
@@ -1810,7 +1874,7 @@
       "signature": "async qwen(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 270
+      "line": 294
     },
     {
       "class": "Agent",
@@ -1818,7 +1882,7 @@
       "signature": "async kimi(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 274
+      "line": 298
     },
     {
       "class": "Agent",
@@ -1826,7 +1890,7 @@
       "signature": "async copilot(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 278
+      "line": 302
     },
     {
       "class": "Agent",
@@ -1834,7 +1898,7 @@
       "signature": "async cursor(cls, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 282
+      "line": 306
     },
     {
       "class": "Agent",
@@ -1842,7 +1906,7 @@
       "signature": "async command(cls, executable: str, **options: Any)",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 286
+      "line": 310
     },
     {
       "class": "Agent",
@@ -1850,7 +1914,7 @@
       "signature": "available()",
       "page": "install",
       "source": "python/acp_py/__init__.py",
-      "line": 290
+      "line": 314
     },
     {
       "class": "Agent",
@@ -1858,7 +1922,7 @@
       "signature": "async install(agent: str, *, offline: bool=False)",
       "page": "install",
       "source": "python/acp_py/__init__.py",
-      "line": 294
+      "line": 318
     },
     {
       "class": "Agent",
@@ -1866,7 +1930,7 @@
       "signature": "info",
       "page": "agents",
       "source": "python/acp_py/__init__.py",
-      "line": 298
+      "line": 322
     },
     {
       "class": "Agent",
@@ -1874,7 +1938,7 @@
       "signature": "capabilities",
       "page": "capabilities",
       "source": "python/acp_py/__init__.py",
-      "line": 302
+      "line": 326
     },
     {
       "class": "Agent",
@@ -1882,7 +1946,7 @@
       "signature": "lifecycle(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 305
+      "line": 329
     },
     {
       "class": "Agent",
@@ -1890,7 +1954,7 @@
       "signature": "authentication",
       "page": "auth",
       "source": "python/acp_py/__init__.py",
-      "line": 310
+      "line": 334
     },
     {
       "class": "Agent",
@@ -1898,7 +1962,7 @@
       "signature": "auth_methods",
       "page": "auth",
       "source": "python/acp_py/__init__.py",
-      "line": 314
+      "line": 338
     },
     {
       "class": "Agent",
@@ -1906,7 +1970,7 @@
       "signature": "pending_interactions",
       "page": "interactions",
       "source": "python/acp_py/__init__.py",
-      "line": 318
+      "line": 342
     },
     {
       "class": "Agent",
@@ -1914,7 +1978,7 @@
       "signature": "closed",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 322
+      "line": 346
     },
     {
       "class": "Agent",
@@ -1922,7 +1986,7 @@
       "signature": "stderr",
       "page": "auth",
       "source": "python/acp_py/__init__.py",
-      "line": 326
+      "line": 350
     },
     {
       "class": "Agent",
@@ -1930,7 +1994,7 @@
       "signature": "async session(self, cwd: str | os.PathLike[str] | None=None, *, model: str | None=None, queue_capacity: int | None=None, mcp_servers: list[Json] | None=None, meta: Jso…",
       "page": "sessions",
       "source": "python/acp_py/__init__.py",
-      "line": 329
+      "line": 353
     },
     {
       "class": "Agent",
@@ -1938,7 +2002,7 @@
       "signature": "async resume(self, id: str, cwd: str | os.PathLike[str] | None=None, *, model: str | None=None, queue_capacity: int | None=None, mcp_servers: list[Json] | None=None, m…",
       "page": "resume",
       "source": "python/acp_py/__init__.py",
-      "line": 336
+      "line": 360
     },
     {
       "class": "Agent",
@@ -1946,7 +2010,7 @@
       "signature": "async list_sessions(self, *, cwd: str | os.PathLike[str] | None=None, cursor: str | None=None)",
       "page": "resume",
       "source": "python/acp_py/__init__.py",
-      "line": 345
+      "line": 369
     },
     {
       "class": "Agent",
@@ -1954,7 +2018,7 @@
       "signature": "async authenticate(self, method_id: str)",
       "page": "auth",
       "source": "python/acp_py/__init__.py",
-      "line": 348
+      "line": 372
     },
     {
       "class": "Agent",
@@ -1962,7 +2026,7 @@
       "signature": "async shutdown(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 351
+      "line": 375
     },
     {
       "class": "Agent",
@@ -1970,7 +2034,7 @@
       "signature": "async __aenter__(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 354
+      "line": 378
     },
     {
       "class": "Agent",
@@ -1978,7 +2042,23 @@
       "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 357
+      "line": 381
+    },
+    {
+      "class": "Hooks",
+      "name": "before_tool",
+      "signature": "before_tool(self, handler: _Before)",
+      "page": "streaming",
+      "source": "python/acp_py/_types.py",
+      "line": 125
+    },
+    {
+      "class": "Hooks",
+      "name": "after_tool",
+      "signature": "after_tool(self, handler: _After)",
+      "page": "streaming",
+      "source": "python/acp_py/_types.py",
+      "line": 131
     },
     {
       "class": "Hooks",
@@ -1986,7 +2066,7 @@
       "signature": "before_prompt(self, handler: _Prompt)",
       "page": "streaming",
       "source": "python/acp_py/_types.py",
-      "line": 85
+      "line": 137
     },
     {
       "class": "Hooks",
@@ -1994,7 +2074,7 @@
       "signature": "on(self, phase: Literal['started', 'finished'], *, name: str | None=None)",
       "page": "streaming",
       "source": "python/acp_py/_types.py",
-      "line": 91
+      "line": 143
     },
     {
       "class": "Hooks",
@@ -2002,7 +2082,7 @@
       "signature": "remove(self, handler: ToolHandler)",
       "page": "streaming",
       "source": "python/acp_py/_types.py",
-      "line": 101
+      "line": 153
     },
     {
       "class": "Hooks",
@@ -2010,7 +2090,7 @@
       "signature": "tool_started(self, handler: _Handler)",
       "page": "streaming",
       "source": "python/acp_py/_types.py",
-      "line": 105
+      "line": 157
     },
     {
       "class": "Hooks",
@@ -2018,7 +2098,7 @@
       "signature": "tool_finished(self, handler: _Handler)",
       "page": "streaming",
       "source": "python/acp_py/_types.py",
-      "line": 111
+      "line": 163
     },
     {
       "class": "Session",
@@ -2026,7 +2106,7 @@
       "signature": "id",
       "page": "sessions",
       "source": "python/acp_py/__init__.py",
-      "line": 383
+      "line": 407
     },
     {
       "class": "Session",
@@ -2034,7 +2114,7 @@
       "signature": "state",
       "page": "interactions",
       "source": "python/acp_py/__init__.py",
-      "line": 387
+      "line": 411
     },
     {
       "class": "Session",
@@ -2042,7 +2122,7 @@
       "signature": "settings",
       "page": "settings",
       "source": "python/acp_py/__init__.py",
-      "line": 391
+      "line": 415
     },
     {
       "class": "Session",
@@ -2050,7 +2130,7 @@
       "signature": "models",
       "page": "models",
       "source": "python/acp_py/__init__.py",
-      "line": 396
+      "line": 420
     },
     {
       "class": "Session",
@@ -2058,7 +2138,7 @@
       "signature": "usage",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 401
+      "line": 425
     },
     {
       "class": "Session",
@@ -2066,7 +2146,7 @@
       "signature": "plan",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 405
+      "line": 429
     },
     {
       "class": "Session",
@@ -2074,7 +2154,7 @@
       "signature": "commands",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 409
+      "line": 433
     },
     {
       "class": "Session",
@@ -2082,7 +2162,7 @@
       "signature": "queue",
       "page": "queue",
       "source": "python/acp_py/__init__.py",
-      "line": 413
+      "line": 437
     },
     {
       "class": "Session",
@@ -2090,7 +2170,7 @@
       "signature": "pending_interactions",
       "page": "interactions",
       "source": "python/acp_py/__init__.py",
-      "line": 417
+      "line": 441
     },
     {
       "class": "Session",
@@ -2098,7 +2178,7 @@
       "signature": "async start(self, input: Input, *, collect_tools: bool=False)",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 424
+      "line": 448
     },
     {
       "class": "Session",
@@ -2106,7 +2186,7 @@
       "signature": "async enqueue(self, input: Input, *, collect_tools: bool=False)",
       "page": "queue",
       "source": "python/acp_py/__init__.py",
-      "line": 427
+      "line": 451
     },
     {
       "class": "Session",
@@ -2114,7 +2194,7 @@
       "signature": "async prompt(self, input: Input, *, collect_tools: bool=False)",
       "page": "sessions",
       "source": "python/acp_py/__init__.py",
-      "line": 430
+      "line": 454
     },
     {
       "class": "Session",
@@ -2122,7 +2202,7 @@
       "signature": "async compact(self)",
       "page": "compact",
       "source": "python/acp_py/__init__.py",
-      "line": 452
+      "line": 476
     },
     {
       "class": "Session",
@@ -2130,7 +2210,7 @@
       "signature": "async command(self, name: str, args: str='')",
       "page": "compact",
       "source": "python/acp_py/__init__.py",
-      "line": 455
+      "line": 479
     },
     {
       "class": "Session",
@@ -2138,7 +2218,7 @@
       "signature": "async set_model(self, id: str)",
       "page": "models",
       "source": "python/acp_py/__init__.py",
-      "line": 458
+      "line": 482
     },
     {
       "class": "Session",
@@ -2146,7 +2226,7 @@
       "signature": "async set_mode(self, mode: str)",
       "page": "settings",
       "source": "python/acp_py/__init__.py",
-      "line": 461
+      "line": 485
     },
     {
       "class": "Session",
@@ -2154,7 +2234,7 @@
       "signature": "async set_thinking_effort(self, effort: str)",
       "page": "settings",
       "source": "python/acp_py/__init__.py",
-      "line": 464
+      "line": 488
     },
     {
       "class": "Session",
@@ -2162,7 +2242,7 @@
       "signature": "async set_approval_mode(self, mode: str)",
       "page": "settings",
       "source": "python/acp_py/__init__.py",
-      "line": 467
+      "line": 491
     },
     {
       "class": "Session",
@@ -2170,7 +2250,7 @@
       "signature": "async set_config(self, id: str, value: str)",
       "page": "settings",
       "source": "python/acp_py/__init__.py",
-      "line": 470
+      "line": 494
     },
     {
       "class": "Session",
@@ -2178,7 +2258,7 @@
       "signature": "async cancel(self)",
       "page": "cancel",
       "source": "python/acp_py/__init__.py",
-      "line": 473
+      "line": 497
     },
     {
       "class": "Session",
@@ -2186,7 +2266,7 @@
       "signature": "async cancel_all(self)",
       "page": "cancel",
       "source": "python/acp_py/__init__.py",
-      "line": 476
+      "line": 500
     },
     {
       "class": "Session",
@@ -2194,7 +2274,7 @@
       "signature": "async clear_queue(self)",
       "page": "queue",
       "source": "python/acp_py/__init__.py",
-      "line": 479
+      "line": 503
     },
     {
       "class": "Session",
@@ -2202,7 +2282,7 @@
       "signature": "async close(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 482
+      "line": 506
     },
     {
       "class": "Session",
@@ -2210,7 +2290,7 @@
       "signature": "async __aenter__(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 485
+      "line": 509
     },
     {
       "class": "Session",
@@ -2218,7 +2298,7 @@
       "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 488
+      "line": 512
     },
     {
       "class": "Turn",
@@ -2226,7 +2306,7 @@
       "signature": "id",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 508
+      "line": 532
     },
     {
       "class": "Turn",
@@ -2234,7 +2314,7 @@
       "signature": "state",
       "page": "interactions",
       "source": "python/acp_py/__init__.py",
-      "line": 512
+      "line": 536
     },
     {
       "class": "Turn",
@@ -2242,7 +2322,7 @@
       "signature": "tool_calls",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 516
+      "line": 540
     },
     {
       "class": "Turn",
@@ -2250,7 +2330,7 @@
       "signature": "hook_stats",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 521
+      "line": 545
     },
     {
       "class": "Turn",
@@ -2258,7 +2338,7 @@
       "signature": "async result(self)",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 525
+      "line": 549
     },
     {
       "class": "Turn",
@@ -2266,7 +2346,7 @@
       "signature": "async steer(self, text: str)",
       "page": "steer",
       "source": "python/acp_py/__init__.py",
-      "line": 528
+      "line": 552
     },
     {
       "class": "Turn",
@@ -2274,7 +2354,7 @@
       "signature": "async cancel(self)",
       "page": "cancel",
       "source": "python/acp_py/__init__.py",
-      "line": 531
+      "line": 555
     },
     {
       "class": "Turn",
@@ -2282,7 +2362,7 @@
       "signature": "async next_event(self)",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 540
+      "line": 564
     },
     {
       "class": "Turn",
@@ -2290,7 +2370,7 @@
       "signature": "__aiter__(self)",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 573
+      "line": 597
     },
     {
       "class": "Turn",
@@ -2298,7 +2378,7 @@
       "signature": "async __anext__(self)",
       "page": "streaming",
       "source": "python/acp_py/__init__.py",
-      "line": 576
+      "line": 600
     },
     {
       "class": "Turn",
@@ -2306,7 +2386,7 @@
       "signature": "async __aenter__(self)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 582
+      "line": 606
     },
     {
       "class": "Turn",
@@ -2314,7 +2394,7 @@
       "signature": "async __aexit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None)",
       "page": "lifecycle",
       "source": "python/acp_py/__init__.py",
-      "line": 585
+      "line": 609
     }
   ]
 }

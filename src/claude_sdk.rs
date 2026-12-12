@@ -74,7 +74,7 @@ fn ready(root: &Path) -> bool {
 fn io(e: std::io::Error) -> Error {
     Error::Io(e.to_string())
 }
-pub(crate) async fn prepare(mut native: Command, offline: bool) -> Result<Command> {
+pub(crate) async fn prepare(mut native: Command, offline: bool, bundled: bool) -> Result<Command> {
     // Resolve cached npm launchers once, so each SDK Session starts the actual
     // CLI directly instead of keeping an extra npm process alive per Session.
     if native.args.first().is_some_and(|arg| arg == "exec")
@@ -106,7 +106,11 @@ pub(crate) async fn prepare(mut native: Command, offline: bool) -> Result<Comman
     let bridge = ensure(offline).await?;
     let node = crate::presets::which(Path::new("node"))
         .ok_or_else(|| Error::Unsupported("Claude Agent SDK bridge requires Node.js".into()))?;
-    let spec = serde_json::json!({"executable":native.executable,"args":native.args});
+    let spec = if bundled {
+        serde_json::Value::Null
+    } else {
+        serde_json::json!({"executable":native.executable,"args":native.args})
+    };
     let mut command = Command::new(node).arg(bridge.to_string_lossy());
     native
         .env

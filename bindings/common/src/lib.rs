@@ -316,3 +316,16 @@ pub fn session_field(session: &Session, field: &str) -> acp_rs::Result<Value> {
         ))),
     }
 }
+
+/// Strictly validate the phase-specific action, including unknown fields on
+/// unit variants which serde normally ignores. Keep callback payloads private.
+pub fn tool_decision<T: serde::de::DeserializeOwned + Serialize>(
+    answer: Value,
+) -> acp_rs::Result<T> {
+    let invalid = || Error::InvalidConfig("invalid tool decision".into());
+    let decision: T = serde_json::from_value(answer.clone()).map_err(|_| invalid())?;
+    if serde_json::to_value(&decision).map_err(|_| invalid())? != answer {
+        return Err(invalid());
+    }
+    Ok(decision)
+}

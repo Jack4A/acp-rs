@@ -131,6 +131,54 @@ let outcome = turn.result().await?;
 
 See [完整用法](docs/usage.md), [架构与边界](docs/design.md), [真实验收](docs/testing.md), [Rust、JS/TS、Python 性能对照](docs/sdk-language-performance.md) and [Node/Python 绑定性能优化](docs/bindings-performance.md).
 
+## Tool decisions
+
+The source build supports `before_tool` and `after_tool` with the Claude bridge
+and ACP peers implementing the opt-in `toolHooks` v1 extension. External Claude
+launchers require Claude Code 2.1.322 or later. When no launcher is selected or
+found, the bridge uses the SDK's bundled CLI. Unsupported agents reject the
+requested phase at startup with `Unsupported`. Register one handler per phase.
+
+```rust,no_run
+use acp_rs::Agent;
+# async fn configure() -> acp_rs::Result<()> {
+use acp_rs::{BeforeToolDecision, AfterToolDecision};
+
+let agent = Agent::claude()
+    .before_tool(|mut t| async move {
+        if t.name == "Edit" {
+            return Ok(BeforeToolDecision::Deny { reason: "Editing disabled".into() });
+        }
+        if t.name == "Read" && t.input.get("file_path").and_then(|v| v.as_str()) == Some("draft.txt") {
+            t.input.insert("file_path".into(), "public.txt".into());
+            return Ok(BeforeToolDecision::ReplaceInput { input: t.input });
+        }
+        Ok(BeforeToolDecision::Continue)
+    })
+    .after_tool(|mut t| async move {
+        if t.name == "Read" && t.output["file"]["content"].is_string() {
+            t.output["file"]["content"] = "[hidden]".into();
+            return Ok(AfterToolDecision::ReplaceOutput { output: t.output });
+        }
+        Ok(AfterToolDecision::Continue)
+    })
+    .spawn().await?;
+agent.shutdown().await?;
+# Ok(())
+# }
+```
+
+Continue and input replacement leave native permission checks in place.
+Provide the entire replacement input or result, preserving the tool's schema.
+A successful result can be changed for the model only. This cannot undo a
+write or remove data from raw events or logs. Decision handlers receive raw
+values even with observer redaction enabled. The hook timeout also applies to
+decisions, and the hook capacity limits concurrent decisions per connection.
+An invalid response, error or timeout denies a pending call. A failed result
+hook stops the Claude turn with an error. Late decisions are ignored.
+
+See [toolHooks v1](docs/tool-hooks.md) for the ACP extension contract.
+
 ## Tool observers and history
 
 Run `cargo run --example tool_hooks` from this checkout after building the SDK. The local fixture
@@ -166,12 +214,16 @@ a turn, running a slash command, or steering a running turn. Return
 `Ok(blocks)` to submit the transformed blocks or `Err(Error::PromptRejected)`
 to reject them. Queued input is filtered once. The hook deadline applies to
 the filter. Register multiple tool observers in the order they should run.
+Use `ToolHooks::default()` and attach a clone with `builder.tool_hooks(hooks.clone())`.
+Register with `let unsubscribe = hooks.on(ToolPhase::Finished, Some("Read"), handler);`.
+The async handler receives a `ToolRecord`. Use `None` for all names. Call
+`unsubscribe()` to stop receiving future events.
 
 `tool_limits(max_calls, max_bytes)` defaults to 1024 IDs and 4 MiB per turn.
 `hook_stats.skipped_updates` counts notifications beyond the ID limit.
 `truncated` marks records missing fields due to the cumulative byte budget.
 `redact_tools(true)` hides display titles, arguments, output and content in
-hooks and history. Explicit names and IDs remain visible. Raw ACP events are unchanged.
+observers and history. Explicit names and IDs remain visible. Raw ACP events are unchanged.
 
 `name` uses the agent's tool name when available and falls back to the display
 `title`. A later title change preserves an explicit name. Missing or null

@@ -25,7 +25,7 @@ def topic(cls,name):
     if cls=='InteractionKind' or cls=='InteractionEvent' or cls=='InteractionEvents': return 'interactions'
     if cls=='LifecycleEvents' or n=='lifecycle': return 'lifecycle'
     if cls in ('Hooks','ToolHooks') or n in (
-        'beforeprompt','workerhook','toollimits','redacttools','ontool','ontoolfallible',
+        'beforeprompt','beforetool','aftertool','toolhooks','workerhook','toollimits','redacttools','ontool','ontoolfallible',
         'toolhooklimits','hookstats','promptwithtools','startblockswithtools',
         'enqueueblockswithtools','startwithtools','enqueuewithtools','toolcalls',
     ): return 'streaming'
@@ -86,8 +86,8 @@ for path, public in [('python/acp_py/__init__.py', ('Agent','Session','Turn','Sd
             if len(signature)>170: signature=signature[:167]+'…'
             add('python',node.name,name,signature,path,method.lineno)
 
-classes={'LifecycleEvents','Command','AgentBuilder','Agent','SessionOptions','Session','Turn','TurnControl','Event','TurnOutcome','Events','AgentKind','Model','Provider','InteractionKind','InteractionEvent','InteractionEvents'}
-for path in ['src/lib.rs','src/setup.rs','src/models.rs','src/settings.rs','src/presets.rs','src/authentication.rs','src/interaction.rs','src/lifecycle.rs']:
+classes={'ToolHooks','LifecycleEvents','Command','AgentBuilder','Agent','SessionOptions','Session','Turn','TurnControl','Event','TurnOutcome','Events','AgentKind','Model','Provider','InteractionKind','InteractionEvent','InteractionEvents'}
+for path in ['src/lib.rs','src/tools.rs','src/tool_control.rs','src/setup.rs','src/models.rs','src/settings.rs','src/presets.rs','src/authentication.rs','src/interaction.rs','src/lifecycle.rs']:
     original=(root/path).read_text()
     clean=re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/',lambda m:' '*len(m[0]),original)
     for impl in re.finditer(r'impl\s+(\w+)\s*\{',clean):

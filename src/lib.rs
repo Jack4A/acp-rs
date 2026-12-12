@@ -18,10 +18,12 @@ mod lifecycle;
 mod native;
 mod presets;
 mod setup;
+mod tool_control;
 mod tools;
 pub use lifecycle::{LifecycleEvent, LifecycleEvents};
 pub use setup::{AgentKind, Installation};
-pub use tools::{HookStats, ToolEvent, ToolRecord};
+pub use tool_control::{AfterToolDecision, BeforeToolDecision, ToolRequest};
+pub use tools::{HookStats, ToolEvent, ToolHooks, ToolPhase, ToolRecord};
 pub mod schema;
 use connection::{Connection, Elicitation, Permission};
 pub use models::{Model, ModelInfo, ModelList, Provider};
@@ -142,6 +144,7 @@ pub struct AgentBuilder {
     defaults: settings::Defaults,
     prompt_handler: Option<PromptHandler>,
     tool_handler: Option<tools::Handler>,
+    tool_controls: tool_control::Controls,
     hook_limits: tools::Limits,
 }
 type PromptHandler = Arc<
@@ -175,6 +178,7 @@ impl AgentBuilder {
             defaults: settings::Defaults::default(),
             prompt_handler: None,
             tool_handler: None,
+            tool_controls: Default::default(),
             hook_limits: Default::default(),
             permission: Arc::new(|_| {
                 Box::pin(async {
@@ -247,7 +251,8 @@ impl AgentBuilder {
         self.hook_limits.max_bytes = max_bytes;
         self
     }
-    /// Hide display titles, arguments, results and content in snapshots and hooks.
+    /// Hide display titles, arguments, results and content in snapshots and observers.
+    /// Tool decisions always receive the original values.
     pub fn redact_tools(mut self, enabled: bool) -> Self {
         self.hook_limits.redact = enabled;
         self
@@ -288,6 +293,11 @@ impl AgentBuilder {
         self
     }
     pub async fn spawn(self) -> Result<Agent> {
+        if self.tool_controls.enabled() && self.command.backend == native::Backend::Codex {
+            return Err(Error::Unsupported(
+                "Codex does not support toolHooks v1".into(),
+            ));
+        }
         let mut configured = self;
         configured.prepare_models()?;
         let prepared = configured.prepare().await?;
@@ -335,6 +345,7 @@ struct AgentInner {
     defaults: settings::Defaults,
     prompt_handler: Option<PromptHandler>,
     tool_handler: Option<tools::Handler>,
+    tool_controls: tool_control::Controls,
     hook_limits: tools::Limits,
 }
 impl Drop for AgentInner {
@@ -351,8 +362,9 @@ pub struct Capabilities {
     pub tool_events: Option<bool>,
     pub tool_results: Option<bool>,
     pub usage: Option<bool>,
-    /// Observation hooks cannot veto tool execution.
+    /// Agent supports before_tool decisions, including denial and input replacement.
     pub tool_interception: bool,
+    pub tool_output_replacement: bool,
     pub resume: bool,
     pub history: bool,
     pub steer: bool,
@@ -408,6 +420,7 @@ impl Agent {
             defaults,
             prompt_handler,
             tool_handler,
+            tool_controls,
             hook_limits,
             ..
         } = builder;
@@ -433,11 +446,14 @@ impl Agent {
                 capabilities["elicitation"]["url"] = json!({});
             }
         }
-        let params = json!({
+        let mut params = json!({
             "protocolVersion":1,
             "clientInfo":{"name":"agent-acp","version":env!("CARGO_PKG_VERSION")},
             "clientCapabilities":capabilities,
         });
+        if tool_controls.enabled() {
+            params["_meta"] = json!({"toolHooks":tool_controls.offer(hook_limits.timeout)});
+        }
         let initialize = connection.request("initialize", params);
         let info = match tokio::time::timeout(Duration::from_secs(60), initialize).await {
             Ok(Ok(info)) => info,
@@ -450,6 +466,10 @@ impl Agent {
                 return Err(Error::InitializeTimeout);
             }
         };
+        if let Err(error) = tool_controls.check(&info) {
+            let _ = connection.shutdown().await;
+            return Err(error);
+        }
         Ok(Self(Arc::new(AgentInner {
             lifecycle: Default::default(),
             observed: AtomicU8::new(0),
@@ -459,6 +479,7 @@ impl Agent {
             defaults,
             prompt_handler,
             tool_handler,
+            tool_controls,
             hook_limits,
         })))
     }
@@ -487,7 +508,8 @@ impl Agent {
             tool_events: (observed & SEEN_TOOL != 0).then_some(true),
             tool_results: (observed & SEEN_RESULT != 0).then_some(true),
             usage: (observed & SEEN_USAGE != 0).then_some(true),
-            tool_interception: false,
+            tool_interception: tool_control::supported(self.info(), "before"),
+            tool_output_replacement: tool_control::supported(self.info(), "after"),
             resume: c.session_capabilities.resume.is_some() || c.load_session,
             history: c.load_session,
             steer: self
@@ -1807,6 +1829,10 @@ fn launch(session: Session, state: Arc<TurnState>) {
     session.0.emit(&state, EventKind::Submitted);
     tokio::spawn(async move {
         let input = state.input.lock().unwrap().take().unwrap();
+        let mut params = json!({"sessionId":session.id(),"prompt":input});
+        if session.0.agent.0.tool_controls.enabled() {
+            params["_meta"] = json!({"toolTurnId":state.id.to_string()});
+        }
         let response = session
             .0
             .agent
@@ -1814,7 +1840,7 @@ fn launch(session: Session, state: Arc<TurnState>) {
             .connection
             .request_started::<_, PromptResponse>(
                 "session/prompt",
-                json!({"sessionId":session.id(),"prompt":input}),
+                params,
                 Some(state.submitted.clone()),
             )
             .await

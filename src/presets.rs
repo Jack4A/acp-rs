@@ -49,10 +49,22 @@ impl AgentBuilder {
     /// Prepare a preset without starting an agent session. Local commands are unchanged.
     /// If absent on PATH, the pinned native CLI is cached by npm, never globally installed.
     pub async fn prepare(self) -> Result<Self> {
-        let mut prepared = self.prepare_cli().await?;
+        // The legacy npm fallback predates blocking SDK hooks. When no local
+        // CLI or launcher was selected, use the SDK's matching bundled binary.
+        let bundled = self.command.backend == crate::native::Backend::Claude
+            && self.tool_controls.enabled()
+            && self.package.is_some()
+            && self.command.args.is_empty()
+            && which(&self.command.executable).is_none();
+        let mut prepared = if bundled {
+            self
+        } else {
+            self.prepare_cli().await?
+        };
+        prepared.package = None;
         if prepared.command.backend == crate::native::Backend::Claude {
             prepared.command =
-                crate::claude_sdk::prepare(prepared.command, prepared.offline).await?;
+                crate::claude_sdk::prepare(prepared.command, prepared.offline, bundled).await?;
         }
         Ok(prepared)
     }

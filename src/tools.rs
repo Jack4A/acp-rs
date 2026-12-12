@@ -1,5 +1,5 @@
 //! Per-turn observations of agent-reported ACP tool calls.
-use crate::schema::*;
+use crate::{AgentBuilder, schema::*};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -57,7 +57,7 @@ struct Entry {
 #[derive(Clone, Copy)]
 pub(crate) struct Limits {
     pub timeout: Duration,
-    capacity: usize,
+    pub capacity: usize,
     pub max_calls: usize,
     pub max_bytes: usize,
     pub redact: bool,
@@ -431,6 +431,79 @@ impl Tracker {
             .flatten()
             .map(|entry| entry.record.clone())
             .collect()
+    }
+}
+
+/// Which observation to subscribe to. These callbacks never gate execution.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ToolPhase {
+    Started,
+    Finished,
+}
+
+type RecordHandler =
+    Box<dyn Fn(ToolRecord) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+struct Subscription {
+    phase: ToolPhase,
+    name: Option<String>,
+    handler: RecordHandler,
+}
+
+/// Shared, ordered subscriptions. Each event takes a snapshot before dispatch.
+#[derive(Clone, Default)]
+pub struct ToolHooks(Arc<Mutex<Vec<Arc<Subscription>>>>);
+
+impl ToolHooks {
+    /// Match an exact tool name or all names (None). Call the returned function
+    /// to unsubscribe. Dropping the function leaves the subscription active.
+    pub fn on<F, Fut>(
+        &self,
+        phase: ToolPhase,
+        name: Option<&str>,
+        handler: F,
+    ) -> impl FnOnce() + Send + use<F, Fut>
+    where
+        F: Fn(ToolRecord) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = ()> + Send + 'static,
+    {
+        let entry = Arc::new(Subscription {
+            phase,
+            name: name.map(str::to_owned),
+            handler: Box::new(move |record| Box::pin(handler(record))),
+        });
+        self.0.lock().unwrap().push(entry.clone());
+        let hooks = Arc::downgrade(&self.0);
+        move || {
+            if let Some(hooks) = hooks.upgrade() {
+                hooks
+                    .lock()
+                    .unwrap()
+                    .retain(|item| !Arc::ptr_eq(item, &entry));
+            }
+        }
+    }
+
+    async fn dispatch(&self, event: ToolEvent) {
+        let (phase, record) = match &event {
+            ToolEvent::Started(tool) => (ToolPhase::Started, tool),
+            ToolEvent::Finished(tool) => (ToolPhase::Finished, tool),
+        };
+        let observers = self.0.lock().unwrap().clone();
+        for observer in observers {
+            if observer.phase == phase && (observer.name.is_none() || observer.name == record.name)
+            {
+                (observer.handler)(record.clone()).await;
+            }
+        }
+    }
+}
+impl AgentBuilder {
+    /// Attach a registry whose subscriptions may be changed while the agent runs.
+    pub fn tool_hooks(self, hooks: ToolHooks) -> Self {
+        self.on_tool(move |event| {
+            let hooks = hooks.clone();
+            async move { hooks.dispatch(event).await }
+        })
     }
 }
 
