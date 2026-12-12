@@ -17,7 +17,9 @@ mod cursor;
 mod native;
 mod presets;
 mod setup;
+mod tools;
 pub use setup::{AgentKind, Installation};
+pub use tools::{HookStats, ToolEvent, ToolRecord};
 pub mod schema;
 use connection::{Connection, Elicitation, Permission};
 pub use models::{Model, ModelInfo, ModelList, Provider};
@@ -134,6 +136,8 @@ pub struct AgentBuilder {
     offline: bool,
     models: models::Settings,
     defaults: settings::Defaults,
+    tool_handler: Option<tools::Handler>,
+    hook_limits: tools::Limits,
 }
 impl AgentBuilder {
     fn new(command: Command) -> Self {
@@ -146,6 +150,8 @@ impl AgentBuilder {
             offline: false,
             models: models::Settings::default(),
             defaults: settings::Defaults::default(),
+            tool_handler: None,
+            hook_limits: Default::default(),
             permission: Arc::new(|_| {
                 Box::pin(async {
                     RequestPermissionResponse::new(RequestPermissionOutcome::Cancelled)
@@ -169,6 +175,37 @@ impl AgentBuilder {
         self.command.executable = path.into();
         self.package = None;
         self
+    }
+    /// Observe tool calls in order on a separate task per turn, including result-only turns.
+    pub fn on_tool<F, Fut>(self, handler: F) -> Self
+    where
+        F: Fn(ToolEvent) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = ()> + Send + 'static,
+    {
+        self.on_tool_fallible(move |event| {
+            let future = handler(event);
+            async move {
+                future.await;
+                Ok::<(), ()>(())
+            }
+        })
+    }
+    /// Errors count towards HookStats::failed without failing the turn.
+    pub fn on_tool_fallible<F, Fut, E>(mut self, handler: F) -> Self
+    where
+        F: Fn(ToolEvent) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = std::result::Result<(), E>> + Send + 'static,
+    {
+        self.tool_handler = Some(Arc::new(move |event| {
+            let future = handler(event);
+            Box::pin(async move { future.await.map_err(|_| ()) })
+        }));
+        self
+    }
+    /// Set the callback and final drain timeout in milliseconds and per-turn queue capacity.
+    pub fn tool_hook_limits(mut self, timeout_ms: u32, capacity: u32) -> Result<Self> {
+        self.hook_limits = tools::Limits::new(timeout_ms, capacity)?;
+        Ok(self)
     }
     pub fn on_permission<F, Fut>(mut self, handler: F) -> Self
     where
@@ -209,16 +246,7 @@ impl AgentBuilder {
         let mut configured = self;
         configured.prepare_models()?;
         let prepared = configured.prepare().await?;
-        Agent::spawn_inner(
-            prepared.command,
-            prepared.permission,
-            prepared.elicitation,
-            prepared.interaction,
-            prepared.url_elicitation,
-            prepared.models,
-            prepared.defaults,
-        )
-        .await
+        Agent::spawn_inner(prepared).await
     }
 }
 #[derive(Debug, Clone)]
@@ -258,6 +286,8 @@ struct AgentInner {
     info: InitializeResponse,
     models: models::Settings,
     defaults: settings::Defaults,
+    tool_handler: Option<tools::Handler>,
+    hook_limits: tools::Limits,
 }
 impl Drop for AgentInner {
     fn drop(&mut self) {
@@ -308,26 +338,23 @@ impl Agent {
         F: Fn(RequestPermissionRequest) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = RequestPermissionResponse> + Send + 'static,
     {
-        Self::spawn_inner(
-            command,
-            Arc::new(move |r| Box::pin(handler(r))),
-            None,
-            None,
-            false,
-            models::Settings::default(),
-            settings::Defaults::default(),
-        )
-        .await
+        let mut builder = AgentBuilder::new(command);
+        builder.permission = Arc::new(move |request| Box::pin(handler(request)));
+        Self::spawn_inner(builder).await
     }
-    async fn spawn_inner(
-        command: Command,
-        permission: Permission,
-        elicitation: Option<Elicitation>,
-        interaction: Option<interaction::InteractionHandler>,
-        url_elicitation: bool,
-        models: models::Settings,
-        defaults: settings::Defaults,
-    ) -> Result<Self> {
+    async fn spawn_inner(builder: AgentBuilder) -> Result<Self> {
+        let AgentBuilder {
+            command,
+            permission,
+            elicitation,
+            interaction,
+            url_elicitation,
+            models,
+            defaults,
+            tool_handler,
+            hook_limits,
+            ..
+        } = builder;
         let has_elicitation = elicitation.is_some() || interaction.is_some();
         if url_elicitation && !has_elicitation {
             return Err(Error::Unsupported(
@@ -372,6 +399,8 @@ impl Agent {
             info,
             models,
             defaults,
+            tool_handler,
+            hook_limits,
         })))
     }
     pub fn info(&self) -> &InitializeResponse {
@@ -680,6 +709,9 @@ impl SessionState {
         let _ = self.events.send(notification.clone());
         let turn = self.control.lock().unwrap().current.clone();
         if let Some(turn) = turn {
+            if let Some(tools) = &turn.tools {
+                tools.observe(turn.id, &notification);
+            }
             match &notification.update {
                 SessionUpdate::CompactionUpdate(c) => {
                     let mut active = turn.compactions.lock().unwrap();
@@ -738,6 +770,13 @@ pub enum TurnOutcome {
     NotStarted(String),
 }
 impl TurnOutcome {
+    fn into_response(self) -> Result<PromptResponse> {
+        match self {
+            Self::Agent(response) => Ok(response),
+            Self::NotStarted(reason) => Err(Error::NotStarted(reason)),
+        }
+    }
+
     pub fn stop_reason(&self) -> Option<&StopReason> {
         if let Self::Agent(r) = self {
             Some(&r.stop_reason)
@@ -855,7 +894,12 @@ impl Event {
         }
     }
 }
+const TURN_QUEUED: u8 = 0;
+const TURN_SUBMITTED: u8 = 1;
+const TURN_FINISHED: u8 = 2;
+
 struct TurnState {
+    tools: Option<Box<tools::Tracker>>,
     id: u64,
     input: Mutex<Option<Vec<ContentBlock>>>,
     events: broadcast::Sender<Event>,
@@ -880,6 +924,8 @@ pub struct TurnControl {
 }
 #[derive(Debug, Clone)]
 pub struct Reply {
+    pub tool_calls: Vec<ToolRecord>,
+    pub hook_stats: HookStats,
     pub text: String,
     pub response: PromptResponse,
 }
@@ -985,12 +1031,30 @@ impl Session {
             false,
         )
     }
+    /// Start a turn with ordered, per-call history available via TurnControl::tool_calls.
+    pub async fn start_blocks_with_tools(&self, input: Vec<ContentBlock>) -> Result<Turn> {
+        self.begin_turn(input, false, false, true)
+    }
     fn begin(&self, input: Vec<ContentBlock>, queue: bool, compacting: bool) -> Result<Turn> {
+        self.begin_turn(input, queue, compacting, false)
+    }
+    fn begin_turn(
+        &self,
+        input: Vec<ContentBlock>,
+        queue: bool,
+        compacting: bool,
+        collect: bool,
+    ) -> Result<Turn> {
         if *self.0.agent.0.connection.closed.borrow() {
             return Err(Error::Closed);
         }
         advance(self);
         let state = Arc::new(TurnState {
+            tools: tools::Tracker::new(
+                self.0.agent.0.tool_handler.as_ref(),
+                collect,
+                self.0.agent.0.hook_limits,
+            ),
             id: self.0.next.fetch_add(1, Ordering::Relaxed),
             input: Mutex::new(Some(input)),
             events: broadcast::channel(256).0,
@@ -999,7 +1063,7 @@ impl Session {
             cancel_requested: AtomicBool::new(false),
             requested_compaction: compacting,
             compactions: Default::default(),
-            status: AtomicU8::new(0),
+            status: AtomicU8::new(TURN_QUEUED),
         });
         let turn = Turn {
             session: self.clone(),
@@ -1034,35 +1098,39 @@ impl Session {
         Ok(turn)
     }
     pub async fn prompt(&self, input: impl Into<String>) -> Result<Reply> {
-        let mut turn = self.start(input).await?;
+        self.prompt_inner(self.start(input).await?, false).await
+    }
+    pub async fn prompt_with_tools(&self, input: impl Into<String>) -> Result<Reply> {
+        let turn = self
+            .start_blocks_with_tools(vec![ContentBlock::Text(TextContent::new(input.into()))])
+            .await?;
+        self.prompt_inner(turn, true).await
+    }
+    async fn prompt_inner(&self, turn: Turn, collect: bool) -> Result<Reply> {
+        let control = turn.control();
         let mut text = String::new();
-        loop {
-            match turn.next_event().await {
-                Ok(Some(event)) => {
-                    if let Some(chunk) = event.text() {
-                        text.push_str(chunk);
-                    }
+        let response = turn
+            .consume(|event| {
+                if let Some(chunk) = event.text() {
+                    text.push_str(chunk);
                 }
-                Ok(None) => break,
-                Err(error) => {
-                    let _ = turn.cancel().await;
-                    let _ = turn.result().await;
-                    return Err(error);
-                }
-            }
-        }
-        let outcome = turn.result().await?;
-        match outcome {
-            TurnOutcome::Agent(response) => Ok(Reply { text, response }),
-            TurnOutcome::NotStarted(reason) => Err(Error::NotStarted(reason)),
-        }
+            })
+            .await?;
+        Ok(Reply {
+            text,
+            response,
+            tool_calls: if collect {
+                control.tool_calls()
+            } else {
+                Vec::new()
+            },
+            hook_stats: control.hook_stats(),
+        })
     }
     pub async fn prompt_blocks(&self, input: Vec<ContentBlock>) -> Result<PromptResponse> {
-        let turn = self.begin(input, false, false)?;
-        match turn.result().await? {
-            TurnOutcome::Agent(r) => Ok(r),
-            TurnOutcome::NotStarted(r) => Err(Error::NotStarted(r)),
-        }
+        // Drop the event receiver immediately: only the final response is requested.
+        let control = self.start_blocks(input).await?.control();
+        control.result().await?.into_response()
     }
     pub async fn prompt_with<F>(
         &self,
@@ -1072,26 +1140,14 @@ impl Session {
     where
         F: FnMut(SessionNotification),
     {
-        let mut turn = self.start(input).await?;
-        loop {
-            match turn.next_event().await {
-                Ok(Some(event)) => {
-                    if let EventKind::Acp(n) = event.kind {
-                        callback((*n).clone());
-                    }
+        self.start(input)
+            .await?
+            .consume(|event| {
+                if let EventKind::Acp(notification) = event.kind {
+                    callback(Arc::unwrap_or_clone(notification));
                 }
-                Ok(None) => break,
-                Err(error) => {
-                    let _ = turn.cancel().await;
-                    let _ = turn.result().await;
-                    return Err(error);
-                }
-            }
-        }
-        match turn.result().await? {
-            TurnOutcome::Agent(r) => Ok(r),
-            TurnOutcome::NotStarted(r) => Err(Error::NotStarted(r)),
-        }
+            })
+            .await
     }
     pub async fn cancel(&self) -> Result<()> {
         let current = self.0.control.lock().unwrap().current.clone();
@@ -1192,6 +1248,8 @@ impl Session {
         params: Value,
         expected: Option<(Option<String>, String)>,
     ) -> Result<Value> {
+        // The result waiter can resume before the prompt task advances the queue.
+        advance(self);
         {
             let mut c = self.0.control.lock().unwrap();
             if c.closed {
@@ -1338,11 +1396,27 @@ impl Clone for Turn {
             session: self.session.clone(),
             state: self.state.clone(),
             events: self.state.events.subscribe(),
-            finished_event: self.is_finished(),
+            // finish() marks the turn before broadcasting Finished, then publishes
+            // the result. A subscriber between those last two steps missed the event.
+            finished_event: self.state.status.load(Ordering::Acquire) == TURN_FINISHED,
         }
     }
 }
 impl Turn {
+    async fn consume(mut self, mut on_event: impl FnMut(Event)) -> Result<PromptResponse> {
+        loop {
+            match self.next_event().await {
+                Ok(Some(event)) => on_event(event),
+                Ok(None) => return self.result().await?.into_response(),
+                Err(error) => {
+                    let _ = self.cancel().await;
+                    let _ = self.result().await;
+                    return Err(error);
+                }
+            }
+        }
+    }
+
     /// Obtain controls without retaining any unread event payloads.
     pub fn control(&self) -> TurnControl {
         TurnControl {
@@ -1370,6 +1444,21 @@ impl Turn {
     }
 }
 impl TurnControl {
+    /// Snapshot of tool observer issues. Await result() for final counts.
+    pub fn hook_stats(&self) -> HookStats {
+        self.state
+            .tools
+            .as_ref()
+            .map(|t| t.stats())
+            .unwrap_or_default()
+    }
+    pub fn tool_calls(&self) -> Vec<ToolRecord> {
+        self.state
+            .tools
+            .as_ref()
+            .map(|t| t.records())
+            .unwrap_or_default()
+    }
     pub fn state(&self) -> TurnStatus {
         if self.is_finished() {
             return TurnStatus::Finished;
@@ -1377,7 +1466,7 @@ impl TurnControl {
         if self.session.0.agent.is_closed() {
             return TurnStatus::Disconnected;
         }
-        if self.state.status.load(Ordering::Acquire) == 0 {
+        if self.state.status.load(Ordering::Acquire) == TURN_QUEUED {
             return TurnStatus::Queued;
         }
         if self.state.cancel_requested.load(Ordering::Acquire) {
@@ -1409,8 +1498,12 @@ impl TurnControl {
     pub async fn result(&self) -> Result<TurnOutcome> {
         let mut completion = self.state.completion.subscribe();
         loop {
-            if let Some(r) = completion.borrow().clone() {
-                return r;
+            let result = completion.borrow().clone();
+            if let Some(result) = result {
+                if let Some(tools) = &self.state.tools {
+                    tools.drain().await;
+                }
+                return result;
             }
             completion.changed().await.map_err(|_| Error::Closed)?;
         }
@@ -1537,12 +1630,15 @@ fn finish(session: &Session, state: &TurnState, result: Result<TurnOutcome>) {
     } else {
         interactions.expire_turn(session.id(), state.id);
     }
-    state.status.store(2, Ordering::Release);
+    if let Some(tools) = &state.tools {
+        tools.close();
+    }
+    state.status.store(TURN_FINISHED, Ordering::Release);
     session.0.emit(state, EventKind::Finished(result.clone()));
     state.completion.send_replace(Some(result));
 }
 fn launch(session: Session, state: Arc<TurnState>) {
-    state.status.store(1, Ordering::Release);
+    state.status.store(TURN_SUBMITTED, Ordering::Release);
     session.0.emit(&state, EventKind::Submitted);
     tokio::spawn(async move {
         let input = state.input.lock().unwrap().take().unwrap();
@@ -1567,18 +1663,19 @@ fn advance(session: &Session) {
     if c.pending_controls > 0 {
         return;
     }
-    let Some(current) = c.current.clone() else {
+    let Some(current) = c.current.as_ref() else {
         return;
     };
-    let Some(result) = current.completion.borrow().clone() else {
-        return;
+    let completed_normally = {
+        let completion = current.completion.borrow();
+        let Some(result) = completion.as_ref() else {
+            return;
+        };
+        matches!(result, Ok(TurnOutcome::Agent(response)) if response.stop_reason == StopReason::EndTurn)
+            && !current.cancel_requested.load(Ordering::Acquire)
     };
     c.current = None;
-    if c.closed
-        || c.closing.is_some()
-        || current.cancel_requested.load(Ordering::Acquire)
-        || !matches!(result,Ok(TurnOutcome::Agent(r)) if r.stop_reason==StopReason::EndTurn)
-    {
+    if c.closed || c.closing.is_some() || !completed_normally {
         abort_queue(session, &mut c, "preceding turn did not complete normally");
         return;
     }
@@ -1658,9 +1755,14 @@ impl Events {
         if *closed.borrow() {
             return Err(Error::Closed);
         }
-        tokio::select! {biased;
-            r=self.receiver.recv()=>match r{Ok(n)=>Ok((*n).clone()),Err(broadcast::error::RecvError::Lagged(n))=>Err(Error::Lagged(n)),Err(_)=>Err(Error::Closed)},
-            _=closed.changed()=>Err(Error::Closed),
+        tokio::select! {
+            biased;
+            result = self.receiver.recv() => match result {
+                Ok(notification) => Ok(Arc::unwrap_or_clone(notification)),
+                Err(broadcast::error::RecvError::Lagged(count)) => Err(Error::Lagged(count)),
+                Err(broadcast::error::RecvError::Closed) => Err(Error::Closed),
+            },
+            _ = closed.changed() => Err(Error::Closed),
         }
     }
 }
@@ -1668,15 +1770,70 @@ impl Events {
 #[cfg(test)]
 mod turn_control_tests {
     use super::*;
+
+    fn fixture() -> AgentBuilder {
+        Agent::command("python3").arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/support/agent.py"
+        ))
+    }
+
+    #[tokio::test]
+    async fn configuration_advances_a_completed_turn() -> Result<()> {
+        let agent = fixture().env("ACP_TEST_SETTINGS", "1").spawn().await?;
+        let session = agent.session(".").await?;
+        let turn = session.start("hello").await?;
+        turn.result().await?;
+        // Reproduce the state just after completion publication, before advance().
+        session.0.control.lock().unwrap().current = Some(turn.state.clone());
+        session.set_config("different-model-id", "two").await?;
+        assert!(matches!(session.state(), SessionStatus::Idle));
+        agent.shutdown().await
+    }
+
+    #[tokio::test]
+    async fn response_only_prompt_releases_its_event_receiver() -> Result<()> {
+        let agent = fixture().spawn().await?;
+        let session = agent.session(".").await?;
+        let mut events = session.events();
+        let prompt = session.prompt_blocks(vec![ContentBlock::Text(TextContent::new("wait"))]);
+        tokio::pin!(prompt);
+        tokio::select! {
+            result = &mut prompt => panic!("prompt finished before cancellation: {result:?}"),
+            update = events.next() => { update?; }
+        }
+        let state = session.0.control.lock().unwrap().current.clone().unwrap();
+        assert_eq!(state.events.receiver_count(), 0);
+        session.cancel().await?;
+        assert_eq!(prompt.await?.stop_reason, StopReason::Cancelled);
+        agent.shutdown().await
+    }
+
+    #[tokio::test]
+    async fn late_clone_does_not_wait_for_an_already_sent_finish() -> Result<()> {
+        let agent = fixture().spawn().await?;
+        let session = agent.session(".").await?;
+        let turn = session.start("burst").await?;
+        turn.result().await?;
+        let mut late = {
+            // Recreate the interval after Finished was sent but before result publication.
+            let _control = session.0.control.lock().unwrap();
+            let result = turn.state.completion.send_replace(None);
+            let late = turn.clone();
+            turn.state.completion.send_replace(result);
+            late
+        };
+        let event = tokio::time::timeout(std::time::Duration::from_secs(1), late.next_event())
+            .await
+            .expect("late subscriber waited for a second Finished event")?;
+        assert!(event.is_none());
+        late.result().await?;
+        agent.shutdown().await
+    }
+
     #[tokio::test]
     async fn controls_do_not_retain_consumed_output() -> Result<()> {
-        let agent = Agent::command("python3")
-            .arg(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/tests/support/agent.py"
-            ))
-            .spawn()
-            .await?;
+        let agent = fixture().spawn().await?;
         let session = agent.session(".").await?;
         let mut turn = session.start("burst").await?;
         let control = turn.control();

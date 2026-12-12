@@ -415,7 +415,28 @@ impl State {
                     kind,
                     "commandExecution" | "fileChange" | "mcpToolCall" | "dynamicToolCall"
                 ) {
-                    update(&self.out,sid,json!({"sessionUpdate":if method=="item/started"{"tool_call"}else{"tool_call_update"},"toolCallId":item["id"],"title":item["command"].as_str().unwrap_or(kind),"kind":if kind=="fileChange"{"edit"}else{"execute"},"status":if method=="item/started"{"in_progress"}else if item["status"]=="failed"{"failed"}else{"completed"},"rawOutput":item})).await;
+                    let started = method == "item/started";
+                    let mut event = json!({
+                        "sessionUpdate": if started { "tool_call" } else { "tool_call_update" },
+                        "toolCallId": item["id"],
+                        "kind": if kind == "fileChange" { "edit" } else { "execute" },
+                        "status": if started { "in_progress" } else if item["status"] == "failed" { "failed" } else { "completed" },
+                    });
+                    let tool = item["tool"].as_str();
+                    if let Some(name) = tool {
+                        event["name"] = json!(name);
+                    }
+                    if let Some(title) = item["command"].as_str().or(tool) {
+                        event["title"] = json!(title);
+                    } else if started {
+                        event["title"] = json!(kind);
+                    }
+                    if started {
+                        event["rawInput"] = item.get("arguments").unwrap_or(item).clone();
+                    } else {
+                        event["rawOutput"] = item.clone();
+                    }
+                    update(&self.out, sid, event).await;
                 }
             }
             "turn/plan/updated" => {

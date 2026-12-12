@@ -11,6 +11,26 @@ function fixture() {
 const result = text => ({ type: 'result', is_error: false, result: text });
 const idle = { type: 'system', subtype: 'session_state_changed', state: 'idle' };
 const blocks = text => [{ type: 'text', text }];
+test('tool_use and out-of-order tool_result blocks retain IDs, inputs and errors', async () => {
+  const { session, messages } = fixture();
+  await session.event({ type: 'assistant', message: { content: [
+    { type: 'tool_use', id: 'r', name: 'Read', input: { file_path: '项目.md' } },
+    { type: 'tool_use', id: 'w', name: 'Edit', input: { file_path: 'other.md' } },
+  ] } });
+  await session.event({ type: 'user', message: { content: [
+    { type: 'tool_result', tool_use_id: 'w', is_error: true, content: 'denied' },
+    { type: 'tool_result', tool_use_id: 'r', content: blocks('ok') },
+  ] } });
+  const updates = messages.map(m => m.params.update);
+  assert.deepEqual(updates.map(u => [u.sessionUpdate, u.toolCallId, u.status]), [
+    ['tool_call', 'r', 'in_progress'], ['tool_call', 'w', 'in_progress'],
+    ['tool_call_update', 'w', 'failed'], ['tool_call_update', 'r', 'completed'],
+  ]);
+  assert.equal(updates[0].name, 'Read');
+  assert.deepEqual(updates[0].rawInput, { file_path: '项目.md' });
+  assert.equal(updates[2].rawOutput, 'denied');
+  assert.deepEqual(updates[3].rawOutput, blocks('ok'));
+});
 test('intermediate result and idle cannot finish a steer before echo and its result', async () => {
   const { session: s } = fixture();
   const done = s.prompt(blocks('initial'));

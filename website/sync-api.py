@@ -23,6 +23,7 @@ def topic(cls,name):
     if cls in ('Model','Provider'): return 'providers'
     if cls=='AgentKind': return 'install' if n in ('install','installoffline','builder','id','name') else 'rust-advanced'
     if cls=='InteractionKind' or cls=='InteractionEvent' or cls=='InteractionEvents': return 'interactions'
+    if cls=='Hooks' or n in ('ontool','ontoolfallible','toolhooklimits','hookstats','promptwithtools','startblockswithtools','toolcalls'): return 'streaming'
     if cls=='Event' or cls=='Events': return 'streaming'
     if cls=='TurnOutcome' or cls=='SdkError': return 'errors'
     if n in ('onpermission',): return 'permissions'
@@ -55,23 +56,26 @@ def add(lang,cls,name,signature,path,line):
 source=(ts_root/'npm/index.d.ts').read_text(); cls=None
 for line,text in enumerate(source.splitlines(),1):
     m=re.match(r'export class (\w+)',text)
+    if text=='export interface Hooks {': cls='Hooks';continue
     if m: cls=m[1];continue
     if text=='}': cls=None
     if not cls or 'private constructor' in text: continue
-    m=re.match(r'  (?:static |readonly )?(\w+)\s*[:(]',text)
+    m=re.match(r'  (?:static |readonly )?(\w+)\??\s*[:(]',text)
     if m: add('node',cls,m[1],text.strip().rstrip(';'),'npm/index.d.ts',line)
     if '[Symbol.asyncDispose]' in text: add('node',cls,'asyncDispose',text.strip().rstrip(';'),'npm/index.d.ts',line)
 
-path='python/acp_py/__init__.py'; tree=ast.parse((py_root/path).read_text())
-for node in tree.body:
-    if not isinstance(node,ast.ClassDef) or node.name not in ('Agent','Session','Turn','SdkError'): continue
-    for method in node.body:
-        if not isinstance(method,(ast.FunctionDef,ast.AsyncFunctionDef)): continue
-        if method.name.startswith('_') and method.name not in ('__aenter__','__aexit__','__aiter__','__anext__'): continue
-        name=method.name; prop=any(isinstance(d,ast.Name) and d.id=='property' for d in method.decorator_list)
-        signature=name if prop else ('async ' if isinstance(method,ast.AsyncFunctionDef) else '')+name+'('+ast.unparse(method.args)+')'
-        if len(signature)>170: signature=signature[:167]+'…'
-        add('python',node.name,name,signature,path,method.lineno)
+for path, public in [('python/acp_py/__init__.py', ('Agent','Session','Turn','SdkError')),
+                     ('python/acp_py/_types.py', ('Hooks',))]:
+    tree=ast.parse((py_root/path).read_text())
+    for node in tree.body:
+        if not isinstance(node,ast.ClassDef) or node.name not in public: continue
+        for method in node.body:
+            if not isinstance(method,(ast.FunctionDef,ast.AsyncFunctionDef)): continue
+            if method.name.startswith('_') and method.name not in ('__aenter__','__aexit__','__aiter__','__anext__'): continue
+            name=method.name; prop=any(isinstance(d,ast.Name) and d.id=='property' for d in method.decorator_list)
+            signature=name if prop else ('async ' if isinstance(method,ast.AsyncFunctionDef) else '')+name+'('+ast.unparse(method.args)+')'
+            if len(signature)>170: signature=signature[:167]+'…'
+            add('python',node.name,name,signature,path,method.lineno)
 
 classes={'Command','AgentBuilder','Agent','SessionOptions','Session','Turn','TurnControl','Event','TurnOutcome','Events','AgentKind','Model','Provider','InteractionKind','InteractionEvent','InteractionEvents'}
 for path in ['src/lib.rs','src/setup.rs','src/models.rs','src/settings.rs','src/presets.rs','src/authentication.rs','src/interaction.rs']:

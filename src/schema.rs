@@ -257,8 +257,9 @@ pub struct ToolCallUpdate {
     pub tool_call_id: ToolCallId,
     pub title: Option<String>,
     pub status: Option<ToolCallStatus>,
-    #[serde(default)]
-    pub content: Vec<Value>,
+    /// Missing or null retains previous content. An empty array clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content: Option<Vec<Value>>,
     #[serde(flatten)]
     pub extra: Meta,
 }

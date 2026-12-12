@@ -11,6 +11,30 @@ fn fixture(temp: &tempfile::TempDir) -> anyhow::Result<PathBuf> {
     Ok(path)
 }
 #[tokio::test]
+async fn codex_mcp_failure_preserves_arguments_and_native_result() -> anyhow::Result<()> {
+    let temp = tempfile::tempdir()?;
+    let agent = Agent::codex()
+        .executable(fixture(&temp)?)
+        .env("NATIVE_FIXTURE", "codex")
+        .spawn()
+        .await?;
+    let session = agent.session(temp.path()).await?;
+    let reply =
+        tokio::time::timeout(Duration::from_secs(5), session.prompt_with_tools("mcp")).await??;
+    assert_eq!(reply.text, "file missing");
+    assert_eq!(reply.tool_calls.len(), 1);
+    let call = &reply.tool_calls[0];
+    assert_eq!(call.tool_call_id.to_string(), "read-1");
+    assert_eq!(call.name.as_deref(), Some("read_file"));
+    assert_eq!(call.title.as_deref(), Some("read_file"));
+    assert_eq!(call.input, Some(serde_json::json!({"path": "项目.md"})));
+    assert_eq!(call.status, Some(acp_rs::schema::ToolCallStatus::Failed));
+    assert_eq!(call.output.as_ref().unwrap()["error"]["message"], "missing");
+    agent.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
 async fn native_codex_routes_controls_history_and_permissions() -> anyhow::Result<()> {
     let temp = tempfile::tempdir()?;
     let program = fixture(&temp)?;

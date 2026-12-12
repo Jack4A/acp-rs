@@ -131,6 +131,58 @@ let outcome = turn.result().await?;
 
 See [完整用法](docs/usage.md), [架构与边界](docs/design.md), [真实验收](docs/testing.md), [Rust、JS/TS、Python 性能对照](docs/sdk-language-performance.md) and [Node/Python 绑定性能优化](docs/bindings-performance.md).
 
+## Tool observers and history
+
+Run `cargo run --example tool_hooks` from this checkout after building the SDK. The local fixture
+starts Read and Search, then finishes Search first with a simulated failure.
+Use `cargo run --example tool_hooks -- codex` to try a configured Codex agent in the current directory.
+
+```rust,no_run
+use acp_rs::{Agent, ToolEvent};
+
+# async fn run() -> acp_rs::Result<()> {
+let agent = Agent::codex().on_tool(|event| async move {
+    match event {
+        ToolEvent::Started(call) => println!("started {}", call.tool_call_id),
+        ToolEvent::Finished(call) => println!("finished {:?}", call.status),
+    }
+}).spawn().await?;
+let session = agent.session(".").await?;
+let reply = session.prompt_with_tools("Inspect the project").await?;
+for tool in reply.tool_calls {
+    println!("{:?} {:?}", tool.name, tool.duration_ms);
+}
+agent.shutdown().await?;
+# Ok(())
+# }
+```
+
+Use `prompt_with_tools` for first-seen tool history. For structured input, use
+`start_blocks_with_tools` and read `turn.control().tool_calls()` after `turn.result().await`.
+Ordinary `prompt` returns an empty history. The observer also runs for streaming and queued turns.
+
+`name` uses the agent's tool name when available and falls back to the display
+`title`. A later title change preserves an explicit name. Missing or null
+updates retain prior input, output and content. An empty content array clears
+previous content.
+
+Records follow first appearance within a turn. The SDK merges updates by tool
+call ID. Agents may omit inputs, outputs, or even entire calls. Check `content`
+for structured results such as file diffs. Duration measures the observed
+interval. Only a reported `completed` or `failed` status fires the finish hook.
+These callbacks observe activity and cannot authorize or block execution.
+
+Callbacks run in order per turn. The default timeout is 5000 ms per callback
+and the queue holds 256 events. Call `builder.tool_hook_limits(1000, 64)?` to set both. Use `on_tool_fallible` to count returned errors.
+Both values must be positive integers. Once a turn ends, queued callbacks
+share a single timeout budget. Host code already running may continue.
+
+Read `reply.hook_stats` or `turn.control().hook_stats()` after completion, even with history disabled.
+`dropped` counts events skipped when the queue fills or the drain deadline
+expires. `timed_out` counts callbacks exceeding their budget and `failed` counts
+reported callback errors. These counters reset per turn. Opt-in history
+is independent of this queue.
+
 ## Verified agents
 
 | Agent | Multi-turn / resume | Streaming / queue | Permissions / cancel | Native compact | Steer |

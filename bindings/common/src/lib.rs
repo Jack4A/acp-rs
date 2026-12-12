@@ -59,6 +59,8 @@ pub fn error(error: &Error) -> Value {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Options {
     agent: Option<String>,
+    hook_timeout_ms: Option<u32>,
+    hook_capacity: Option<u32>,
     executable: Option<String>,
     #[serde(default)]
     args: Vec<String>,
@@ -102,6 +104,10 @@ pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
     if let Some(executable) = options.executable {
         builder = builder.executable(executable);
     }
+    builder = builder.tool_hook_limits(
+        options.hook_timeout_ms.unwrap_or(5000),
+        options.hook_capacity.unwrap_or(256),
+    )?;
     builder = builder.args(options.args).offline(options.offline);
     for (key, val) in options.env {
         builder = builder.env(key, val);

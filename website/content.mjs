@@ -6,7 +6,7 @@ const code = (title, rust, node, python, full = false) => ({ type: 'code', title
 const shell = (title, text) => ({ type: 'shell', title, text });
 const section = (id, title, ...blocks) => ({ id, title, blocks });
 const page = (id, group, title, description, sections) => ({ id, group, title, description, sections });
-export const meta = { name: 'acp-rs', version: '0.2.0', versions: { rust: '0.1.0', python: '0.2.0', node: '0.1.0（源码构建）' }, revision: 'main · 2026-12-10', date: '2026-12-10', repository: 'https://github.com/Jack4A/acp-rs', languages: ['rust','node','python'] };
+export const meta = { name: 'acp-rs', version: '0.2.0', versions: { rust: '0.1.0', python: '0.2.0', node: '0.1.0（源码构建）' }, revision: '开发版 · 2026-12-12', date: '2026-12-12', repository: 'https://github.com/Jack4A/acp-rs', languages: ['rust','node','python'] };
 export const pages = [
 page('overview','开始使用','把本地 Agent，接入你的应用','一个异步 SDK，三种语言。同一套 Session、实时事件与控制接口。',[
 section('mental-model','Agent · Session · Turn',
@@ -301,6 +301,43 @@ console.log(await turn.result());`,
         if event.update:
             print(event.update["sessionUpdate"], event.update)
     print(await turn.result())`)),
+section('tool-hooks','工具 Hook 与调用历史',
+p('开发版支持在启动 Agent 时注册观察回调。历史收集按轮开启，按工具调用首次出现的顺序返回。只想收集历史时可以省略回调。'),
+code('观察工具完成事件并读取本轮历史',
+`let agent = Agent::codex().tool_hook_limits(1000, 64)?.on_tool(|event| async move {
+    if let acp_rs::ToolEvent::Finished(tool) = event {
+        println!("{:?} {:?}", tool.name, tool.status);
+    }
+}).spawn().await?;
+let session = agent.session(cwd).await?;
+let reply = session.prompt_with_tools("读取 README.md").await?;
+println!("{} {:?}", reply.tool_calls.len(), reply.hook_stats);
+agent.shutdown().await?;`,
+`const client = await Agent.codex({
+  hookTimeoutMs: 1000, hookCapacity: 64,
+  hooks: { toolFinished(tool) { console.log(tool.name, tool.status); } }
+});
+try {
+  const chat = await client.session(cwd);
+  const reply = await chat.prompt("读取 README.md", { collectTools: true });
+  console.log(reply.toolCalls.length, reply.hookStats);
+} finally {
+  await client.shutdown();
+}`,
+`from acp_py import Hooks, ToolRecord
+hooks = Hooks()
+
+@hooks.tool_finished
+def finished(tool: ToolRecord) -> None:
+    print(tool.name, tool.status)
+
+async with await Agent.codex(hooks=hooks, hook_timeout_ms=1000, hook_capacity=64) as client:
+    chat = await client.session(cwd)
+    reply = await chat.prompt("读取 README.md", collect_tools=True)
+    print(len(reply.tool_calls), reply.hook_stats)`),
+p('每轮队列默认可容纳 256 个事件，每次回调默认超时 5000 毫秒。结束后剩余回调共享一次超时预算。dropped 统计队列满或等待结束时未分发的事件，timed_out（Node 为 timedOut）统计超时回调，failed 统计回调报错。Rust 可用 on_tool_fallible 返回错误。即使关闭历史收集，也能读取本轮统计。流式调用请在 result 完成后读取 Rust turn.control().hook_stats()、Python turn.hook_stats 或 Node turn.hookStats。'),
+p('开始事件对应 Rust ToolEvent::Started、Node toolStarted 和 Python @hooks.tool_started。只收到结束更新时，SDK 不补发开始事件，耗时为空。name 优先使用 Agent 上报的工具名，缺失时使用显示标题 title。更新省略字段或传 null 时保留已有值，content 传 [] 时清空内容。Rust 原始 ToolCallUpdate.content 现为 Option<Vec<Value>>，需要切片时使用 update.content.as_deref().unwrap_or_default()。'),
+note('Hook 只能观察 Agent 上报的调用。需要批准或拒绝操作时，请使用权限请求接口。回调队列满或超时可能丢失事件。输入和输出可能包含敏感数据，请按需记录。')),
 section('events','事件字段',table(['字段 / 类型','含义'],[['sessionId / session_id','原生会话 ID'],['turnId / turn_id','SDK 本地轮次 ID；不能代替 resume 的 ID'],['sequence','会话递增序号，可用于 UI 去重和排序'],['text / thought / update','正文、思考、完整原生通知；思考只在 Agent 提供时出现'],['queued / submitted','本地队列 / 已提交；不代表模型已开始推理'],['interaction / steer / finished','交互变化 / 已确认注入 / 终止结果或错误']]),note('保持持续消费。每个订阅 256 条；落后时明确报 Lagged，不能将不完整正文作为完整答案。Node/Python 内部最多批量转移 64 条已就绪事件，公开接口仍逐条交付。')),
 section('helpers','Rust 事件辅助方法与快照',code('观察更细的进度',
 `let mut turn = session.start("分析架构并列计划").await?;

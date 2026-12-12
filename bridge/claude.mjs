@@ -208,7 +208,7 @@ export class Session {
         if (block.type === 'text' && !this.streamed) await this.update({ sessionUpdate: 'agent_message_chunk',
           messageId: v.message.id, content: { type: 'text', text: block.text } });
         if (block.type === 'tool_use') await this.update({ sessionUpdate: 'tool_call', toolCallId: block.id,
-          title: block.name, kind: ['Write', 'Edit'].includes(block.name) ? 'edit' : block.name === 'Read' ? 'read' : 'execute',
+          name: block.name, title: block.name, kind: ['Write', 'Edit'].includes(block.name) ? 'edit' : block.name === 'Read' ? 'read' : 'execute',
           status: 'in_progress', rawInput: block.input });
       }
     } else if (v.type === 'system' && v.subtype === 'compact_boundary') {

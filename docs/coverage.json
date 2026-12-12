@@ -4,12 +4,12 @@
     "python": "0.2.0",
     "node": "0.1.0（源码构建）"
   },
-  "revision": "main · 2026-12-10",
+  "revision": "开发版 · 2026-12-12",
   "pages": 28,
-  "examples": 153,
+  "examples": 156,
   "api": {
-    "rust": 134,
-    "node": 59,
-    "python": 61
+    "rust": 141,
+    "node": 63,
+    "python": 64
   }
 }

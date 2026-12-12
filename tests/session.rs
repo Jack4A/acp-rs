@@ -340,3 +340,131 @@ async fn asynchronous_question_callback_and_pending_permission_cancellation() ->
     a.shutdown().await?;
     Ok(())
 }
+
+#[tokio::test]
+async fn tool_history_and_observers_are_scoped_to_the_turn() -> anyhow::Result<()> {
+    use acp_rs::{ToolEvent, schema::ToolCallStatus};
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let agent = builder()
+        .on_tool(move |event| {
+            let tx = tx.clone();
+            async move {
+                let (phase, call) = match event {
+                    ToolEvent::Started(call) => ("start", call),
+                    ToolEvent::Finished(call) => ("finish", call),
+                };
+                tx.send((phase, call.tool_call_id.to_string())).unwrap();
+            }
+        })
+        .spawn()
+        .await?;
+    let session = agent.session(".").await?;
+    let reply = session.prompt_with_tools("tools").await?;
+    assert_eq!(reply.text, "done");
+    assert_eq!(reply.tool_calls.len(), 2);
+    let first = &reply.tool_calls[0];
+    assert_eq!(first.name.as_deref(), Some("read_file"));
+    assert_eq!(first.title.as_deref(), Some("Reading x"));
+    assert!(first.content.is_empty());
+    assert_eq!(first.input.as_ref().unwrap()["path"], "x");
+    assert_eq!(first.output.as_ref().unwrap()["value"], 42);
+    assert!(first.duration_ms.is_some());
+    assert_eq!(reply.tool_calls[1].status, Some(ToolCallStatus::Failed));
+    for (phase, id) in [
+        ("start", "a"),
+        ("start", "b"),
+        ("finish", "b"),
+        ("finish", "a"),
+    ] {
+        assert_eq!(rx.try_recv()?, (phase, id.to_owned()));
+    }
+    assert!(rx.try_recv().is_err());
+    let turn = session.start("wait").await?;
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(3), rx.recv()).await?,
+        Some(("start", "wait".to_owned()))
+    );
+    turn.cancel().await?;
+    turn.result().await?;
+    assert!(rx.try_recv().is_err());
+    assert!(session.prompt("tools").await?.tool_calls.is_empty());
+    agent.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn hook_errors_are_per_turn_and_independent_of_history() -> anyhow::Result<()> {
+    assert!(builder().tool_hook_limits(0, 1).is_err());
+    assert!(builder().tool_hook_limits(1, 0).is_err());
+    let agent = builder()
+        .tool_hook_limits(500, 8)?
+        .on_tool_fallible(|_| async { Err("observer failed") })
+        .spawn()
+        .await?;
+    let session = agent.session(".").await?;
+    let reply = session.prompt("tools").await?;
+    assert_eq!(reply.hook_stats.failed, 4);
+    assert!(reply.tool_calls.is_empty());
+    assert_eq!(
+        session.prompt("next").await?.hook_stats,
+        acp_rs::HookStats::default()
+    );
+    agent.shutdown().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn blocked_tool_hook_does_not_stall_stream_or_another_session() -> anyhow::Result<()> {
+    use acp_rs::ToolEvent;
+    use std::sync::Arc;
+    use tokio::sync::Notify;
+
+    let entered = Arc::new(Notify::new());
+    let release = Arc::new(Notify::new());
+    let agent = builder()
+        .on_tool({
+            let entered = entered.clone();
+            let release = release.clone();
+            move |event| {
+                let entered = entered.clone();
+                let release = release.clone();
+                async move {
+                    if let ToolEvent::Started(tool) = event
+                        && tool.tool_call_id.0.as_ref() == "a"
+                    {
+                        entered.notify_one();
+                        release.notified().await;
+                    }
+                }
+            }
+        })
+        .spawn()
+        .await?;
+    let first = agent.session(".").await?;
+    let other = agent.session(".").await?;
+    let mut turn = first.start("tools").await?;
+    // Keep the observer blocked for the whole check, below its five-second timeout.
+    tokio::time::timeout(Duration::from_secs(3), async {
+        entered.notified().await;
+        let mut text = String::new();
+        while let Some(event) = turn.next_event().await? {
+            if let Some(chunk) = event.text() {
+                text.push_str(chunk);
+            }
+        }
+        assert_eq!(text, "done");
+        let reply = other.prompt_with_tools("metadata").await?;
+        assert_eq!(reply.tool_calls.len(), 1);
+        assert_eq!(reply.tool_calls[0].session_id, *other.id());
+        assert_eq!(reply.tool_calls[0].content[0]["type"], "diff");
+        Ok::<_, Error>(())
+    })
+    .await??;
+    release.notify_one();
+    assert_eq!(
+        turn.result().await?.stop_reason(),
+        Some(&StopReason::EndTurn)
+    );
+    agent.shutdown().await?;
+    Ok(())
+}

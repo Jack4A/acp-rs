@@ -43,6 +43,13 @@ for line in sys.stdin:
    send({'id':rid,'result':{'turn':{'id':'turn-1'}}});active=p['input'][0]['text']
    send({'method':'turn/started','params':{'threadId':sid,'turn':{'id':'turn-1'}}})
    if active=='wait':send({'method':'item/started','params':{'threadId':sid,'item':{'id':'wait','type':'commandExecution','command':'wait'}}})
+   elif active=='mcp':
+    item={'id':'read-1','type':'mcpToolCall','tool':'read_file','server':'files','arguments':{'path':'项目.md'}}
+    send({'method':'item/started','params':{'threadId':sid,'item':item}})
+    del item['tool'], item['arguments']
+    item.update(status='failed',error={'message':'missing'})
+    send({'method':'item/completed','params':{'threadId':sid,'item':item}})
+    xsend('file missing')
    elif active=='permission':send({'id':'approval','method':'item/fileChange/requestApproval','params':{'threadId':sid,'turnId':'turn-1','itemId':'write-1'}})
    else:xsend(active)
    continue
