@@ -536,6 +536,7 @@ impl Agent {
             id: id.clone(),
             cwd,
             events: broadcast::channel(256).0,
+            history: std::sync::OnceLock::new(),
             control: Mutex::new(Control {
                 current: None,
                 queue: VecDeque::new(),
@@ -620,6 +621,37 @@ impl Agent {
             return Err(error);
         }
         Ok(pending)
+    }
+    /// Load an ACP session and retain its initial replay in `Session::history`.
+    /// For larger histories use `resume_with` to consume events sequentially.
+    pub async fn load_session(
+        &self,
+        id: impl Into<SessionId>,
+        cwd: impl Into<PathBuf>,
+    ) -> Result<Session> {
+        let mut history = Vec::new();
+        let mut remaining = Some(16 * 1024 * 1024usize);
+        let session = self
+            .resume_with(id, cwd, |event| {
+                remaining = remaining.and_then(|limit| {
+                    if history.len() >= 16384 {
+                        return None;
+                    }
+                    limit.checked_sub(serde_json::to_vec(&event).ok()?.len())
+                });
+                if remaining.is_some() {
+                    history.push(event);
+                }
+            })
+            .await?;
+        if remaining.is_none() {
+            let _ = session.close().await;
+            return Err(Error::Unsupported(
+                "session history exceeds snapshot limit".into(),
+            ));
+        }
+        let _ = session.0.history.set(history);
+        Ok(session)
     }
     pub async fn resume_with<F>(
         &self,
@@ -708,6 +740,7 @@ pub(crate) struct SessionState {
     id: SessionId,
     cwd: PathBuf,
     events: broadcast::Sender<Arc<SessionNotification>>,
+    history: std::sync::OnceLock<Vec<SessionNotification>>,
     control: Mutex<Control>,
     next: AtomicU64,
     sequence: AtomicU64,
@@ -953,6 +986,11 @@ impl Deref for Reply {
     }
 }
 impl Session {
+    /// Ordered ACP notifications received by `Agent::load_session`. Subsequent
+    /// prompts do not mutate this snapshot. Other constructors leave it empty.
+    pub fn history(&self) -> &[SessionNotification] {
+        self.0.history.get().map_or(&[], Vec::as_slice)
+    }
     fn apply_metadata(&self, response: &Value) {
         if let Some(config) = response.get("configOptions") {
             *self.0.config.lock().unwrap() = serde_json::from_value(config.clone()).ok();

@@ -55,11 +55,12 @@ function dbLease(pid,busy){
   return release;
 }
 
-export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,invalid,unsupported,busy,randomUUID,delay},lease=dbLease){
+export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,send,fail,invalid,unsupported,busy,randomUUID,delay},lease=dbLease){
   const login=()=>fail('Sign in to Doubao Work on this Mac and reconnect',-32000);
   const valid=id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
   const publicId=id=>'doubao-work:'+id;
   const ambiguous=()=>fail('Check Doubao Work before retrying. The desktop task may still be running.',-32019);
+  const incomplete=()=>fail('Cannot verify complete Doubao Work text history. No partial replay was sent.',-32020);
   const available=new Map();
   let owner,pid,active,changing=false,uncertain=false;
   async function invoke(action,params={}){
@@ -73,6 +74,7 @@ export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,
       case 'busy':case 'ambiguous':throw busy();
       case 'approval':throw fail('Review this action in Doubao Work',-32018);
       case 'changed':throw fail('The selected Doubao Work conversation changed',-32017);
+      case 'incomplete':throw incomplete();
       case undefined:if(r)return r;break;
     }
     throw fail('Open one Doubao Work chat window and expand its sidebar',-32016);
@@ -94,11 +96,87 @@ export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,
     if(valid(page.current))ids.add(page.current);
     const sessions=[];
     for(const id of ids){
-      const key=active?.native===id?active.id:publicId(id);
+      const key=publicId(id);
       available.set(key,id);
       sessions.push({sessionId:key,cwd:root,_meta:{scope:'desktop',active:id===page.current}});
     }
     return {sessions};
+  }
+  async function replay(target,id){
+    if(typeof send!=='function')throw unsupported();
+    const release=lease(pid,busy);
+    const same=(a,b)=>a.role===b.role&&a.text===b.text;
+    const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>same(x,b[i]));
+    const deadline=Date.now()+120000;
+    let reads=0;
+    async function snapshot(scroll){
+      while(++reads<=160&&Date.now()<deadline){
+        const frame=await invoke('history',{target,scroll});
+        await delay(200);
+        if(frame.waiting)continue;
+        const rows=frame.items;
+        if(!Array.isArray(rows)||!rows.length||rows.some(x=>!['user','assistant'].includes(x?.role)||
+            typeof x.text!=='string'||!x.text.length))throw incomplete();
+        return frame;
+      }
+      throw incomplete();
+    }
+    async function bottom(){
+      let prev;
+      for(;;){
+        const {items,bottom}=await snapshot('down');
+        if(prev&&equal(prev,items)){
+          if(!bottom)throw incomplete();
+          return items;
+        }
+        prev=items;
+      }
+    }
+    // Older views can retain the last turn below a virtualized gap. Ignore
+    // such pinned rows only when another overlap proves the join.
+    function prepend(rows,history){
+      let end=rows.length;
+      for(;;){
+        const hits=[];
+        for(let n=1;n<=Math.min(history.length,end);n++){
+          if(!same(rows[end-n],history[0]))continue;
+          if(rows.slice(end-n,end).every((x,i)=>same(x,history[i])))hits.push(n);
+        }
+        if(hits.length>1)throw incomplete();
+        if(hits.length===1)return [...rows.slice(0,end-hits[0]),...history];
+        const pinned=rows.length-end;
+        if(!end||pinned>=history.length||!same(rows[end-1],history[history.length-1-pinned]))throw incomplete();
+        end--;
+      }
+    }
+    try{
+      const tail=await bottom();
+      let history=tail,prev=tail,stable=0;
+      for(;;){
+        const {items,top}=await snapshot('up');
+        if(equal(prev,items))stable++;
+        else {
+          history=prepend(items,history);
+          prev=items;
+          stable=0;
+        }
+        if(history.length>4096||history.reduce((n,x)=>n+Buffer.byteLength(x.text),0)>8*1024*1024)
+          throw incomplete();
+        if(stable>=2){
+          if(!top||history[0].role!=='user')throw incomplete();
+          break;
+        }
+      }
+      const restored=await bottom();
+      const shared=Math.min(restored.length,tail.length);
+      if(!equal(restored.slice(-shared),tail.slice(-shared)))throw incomplete();
+      for(const [i,row] of history.entries()){
+        if(i&&i%64===0)await delay(1);
+        send({method:'session/update',params:{sessionId:id,update:{
+          sessionUpdate:row.role==='user'?'user_message_chunk':'agent_message_chunk',
+          content:{type:'text',text:row.text}}}});
+      }
+    }finally{release();}
   }
   async function select(target){
     const before=await status();
@@ -132,19 +210,30 @@ export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,
       if(turn.cancel)return {stopReason:'cancelled'};
       submitted=true;
       await invoke('submit',{target,text});
-      let candidate;
+      let candidate,stopAt=0,settled=0;
       const deadline=Date.now()+120000;
-      while(!turn.cancel&&Date.now()<deadline){
-        await delay(650);
-        if(turn.cancel)break;
-        const r=await invoke('reply',{target:session.native,text,prior});
-        if(turn.cancel)break;
+      let cancelUntil;
+      while(Date.now()<deadline){
+        if(!turn.cancel)await delay(350);
+        else await delay(140);
+        if(turn.cancel){
+          cancelUntil??=Date.now()+10000;
+          if(Date.now()>=cancelUntil)throw ambiguous();
+        }
+        const r=await invoke(turn.cancel&&!stopAt?'stop':'reply',{target:session.native,text,prior});
         if(r.waiting)continue;
         if(!valid(r.id)|| (session.native!==null && session.native!==r.id))throw ambiguous();
         if(session.native===null){
           session.native=r.id;
           available.set(session.id,r.id);
         }
+        if(r.pressed){stopAt=Date.now();continue;}
+        if(stopAt){
+          settled=r.busy===false?settled+1:0;
+          if(settled>=2)return {stopReason:'cancelled',_meta:{desktop:{interrupted:true}}};
+          continue;
+        }
+        if(r.stopped&&!r.busy)return {stopReason:'cancelled'};
         if(typeof r.answer==='string'&&r.answer.trim()&&candidate===r.answer){
           output(session.id,r.answer);
           return {stopReason:'end_turn'};
@@ -152,7 +241,6 @@ export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,
         candidate=r.answer;
       }
       uncertain=true;
-      if(turn.cancel)return {stopReason:'cancelled'};
       throw ambiguous();
     }catch(e){
       if(submitted)uncertain=true;
@@ -169,26 +257,27 @@ export function createDoubaoDesktop(driver,root,{workspace,textOnly,output,fail,
       pid=s.pid;owner=s.stamp;
       const signedIn=s.signedIn===false?false:s.signedIn===true&&!!owner?true:null;
       return {protocolVersion:1,agentInfo:{name:'doubao-work-desktop',version:'1'},
-        agentCapabilities:{loadSession:false,sessionCapabilities:{list:{},resume:{},close:{}}},
-        _meta:{desktop:{signedIn,ready:s.ready===true&&!s.dialogs,busy:!!s.busy,hasDraft:!!s.draft,
-          blank:s.blank===true,scope:'visible-desktop',cancel:'detach',workspace:'desktop-selected'}}};
+        agentCapabilities:{loadSession:true,sessionCapabilities:{list:{},resume:{},close:{}}},
+        _meta:{desktop:{signedIn,trialLabel:s.trialLabel===true,ready:s.ready===true&&!s.dialogs,busy:!!s.busy,hasDraft:!!s.draft,
+          blank:s.blank===true,scope:'visible-desktop',cancel:'native',history:'text',workspace:'desktop-selected'}}};
     }
     if(method==='session/list'){
       if(p.cursor!=null || (p.cwd && workspace(p.cwd)!==root))throw invalid();
       if(changing||active?.turn)throw busy();
       return list();
     }
-    if(method==='session/new'||method==='session/resume'){
+    if(method==='session/new'||method==='session/resume'||method==='session/load'){
       if(changing||active||uncertain)throw busy();
       if(!p.cwd || workspace(p.cwd)!==root)throw invalid();
       if(p.mcpServers?.length||Object.keys(p._meta??{}).length)throw unsupported();
       changing=true;
       try{
-        const resume=method==='session/resume';
+        const resume=method!=='session/new';
         if(resume&&!available.has(p.sessionId))await list();
         if(resume&&!available.has(p.sessionId))throw invalid();
         const native=resume?available.get(p.sessionId):null;
         await select(native);
+        if(method==='session/load')await replay(native,p.sessionId);
         active={native,id:resume?p.sessionId:'doubao-draft:'+randomUUID()};
         return resume?{}:{sessionId:active.id};
       }finally{changing=false;}

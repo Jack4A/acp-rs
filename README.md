@@ -291,12 +291,32 @@ reconnect after a login change.
 List returns identifiers for visible conversations without titles or messages.
 The desktop controls its selected project. The SDK's `cwd` scopes the handle
 and cannot filter the account sidebar or select a native project. An explicit
-resume may navigate the app. History replay is unavailable. Close releases
-only the handle. Text submission is experimental, uses the desktop model and
-can consume quota. It refuses existing drafts, ambiguous windows and busy
-tasks. A cancel after submission detaches locally and the desktop may continue.
-Check the desktop before retrying an uncertain submission. The SDK never
-approves an action or changes the native permission mode.
+resume may navigate the app. Close releases only the local handle.
+
+For an ordered text replay, use `app.load_session(id, &cwd).await?` and read
+`session.history()`. Ordinary resume skips replay. Loading scrolls the selected
+conversation and returns to its latest message. The snapshot contains ACP
+user and assistant text notifications, including partial text left after a
+stop. No content is fabricated for empty interrupted turns. It excludes
+attachments, tool internals and other conversations. A missing page or
+ambiguous join returns an error before any partial history is emitted.
+Desktop replay has limits of 4,096 messages, 8 MiB of text and 120 seconds.
+
+Prompts use the desktop model and can consume quota. Cancellation checks
+the current task and latest user message, presses the native stop control
+at most once, and waits for two idle observations. Inspect the turn result
+after cancelling. A confirmed native stop includes
+`response._meta.desktop.interrupted = true`. The app may keep partial
+text and use earlier prompts as context for the next turn. If the result
+is uncertain, inspect the app before trying again. The SDK never changes
+permissions, approves tools or automatically retries a submission.
+
+The opt-in live example is `examples/doubao_live.rs`. Select a disposable
+test chat and set `DOUBAO_TEST_SESSION` to its listed `doubao-work:` ID.
+The `replay` action prints only message roles and sizes. The `send` and
+`stop` actions each submit one real request and require an explicit
+`--checked-gift-quota` flag. Verify the account's allowance and billing
+before using them. The `trialLabel` field only reflects the menu label.
 
 To check a local signed-in Mac from the repository root, keep a single idle,
 blank chat open with no draft. Run `cargo run --example doubao_readonly` for
@@ -304,8 +324,7 @@ automatic discovery or append `-- explicit` to require the desktop adapter.
 For an optional draft check, run
 `node scripts/doubao-draft-check.mjs --check-empty-draft`. It writes a
 temporary marker and cancels before submission. The test driver blocks send
-and navigation. Only the offline fixtures test reply matching and cancellation
-after submission. Neither of these desktop checks calls a model.
+and navigation. Neither the read-only example nor the draft check calls a model.
 
 Explicit transports include `stream-json` for `qwenwork-cn`,
 `workbuddy-assistant` for `workbuddy` (China) and `doubao-work` for

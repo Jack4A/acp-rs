@@ -142,6 +142,13 @@ async fn resume_by_id_across_process_and_replay_before_response() -> anyhow::Res
         Err(Error::Busy)
     ));
     s.close().await?;
+    assert!(s.history().is_empty());
+    let loaded = a.load_session(id.clone(), temp.path()).await?;
+    assert!(serde_json::to_string(loaded.history())?.contains("durable-nonce"));
+    let before = loaded.history().len();
+    assert_eq!(loaded.prompt("recall").await?.text, "durable-nonce");
+    assert_eq!(loaded.history().len(), before);
+    loaded.close().await?;
     let mut history = Vec::new();
     let replayed = a.resume_with(id, temp.path(), |n| history.push(n)).await?;
     assert_eq!(s.state(), acp_rs::SessionStatus::Closed);

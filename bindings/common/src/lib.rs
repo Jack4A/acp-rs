@@ -395,6 +395,7 @@ pub fn session_snapshot(session: &Session) -> Value {
 }
 pub fn session_field(session: &Session, field: &str) -> acp_rs::Result<Value> {
     match field {
+        "history" => value(session.history()),
         "state" => value(session.state()),
         "settings" => value(session.settings()),
         "usage" => value(session.usage()),

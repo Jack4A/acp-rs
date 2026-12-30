@@ -39,7 +39,7 @@ if (kap && !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(origin)) throw invalid()
 const root = kap ? workspace(env.ACP_KAP_CWD) : null;
 const db = env.ACP_DESKTOP_PROTOCOL === 'doubao-desktop'
   ? createDoubaoDesktop(macDoubaoDriver(doubaoMac,env.ACP_DB_BUNDLE,env.ACP_DB_START==='1'),
-      workspace(env.ACP_DB_CWD),{workspace,textOnly,output,fail,invalid,unsupported,busy,randomUUID,delay})
+      workspace(env.ACP_DB_CWD),{workspace,textOnly,output,send,fail,invalid,unsupported,busy,randomUUID,delay})
   : null;
 const oc = env.ACP_DESKTOP_PROTOCOL === 'opencode-server'
   ? openCodeService(env.ACP_OPENCODE_CLI,workspace(env.ACP_OPENCODE_CWD),{send,fail,invalid,busy,unsupported,workspace,textOnly,output})
