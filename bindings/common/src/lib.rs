@@ -57,7 +57,17 @@ pub fn error(error: &Error) -> Value {
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Kap {
+    port: u16,
+    cwd: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Options {
+    kap: Option<Kap>,
+    doubao_work_model: Option<String>,
+    transport: Option<String>,
+    runtime: Option<acp_rs::Runtime>,
     agent: Option<String>,
     executable: Option<String>,
     #[serde(default)]
@@ -73,6 +83,8 @@ struct Options {
     #[serde(default)]
     models: Vec<ModelOptions>,
     provider: Option<ProviderOptions>,
+    opencode_provider: Option<String>,
+    opencode_config: Option<String>,
     #[serde(default)]
     allow_url_elicitation: bool,
 }
@@ -91,23 +103,127 @@ struct ProviderOptions {
     api_key_env: Option<String>,
     api_key: Option<String>,
 }
-pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
-    let options: Options = parse(options)?;
-    let mut builder = match &options.agent {
-        Some(name) => name.parse::<AgentKind>()?.builder(),
-        None => Agent::command(options.executable.as_ref().ok_or_else(|| {
-            acp_rs::Error::InvalidConfig("agent or executable is required".into())
-        })?),
+/// The core owns scanning, ranking, validation and every active check.
+pub async fn discover(search: Value, selection: Option<Value>) -> acp_rs::Result<Value> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Selection {
+        edition: String,
+        #[serde(default)]
+        preference: acp_rs::Preference,
+    }
+    let search: acp_rs::Search = parse(search)?;
+    let found = search.discover().await?;
+    if let Some(selection) = selection {
+        let request: Selection = parse(selection)?;
+        return value(found.select(&request.edition, request.preference)?);
+    }
+    value(found)
+}
+
+pub async fn probe(runtime: Value, options: Value) -> acp_rs::Result<Value> {
+    let runtime: acp_rs::Runtime = parse(runtime)?;
+    value(runtime.probe(parse(options)?).await?)
+}
+
+pub async fn spawn_builder(mut input: Value) -> acp_rs::Result<AgentBuilder> {
+    let Some(request) = input.as_object_mut().and_then(|o| o.remove("connect")) else {
+        return builder(input);
     };
-    if let Some(executable) = options.executable {
+    let request: acp_rs::ConnectOptions = parse(request)?;
+    let mut options: Options = parse(input)?;
+    if options.agent.is_some()
+        || options.executable.is_some()
+        || options.runtime.is_some()
+        || options.kap.is_some()
+        || options.doubao_work_model.is_some()
+        || options.transport.is_some()
+        || !options.args.is_empty()
+        || options.env.keys().any(|k| {
+            k.starts_with("ACP_KAP_")
+                || matches!(
+                    k.as_str(),
+                    "ACP_DESKTOP_PROTOCOL" | "ACP_DOUBAO_MODEL" | "ACP_QWENWORK_CLI"
+                )
+        })
+    {
+        return Err(Error::InvalidConfig(
+            "conflicting automatic connection options".into(),
+        ));
+    }
+    options.offline = true;
+    configure(request.builder().await?, options)
+}
+
+pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
+    let mut options: Options = parse(options)?;
+    if options.transport.is_some()
+        && (options.runtime.is_none() || options.transport.as_deref() != Some("stream-json"))
+    {
+        return Err(Error::InvalidConfig(
+            "stream-json requires an explicit runtime".into(),
+        ));
+    }
+    let mut builder = if options.kap.is_some() || options.doubao_work_model.is_some() {
+        if (options.kap.is_some() && options.doubao_work_model.is_some())
+            || options.agent.is_some()
+            || options.runtime.is_some()
+            || options.executable.is_some()
+            || !options.args.is_empty()
+            || options.env.keys().any(|k| {
+                matches!(
+                    k.as_str(),
+                    "ACP_KAP_ORIGIN" | "ACP_KAP_CWD" | "ACP_DESKTOP_PROTOCOL" | "ACP_DOUBAO_MODEL"
+                )
+            })
+        {
+            return Err(Error::InvalidConfig(
+                "conflicting desktop transport options".into(),
+            ));
+        }
+        if let Some(kap) = options.kap.take() {
+            Agent::kimi_desktop(kap.port, kap.cwd)?
+        } else {
+            Agent::doubao_work(options.doubao_work_model.take().unwrap())?
+        }
+    } else {
+        match (&options.runtime, &options.agent) {
+            (Some(runtime), None)
+                if options.executable.is_none() && options.transport.is_some() =>
+            {
+                runtime.stream_json_builder()?
+            }
+            (Some(runtime), None) if options.executable.is_none() => runtime.builder()?,
+            (Some(_), _) => {
+                return Err(Error::InvalidConfig(
+                    "runtime conflicts with agent or executable".into(),
+                ));
+            }
+            (None, Some(name)) => name.parse::<AgentKind>()?.builder(),
+            (None, None) => Agent::command(options.executable.as_ref().ok_or_else(|| {
+                acp_rs::Error::InvalidConfig("agent or executable is required".into())
+            })?),
+        }
+    };
+    if let Some(executable) = options.executable.take() {
         builder = builder.executable(executable);
     }
+    configure(builder, options)
+}
+
+fn configure(mut builder: AgentBuilder, options: Options) -> acp_rs::Result<AgentBuilder> {
     builder = builder.args(options.args).offline(options.offline);
     for (key, val) in options.env {
         builder = builder.env(key, val);
     }
     if let Some(model) = options.model {
         builder = builder.model(model);
+    }
+    if let Some(provider) = options.opencode_provider {
+        builder = builder.opencode_provider(provider);
+    }
+    if let Some(path) = options.opencode_config {
+        builder = builder.opencode_config(path);
     }
     if let Some(effort) = options.thinking_effort {
         builder = builder.thinking_effort(effort);
@@ -133,6 +249,7 @@ pub fn builder(options: Value) -> acp_rs::Result<AgentBuilder> {
             "responses" => Provider::responses(entry.base_url),
             "messages" => Provider::messages(entry.base_url),
             "chat-completions" => Provider::chat_completions(entry.base_url),
+            "google" => Provider::google(entry.base_url),
             _ => {
                 return Err(acp_rs::Error::InvalidConfig(
                     "unknown provider protocol".into(),
@@ -163,6 +280,9 @@ struct SessionInput {
     #[serde(default)]
     mcp_servers: Vec<McpServer>,
     meta: Option<Meta>,
+}
+pub fn workbuddy_command(input: Value) -> acp_rs::Result<acp_rs::WorkBuddyCommand> {
+    parse(input)
 }
 pub fn session_options(input: Value) -> acp_rs::Result<SessionOptions> {
     let input: SessionInput = parse(input)?;
@@ -258,6 +378,7 @@ pub fn agent_snapshot(agent: &Agent) -> Value {
 }
 pub fn agent_field(agent: &Agent, field: &str) -> acp_rs::Result<Value> {
     match field {
+        "route" => value(agent.route()),
         "info" => value(agent.info()),
         "capabilities" => value(agent.capabilities()),
         "authentication" => value(agent.authentication()),

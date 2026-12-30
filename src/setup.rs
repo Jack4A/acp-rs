@@ -86,7 +86,7 @@ impl AgentKind {
         let mut builder = Agent::command(self.executable())
             .args(self.arguments().iter().copied())
             .preset(self.package())
-            .model_adapter(adapter);
+            .model_adapter(adapter, self);
         builder.command.backend = backend;
         builder
     }

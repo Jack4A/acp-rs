@@ -57,6 +57,10 @@ async fn close_can_retry_and_concurrent_callers_share_cleanup() -> anyhow::Resul
     let session = agent.session(".").await?;
     assert!(matches!(session.close().await, Err(Error::Rpc { .. })));
     assert_eq!(session.state(), acp_rs::SessionStatus::Idle);
+    assert!(matches!(
+        agent.resume(session.id().clone(), ".").await,
+        Err(Error::Busy)
+    ));
     assert_eq!(session.prompt("still open").await?.text, "still open");
     let close = {
         let session = session.clone();
@@ -70,6 +74,10 @@ async fn close_can_retry_and_concurrent_callers_share_cleanup() -> anyhow::Resul
     .await?;
     assert!(matches!(
         session.start("must not run").await,
+        Err(Error::Busy)
+    ));
+    assert!(matches!(
+        agent.resume(session.id().clone(), ".").await,
         Err(Error::Busy)
     ));
     close.abort();
@@ -133,15 +141,16 @@ async fn resume_by_id_across_process_and_replay_before_response() -> anyhow::Res
         a.resume(id.clone(), temp.path()).await,
         Err(Error::Busy)
     ));
-    drop(s);
+    s.close().await?;
     let mut history = Vec::new();
-    let s = a.resume_with(id, temp.path(), |n| history.push(n)).await?;
+    let replayed = a.resume_with(id, temp.path(), |n| history.push(n)).await?;
+    assert_eq!(s.state(), acp_rs::SessionStatus::Closed);
     assert!(
         history
             .iter()
             .any(|n| serde_json::to_string(n).unwrap().contains("durable-nonce"))
     );
-    assert_eq!(s.prompt("recall").await?.text, "durable-nonce");
+    assert_eq!(replayed.prompt("recall").await?.text, "durable-nonce");
     assert!(a.resume("missing", temp.path()).await.is_err());
     a.shutdown().await?;
     Ok(())

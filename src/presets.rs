@@ -1,7 +1,7 @@
 //! Small preset resolver. No global installations or agent credential management.
 use crate::{AgentBuilder, Command, Error, Result};
 use std::path::{Path, PathBuf};
-fn executable(path: &Path) -> bool {
+pub(crate) fn executable(path: &Path) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -57,6 +57,30 @@ impl AgentBuilder {
         Ok(prepared)
     }
     pub(crate) async fn prepare_cli(mut self) -> Result<Self> {
+        if let Some(runtime) = &self.runtime {
+            if self.command.executable != runtime.program()
+                && self.command.backend != crate::native::Backend::ClaudeSdk
+            {
+                return Err(Error::InvalidConfig(
+                    "cannot override a selected runtime".into(),
+                ));
+            }
+            if self.command.backend != crate::native::Backend::ClaudeSdk {
+                let protocol = runtime.protocol_args()?;
+                if self
+                    .command
+                    .args
+                    .iter()
+                    .skip(protocol.len() + usize::from(runtime.interpreter.is_some()))
+                    .any(|arg| protocol.contains(&arg.as_str()))
+                {
+                    return Err(Error::InvalidConfig(
+                        "runtime already includes protocol arguments".into(),
+                    ));
+                }
+            }
+            runtime.validate().await?;
+        }
         let Some(package) = self.package.take() else {
             return Ok(self);
         };

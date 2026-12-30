@@ -93,9 +93,21 @@ impl State {
                 self.rpc.send(json!({"method":"initialized"})).await?;
                 let m = self.rpc.request("model/list", json!({})).await?;
                 *self.models.lock().await = m["data"].as_array().cloned().unwrap_or_default();
-                Ok(
-                    json!({"protocolVersion":1,"agentInfo":{"name":"codex-native","version":"app-server"},"agentCapabilities":{"loadSession":true,"sessionCapabilities":{"resume":{},"list":{},"close":{}}},"authMethods":[],"_meta":{"steering":{"supported":true}}}),
+                let mut info = json!({"protocolVersion":1,"agentInfo":{"name":"codex-native","version":"app-server"},"agentCapabilities":{"loadSession":true,"sessionCapabilities":{"resume":{},"list":{},"close":{}}},"authMethods":[],"_meta":{"steering":{"supported":true}}});
+                // Only report the app-server's own status. Older servers may
+                // not implement this call. Never return account or plan data.
+                if let Ok(Ok(status)) = tokio::time::timeout(
+                    std::time::Duration::from_secs(10),
+                    self.rpc
+                        .request("account/read", json!({"refreshToken":false})),
                 )
+                .await
+                    && let Some(account) = status.get("account")
+                    && (account.is_null() || account["type"].is_string())
+                {
+                    info["_meta"]["nativeAuth"] = json!({"signedIn":!account.is_null()});
+                }
+                Ok(info)
             }
             "session/new" | "session/resume" | "session/load" => {
                 if p.get("_meta")
@@ -289,11 +301,11 @@ impl State {
             "session/list" => {
                 let r = self
                     .rpc
-                    .request("thread/list", json!({"cursor":p["cursor"]}))
+                    .request("thread/list", json!({"cursor":p["cursor"],"cwd":p["cwd"]}))
                     .await?;
-                Ok(
-                    json!({"sessions":r["data"].as_array().into_iter().flatten().map(|s|json!({"sessionId":s["id"],"cwd":s["cwd"],"title":s["name"]})).collect::<Vec<_>>(),"nextCursor":r["nextCursor"]}),
-                )
+                Ok(json!({"sessions":r["data"].as_array().into_iter().flatten()
+                        .filter(|s| p["cwd"].is_null() || p["cwd"] == s["cwd"])
+                        .map(|s|json!({"sessionId":s["id"],"cwd":s["cwd"],"title":s["name"]})).collect::<Vec<_>>(),"nextCursor":r["nextCursor"]}))
             }
             "session/close" => {
                 self.rpc

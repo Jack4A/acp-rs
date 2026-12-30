@@ -12,7 +12,7 @@ documentation = "https://docs.rs/acp-rs"
 readme = "README.md"
 keywords = ["acp", "agent", "codex", "claude", "async"]
 categories = ["api-bindings", "asynchronous", "development-tools"]
-include = ["/src/**", "/bridge/claude.mjs", "/bridge/package.json", "/bridge/package-lock.json", "/examples/**", "/tests/**", "/README.md", "/LICENSE-*", "/Cargo.lock"]
+include = ["/src/**", "/bridge/claude.mjs", "/bridge/desktop.mjs", "/bridge/codex-ws.mjs", "/bridge/doubao-desktop.mjs", "/bridge/doubao-mac.js", "/bridge/opencode-server.mjs", "/bridge/workbuddy*.mjs", "/bridge/NOTICE-workbuddy.txt", "/bridge/package.json", "/bridge/package-lock.json", "/examples/**", "/tests/**", "/README.md", "/LICENSE-*", "/Cargo.lock"]
 
 [workspace]
 members = ["bindings/common"]

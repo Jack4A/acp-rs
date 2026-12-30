@@ -3,6 +3,7 @@ use crate::{AgentBuilder, Error, Result, Session, schema::*};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
+mod opencode_config;
 
 /// A model registered before spawning the agent. `id` is the provider's real model ID.
 #[derive(Debug, Clone)]
@@ -35,6 +36,7 @@ enum Protocol {
     Responses,
     Messages,
     ChatCompletions,
+    Google,
 }
 #[derive(Clone)]
 enum Credential {
@@ -80,6 +82,12 @@ impl Provider {
             ..Self::responses(base_url)
         }
     }
+    pub fn google(base_url: impl Into<String>) -> Self {
+        Self {
+            protocol: Protocol::Google,
+            ..Self::responses(base_url)
+        }
+    }
     pub fn api_key_env(mut self, name: impl Into<String>) -> Self {
         self.credential = Some(Credential::Env(name.into()));
         self
@@ -113,6 +121,9 @@ pub(crate) enum Adapter {
 }
 #[derive(Clone, Default)]
 pub(crate) struct Settings {
+    kind: Option<crate::AgentKind>,
+    opencode_provider: Option<String>,
+    opencode_config: Option<PathBuf>,
     adapter: Adapter,
     definitions: Vec<Model>,
     provider: Option<Provider>,
@@ -137,7 +148,8 @@ impl Settings {
     }
 }
 impl AgentBuilder {
-    pub(crate) fn model_adapter(mut self, adapter: Adapter) -> Self {
+    pub(crate) fn model_adapter(mut self, adapter: Adapter, kind: crate::AgentKind) -> Self {
+        self.models.kind = Some(kind);
         self.models.adapter = adapter;
         self
     }
@@ -177,6 +189,7 @@ impl AgentBuilder {
         Ok(value)
     }
     pub(crate) fn prepare_models(&mut self) -> Result<()> {
+        self.import_opencode()?;
         let settings = self.models.clone();
         if settings.adapter == Adapter::Claude
             && self.defaults.approval.is_some()
@@ -212,9 +225,11 @@ impl AgentBuilder {
                 "default model must not be empty".into(),
             ));
         }
-        if settings.adapter == Adapter::Acp {
-            if !settings.definitions.is_empty() || settings.provider.is_some() {
-                return Err(Error::Unsupported("custom model registration needs a Codex, Claude or OpenCode preset; standard ACP model query/switch remains available".into()));
+        if settings.adapter == Adapter::Acp && settings.provider.is_none() {
+            if !settings.definitions.is_empty() {
+                return Err(Error::Unsupported(
+                    "custom model registration requires a supported provider".into(),
+                ));
             }
             return Ok(());
         }
@@ -234,7 +249,7 @@ impl AgentBuilder {
                 Adapter::Codex => provider.protocol == Protocol::Responses,
                 Adapter::Claude => provider.protocol == Protocol::Messages,
                 Adapter::OpenCode => true,
-                Adapter::Acp => false,
+                Adapter::Acp => self.accepts_protocol(provider.protocol),
             };
             if !supported {
                 return Err(Error::Unsupported(
@@ -326,13 +341,17 @@ impl AgentBuilder {
                     let npm = match provider.protocol {
                         Protocol::Responses => "aisdk:@ai-sdk/openai",
                         Protocol::Messages => "aisdk:@ai-sdk/anthropic",
-                        Protocol::ChatCompletions => "aisdk:@ai-sdk/openai-compatible",
+                        Protocol::ChatCompletions => "@opencode/ai/providers/openai-compatible",
+                        Protocol::Google => "aisdk:@ai-sdk/google",
                     };
                     let mut options = json!({"baseURL":provider.base_url});
                     if let Some(key) = &key_env {
                         options["apiKey"] = json!(format!("{{env:{key}}}"));
                     }
                     config["providers"]["sdk"] = json!({"name":"SDK provider", "package":npm, "settings":options,"models":{}});
+                    if let Some(key) = &key_env {
+                        config["providers"]["sdk"]["env"] = json!([key]);
+                    }
                 }
                 for model in &settings.definitions {
                     let (provider, id) = if settings.provider.is_some() {
@@ -389,7 +408,12 @@ impl AgentBuilder {
                     if native.get("provider").is_some() {
                         let route = &config["providers"]["sdk"];
                         object_path(&mut native, &["provider"])?;
-                        native["provider"]["sdk"] = json!({"name":route["name"],"npm":route["package"].as_str().unwrap().trim_start_matches("aisdk:"),"options":route["settings"],"models":route["models"]});
+                        let npm = route["package"]
+                            .as_str()
+                            .unwrap()
+                            .trim_start_matches("aisdk:")
+                            .replace("@opencode/ai/providers/", "@ai-sdk/");
+                        native["provider"]["sdk"] = json!({"name":route["name"],"npm":npm,"options":route["settings"],"models":route["models"]});
                         if let Some(allow) = native.get_mut("enabled_providers") {
                             let allow = allow.as_array_mut().ok_or_else(|| {
                                 Error::InvalidConfig(
@@ -567,7 +591,7 @@ impl AgentBuilder {
                     .env
                     .insert("CODEX_CONFIG".into(), config.to_string());
             }
-            Adapter::Acp => unreachable!(),
+            Adapter::Acp => self.configure_acp_provider(&settings, key_env.as_deref())?,
         }
         Ok(())
     }
@@ -686,6 +710,29 @@ fn merge_config(target: &mut Value, source: Value) {
 }
 
 impl Session {
+    /// A newly mounted OpenCode provider can be published in a later
+    /// config_option_update. Wait for the exact ID without retrying any RPC.
+    pub(crate) async fn initial_model(&self, name: &str) -> Result<()> {
+        let settings = &self.0.agent.0.models;
+        if settings.opencode() && settings.provider.is_some() {
+            let expected = settings.wire_id(name);
+            let mut events = self.events();
+            let wait = async {
+                while !self.models().is_ok_and(|list| {
+                    list.current == expected || list.models.iter().any(|m| m.id == expected)
+                }) {
+                    events.next().await?;
+                }
+                Ok::<_, Error>(())
+            };
+            if let Ok(result) = tokio::time::timeout(std::time::Duration::from_secs(2), wait).await
+            {
+                result?;
+            }
+        }
+        self.set_model(name).await
+    }
+
     fn model_selector(&self) -> Result<SessionConfigOption> {
         let config = self.config().ok_or_else(|| {
             Error::Unsupported("agent has not advertised model configuration".into())
@@ -800,7 +847,11 @@ mod tests {
         );
         assert_eq!(
             v["providers"]["sdk"]["package"],
-            "aisdk:@ai-sdk/openai-compatible"
+            "@opencode/ai/providers/openai-compatible"
+        );
+        assert_eq!(
+            v["providers"]["sdk"]["env"][0],
+            "AGENT_ACP_PROVIDER_API_KEY"
         );
         assert_eq!(v["model"], "sdk/coder");
         assert_eq!(v["permissions"][0]["effect"], "deny");
@@ -826,7 +877,7 @@ mod tests {
             std::fs::create_dir(original.path().join("sessions")).unwrap();
             std::fs::write(original.path().join("sessions/keep"), "keep").unwrap();
             let mut b = Agent::command("unused")
-                .model_adapter(adapter)
+                .model_adapter(adapter, crate::AgentKind::Claude)
                 .env(var, original.path().to_string_lossy())
                 .env(
                     "XDG_CACHE_HOME",

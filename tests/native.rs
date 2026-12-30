@@ -20,6 +20,15 @@ async fn native_codex_routes_controls_history_and_permissions() -> anyhow::Resul
         .on_permission(|_| async { PermissionDecision::AllowOnce })
         .spawn()
         .await?;
+    let meta = a.info().meta.as_ref().unwrap();
+    assert_eq!(meta["nativeAuth"], serde_json::json!({"signedIn":true}));
+    assert!(matches!(
+        a.authentication(),
+        acp_rs::AuthenticationStatus::Authenticated { .. }
+    ));
+    assert!(!serde_json::to_string(meta)?.contains("private@example"));
+    let rows = a.list_sessions(Some(temp.path().to_owned()), None).await?;
+    assert_eq!(rows.sessions.len(), 1);
     let s = a.session(temp.path()).await?;
     assert_eq!(s.prompt("hello").await?.text, "hello");
     s.set_thinking_effort("high").await?;

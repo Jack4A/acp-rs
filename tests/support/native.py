@@ -36,6 +36,11 @@ for line in sys.stdin:
    xsend('allowed' if v.get('result',{}).get('decision')=='accept' else 'denied');continue
   if method=='initialized':continue
   if method=='initialize':result={'userAgent':'native-fixture'}
+  elif method=='account/read':
+   assert p=={'refreshToken':False}
+   result={'account':{'type':'chatgpt','email':'private@example.invalid'}}
+  elif method=='thread/list':
+   result={'data':[{'id':'mine','cwd':p['cwd'],'name':'mine'},{'id':'other','cwd':'/unrelated','name':'other'}]}
   elif method=='model/list':result={'data':[{'id':'one','displayName':'One','supportedReasoningEfforts':[{'reasoningEffort':'low'},{'reasoningEffort':'high'}]}]}
   elif method in ('thread/start','thread/resume'):result={'thread':{'id':sid},'model':'one','reasoningEffort':'low'}
   elif method=='thread/items/list':result={'data':[{'turnId':'previous','item':{'type':'agentMessage','id':'previous-message','text':'HISTORY_MARKER'}}],'nextCursor':None}

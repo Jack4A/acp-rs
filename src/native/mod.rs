@@ -9,6 +9,9 @@ use tokio::sync::mpsc;
 pub(crate) enum Backend {
     #[default]
     Acp,
+    SingleAcp,
+    WorkBuddy,
+    QwenWork,
     Codex,
     Claude,
     ClaudeSdk,

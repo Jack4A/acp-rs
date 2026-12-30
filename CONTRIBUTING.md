@@ -11,7 +11,7 @@ cargo fmt --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --all-targets --locked
 cargo test --doc --locked
-node --test bridge/claude.test.mjs
+node --test bridge/*.test.mjs
 cargo package --allow-dirty --locked
 ```
 

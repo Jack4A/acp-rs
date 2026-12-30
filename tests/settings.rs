@@ -264,3 +264,33 @@ async fn build_does_not_clear_an_existing_approval_mode() -> anyhow::Result<()> 
     ));
     Ok(())
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn new_opencode_session_waits_for_the_selected_provider() -> anyhow::Result<()> {
+    use std::{fs, os::unix::fs::PermissionsExt};
+    let tmp = tempfile::tempdir()?;
+    let file = tmp.path().join("opencode");
+    fs::write(
+        &file,
+        format!(
+            "#!/bin/sh\nexec python3 \"{}/tests/support/agent.py\"\n",
+            env!("CARGO_MANIFEST_DIR")
+        ),
+    )?;
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o755))?;
+    let agent = Agent::opencode()
+        .executable(file)
+        .env("HOME", tmp.path().to_string_lossy())
+        .env("ACP_TEST_SETTINGS", "late-provider")
+        .add_model(Model::new("small"))
+        .provider(Provider::chat_completions("http://127.0.0.1:1/v1").api_key("fixture"))
+        .model("small")
+        .offline(true)
+        .spawn()
+        .await?;
+    let session = agent.session(tmp.path()).await?;
+    assert_eq!(session.model()?, "sdk/small");
+    agent.shutdown().await?;
+    Ok(())
+}

@@ -12,7 +12,8 @@ pub enum AuthenticationStatus {
     Authenticating {
         method_id: AuthMethodId,
     },
-    /// The Agent completed authenticate; this does not verify a particular model entitlement.
+    /// The Agent completed authenticate or a native adapter verified a signed-in account.
+    /// This does not verify a particular model entitlement.
     Authenticated {
         method_id: AuthMethodId,
     },

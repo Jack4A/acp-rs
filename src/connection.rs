@@ -51,9 +51,10 @@ struct Write {
 }
 pub(crate) struct Connection {
     native_cleanup: bool,
+    single_session: Option<AtomicBool>,
     writer: mpsc::Sender<Write>,
     pending: Pending,
-    pub routes: Mutex<HashMap<SessionId, Weak<SessionState>>>,
+    routes: Mutex<HashMap<SessionId, Weak<SessionState>>>,
     pub interactions: Interactions,
     pub authentication: watch::Sender<crate::AuthenticationStatus>,
     early: Mutex<VecDeque<Arc<SessionNotification>>>,
@@ -128,6 +129,8 @@ impl Connection {
         let (closed, _) = watch::channel(false);
         let stderr = Arc::new(Mutex::new(Vec::new()));
         let connection = Arc::new(Self {
+            single_session: (command.backend == crate::native::Backend::SingleAcp)
+                .then(|| AtomicBool::new(false)),
             native_cleanup: command.backend == crate::native::Backend::ClaudeSdk,
             writer,
             pending: Default::default(),
@@ -143,7 +146,9 @@ impl Connection {
             stderr: stderr.clone(),
         });
         let weak = Arc::downgrade(&connection);
-        let mut reader = tokio::spawn(async move { read_loop(output, weak, handlers).await });
+        let workbuddy = command.backend == crate::native::Backend::WorkBuddy;
+        let mut reader =
+            tokio::spawn(async move { read_loop(output, weak, handlers, workbuddy).await });
         let writer = tokio::spawn(async move {
             while let Some(write) = outgoing.recv().await {
                 let result = async {
@@ -177,13 +182,7 @@ impl Connection {
         });
         let weak = Arc::downgrade(&connection);
         let task = tokio::spawn(async move {
-            struct Group(u32);
-            impl Drop for Group {
-                fn drop(&mut self) {
-                    kill_group(self.0, 9);
-                }
-            }
-            let _group = Group(pid);
+            let _group = ProcessGroup(pid);
             let mut requested = false;
             let mut reader_done = false;
             let mut status = None;
@@ -261,6 +260,15 @@ impl Connection {
         });
         Ok(())
     }
+    pub fn unregister(&self, state: &Arc<SessionState>) {
+        let mut routes = self.routes.lock().unwrap();
+        if routes
+            .get(&state.id)
+            .is_some_and(|route| std::ptr::eq(route.as_ptr(), Arc::as_ptr(state)))
+        {
+            routes.remove(&state.id);
+        }
+    }
     pub fn fail_all(&self, error: Error) {
         self.accepting.store(false, Ordering::Release);
         self.authentication
@@ -297,6 +305,15 @@ impl Connection {
         params: P,
         submitted: Option<watch::Sender<bool>>,
     ) -> Result<R> {
+        // Doubao binds the subprocess to exactly one native session. Never
+        // reuse it after cancellation or an ambiguous response.
+        let reservation = self
+            .single_session
+            .as_ref()
+            .filter(|_| matches!(method, "session/new" | "session/resume" | "session/load"));
+        if reservation.is_some_and(|used| used.swap(true, Ordering::AcqRel)) {
+            return Err(Error::Busy);
+        }
         let id = self.next.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         {
@@ -320,6 +337,9 @@ impl Connection {
         }
         let response = rx.await.map_err(|_| Error::Closed)?;
         if matches!(&response, Err(Error::Rpc { code: -32000, .. })) {
+            if let Some(used) = reservation {
+                used.store(false, Ordering::Release);
+            }
             self.authentication.send_if_modified(|state| {
                 if matches!(
                     state,
@@ -371,6 +391,12 @@ impl Connection {
         }
     }
 }
+pub(crate) struct ProcessGroup(pub(crate) u32);
+impl Drop for ProcessGroup {
+    fn drop(&mut self) {
+        kill_group(self.0, 9);
+    }
+}
 fn kill_group(pid: u32, signal: i32) {
     #[cfg(unix)]
     unsafe {
@@ -385,7 +411,9 @@ async fn read_loop<R: tokio::io::AsyncRead + Unpin>(
     output: R,
     connection: Weak<Connection>,
     handlers: Handlers,
+    mut workbuddy_banner: bool,
 ) -> Result<()> {
+    let mut banner_bytes = 0;
     let mut reader = BufReader::new(output);
     let mut line = Vec::new();
     loop {
@@ -416,6 +444,18 @@ async fn read_loop<R: tokio::io::AsyncRead + Unpin>(
             if done {
                 break;
             }
+        }
+        // WorkBuddy Lite 2.185 prints its startup banner on stdout. Accept
+        // only a bounded prefix of non-JSON lines, never a malformed RPC frame.
+        if workbuddy_banner {
+            if line.trim_ascii_start().first() != Some(&b'{') {
+                banner_bytes += line.len();
+                if banner_bytes > 65536 {
+                    return Err(Error::Json("WorkBuddy startup banner too long".into()));
+                }
+                continue;
+            }
+            workbuddy_banner = false;
         }
         if line.iter().all(u8::is_ascii_whitespace) {
             continue;

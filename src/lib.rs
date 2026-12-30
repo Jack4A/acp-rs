@@ -13,9 +13,20 @@ mod models;
 mod settings;
 pub use settings::{SessionSettings, Setting, SettingChoice};
 mod claude_sdk;
+mod connect;
 mod cursor;
+mod desktop;
+mod workbuddy;
+pub use connect::{ConnectOptions, ConnectionRoute, Transport};
+pub use workbuddy::WorkBuddyCommand;
+mod discovery;
+pub use discovery::{
+    DesktopService, Discovery, DiscoveryIssue, Preference, Runtime, Search, Source,
+};
 mod native;
 mod presets;
+mod probe;
+pub use probe::{ProbeLevel, ProbeOptions, ProbeReport};
 mod setup;
 pub use setup::{AgentKind, Installation};
 pub mod schema;
@@ -30,7 +41,7 @@ use std::{
     ops::Deref,
     path::{Path, PathBuf},
     sync::{
-        Arc, Mutex, Weak,
+        Arc, Mutex,
         atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering},
     },
     time::Duration,
@@ -125,11 +136,14 @@ impl Command {
 }
 #[derive(Clone)]
 pub struct AgentBuilder {
+    route: Option<ConnectionRoute>,
+    desktop_launch: Option<Arc<Command>>,
     command: Command,
     permission: Permission,
     elicitation: Option<Elicitation>,
     interaction: Option<interaction::InteractionHandler>,
     url_elicitation: bool,
+    runtime: Option<Arc<Runtime>>,
     package: Option<&'static str>,
     offline: bool,
     models: models::Settings,
@@ -138,11 +152,14 @@ pub struct AgentBuilder {
 impl AgentBuilder {
     fn new(command: Command) -> Self {
         Self {
+            route: None,
+            desktop_launch: None,
             command,
             elicitation: None,
             interaction: None,
             url_elicitation: false,
             package: None,
+            runtime: None,
             offline: false,
             models: models::Settings::default(),
             defaults: settings::Defaults::default(),
@@ -209,8 +226,32 @@ impl AgentBuilder {
         let mut configured = self;
         configured.prepare_models()?;
         let prepared = configured.prepare().await?;
-        Agent::spawn_inner(
-            prepared.command,
+        // Do not allow a discovered local service credential to be redirected
+        // to another process, preload script or HTTP destination.
+        if let Some(expected) = &prepared.desktop_launch
+            && (prepared.command.executable != expected.executable
+                || prepared.command.args != expected.args
+                || prepared.command.env != expected.env)
+        {
+            return Err(Error::InvalidConfig(
+                "automatic desktop launch cannot be overridden".into(),
+            ));
+        }
+        // Only our own adapters can attest native login. Never trust this
+        // extension when it comes from an arbitrary stdio agent.
+        let native_status = if prepared.command.backend == native::Backend::Codex {
+            Some(("nativeAuth", "codex-account"))
+        } else if prepared.desktop_launch.is_some() {
+            match prepared.route.as_ref().map(|route| route.protocol.as_str()) {
+                Some("wbipc") => Some(("desktop", "workbuddy-desktop")),
+                Some("doubao-desktop") => Some(("desktop", "doubao-desktop")),
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let mut agent = Agent::spawn_inner(
+            desktop::launch(prepared.command)?,
             prepared.permission,
             prepared.elicitation,
             prepared.interaction,
@@ -218,7 +259,41 @@ impl AgentBuilder {
             prepared.models,
             prepared.defaults,
         )
-        .await
+        .await?;
+        if let Some((key, method)) = native_status
+            && agent
+                .info()
+                .meta
+                .as_ref()
+                .and_then(|m| m.get(key))
+                .is_some_and(|value| value["signedIn"] == true)
+        {
+            agent.0.connection.authentication.send_if_modified(|state| {
+                if !matches!(state, AuthenticationStatus::Unverified) {
+                    return false;
+                }
+                *state = AuthenticationStatus::Authenticated {
+                    method_id: method.into(),
+                };
+                true
+            });
+        }
+        if native_status == Some(("desktop", "doubao-desktop"))
+            && agent
+                .info()
+                .meta
+                .as_ref()
+                .and_then(|m| m.get("desktop"))
+                .is_some_and(|v| v["signedIn"] == false)
+        {
+            agent
+                .0
+                .connection
+                .authentication
+                .send_replace(AuthenticationStatus::Required);
+        }
+        agent.1 = prepared.route.map(Arc::new);
+        Ok(agent)
     }
 }
 #[derive(Debug, Clone)]
@@ -265,7 +340,7 @@ impl Drop for AgentInner {
     }
 }
 #[derive(Clone)]
-pub struct Agent(Arc<AgentInner>);
+pub struct Agent(Arc<AgentInner>, Option<Arc<ConnectionRoute>>);
 #[derive(Debug, Clone, Serialize)]
 pub struct Capabilities {
     pub resume: bool,
@@ -367,12 +442,15 @@ impl Agent {
                 return Err(Error::InitializeTimeout);
             }
         };
-        Ok(Self(Arc::new(AgentInner {
-            connection,
-            info,
-            models,
-            defaults,
-        })))
+        Ok(Self(
+            Arc::new(AgentInner {
+                connection,
+                info,
+                models,
+                defaults,
+            }),
+            None,
+        ))
     }
     pub fn info(&self) -> &InitializeResponse {
         &self.0.info
@@ -430,7 +508,7 @@ impl Agent {
         }
         let configured = async {
             if let Some(model) = options.model.as_ref().or(self.0.models.default.as_ref()) {
-                session.set_model(model).await?;
+                session.initial_model(model).await?;
             }
             if let Some(effort) = &self.0.defaults.effort {
                 session.set_thinking_effort(effort).await?;
@@ -543,21 +621,6 @@ impl Agent {
         }
         Ok(pending)
     }
-    fn attach_restore(&self, id: SessionId, cwd: PathBuf) -> Result<Session> {
-        if self
-            .0
-            .connection
-            .routes
-            .lock()
-            .unwrap()
-            .get(&id)
-            .and_then(Weak::upgrade)
-            .is_some()
-        {
-            return Err(Error::Busy);
-        }
-        self.attach(id, cwd, 32)
-    }
     pub async fn resume_with<F>(
         &self,
         id: impl Into<SessionId>,
@@ -570,7 +633,7 @@ impl Agent {
         if !self.capabilities().history {
             return Err(Error::Unsupported("history replay".into()));
         }
-        let session = self.attach_restore(id.into(), absolute(cwd.into())?)?;
+        let session = self.attach(id.into(), absolute(cwd.into())?, 32)?;
         let mut pending = UnclaimedSession(Some(session.clone()));
         let mut events = session.events();
         let load = self.0.connection.request::<_, Value>(
@@ -1156,6 +1219,9 @@ impl Session {
                             .connection
                             .request("session/close", json!({"sessionId":session.id()}))
                             .await?;
+                        // A foreign-language handle may stay alive long after close.
+                        // Release its route only after the peer acknowledged the close.
+                        session.0.agent.0.connection.unregister(&session.0);
                         Ok::<_, Error>(())
                     }
                     .await;

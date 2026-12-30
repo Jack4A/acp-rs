@@ -36,7 +36,7 @@ fn select(input: &str) -> Result<Vec<AgentKind>, String> {
 }
 fn usage() {
     println!(
-        "agent-acp setup [AGENT ... | all] [--offline]\n\n不带参数：打开 Agent 多选菜单。\n示例：agent-acp setup codex claude\n安装原生 CLI 到缓存，不修改全局配置；已有 CLI 优先复用。"
+        "agent-acp discover [--json]\nagent-acp probe ID version|initialize|session [ABSOLUTE_CWD]\nagent-acp setup [AGENT ... | all] [--offline]\n\n不带参数：打开 Agent 多选菜单。\n示例：agent-acp setup codex claude\n安装原生 CLI 到缓存，不修改全局配置；已有 CLI 优先复用。"
     );
 }
 #[tokio::main]
@@ -57,6 +57,76 @@ async fn run() -> Result<(), String> {
     }
     if args == ["--version"] {
         println!("agent-acp {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if args.first().is_some_and(|arg| arg == "probe") {
+        use acp_rs::{Agent, ProbeLevel, ProbeOptions};
+        let mut options = match args.get(2).map(String::as_str) {
+            Some("version") if args.len() == 3 => ProbeOptions::new(ProbeLevel::Version),
+            Some("initialize") if args.len() == 3 => ProbeOptions::new(ProbeLevel::Initialize),
+            Some("session") if args.len() == 4 => ProbeOptions::new(ProbeLevel::Session),
+            _ => {
+                return Err(
+                    "usage: agent-acp probe ID version|initialize|session [ABSOLUTE_CWD]".into(),
+                );
+            }
+        };
+        options.cwd = args.get(3).map(Into::into);
+        let found = Agent::discover().await.map_err(|e| e.to_string())?;
+        let runtime = found
+            .runtimes
+            .iter()
+            .find(|r| r.id == args[1])
+            .ok_or("runtime changed or missing; discover again")?;
+        let report = runtime.probe(options).await.map_err(|e| e.to_string())?;
+        println!(
+            "{}",
+            serde_json::to_string(&report).map_err(|e| e.to_string())?
+        );
+        if report.status != "ok" {
+            return Err(report.status.into());
+        }
+        return Ok(());
+    }
+    if args.first().is_some_and(|arg| arg == "discover") {
+        if args.len() > 1 && args[1..] != ["--json"] {
+            return Err("usage: agent-acp discover [--json]".into());
+        }
+        let found = acp_rs::Agent::discover().await.map_err(|e| e.to_string())?;
+        if args.len() == 2 {
+            println!(
+                "{}",
+                serde_json::to_string(&found).map_err(|e| e.to_string())?
+            );
+        } else {
+            for r in &found.runtimes {
+                println!(
+                    "{}  {}  {:?}  {}  {}",
+                    r.id,
+                    r.edition,
+                    r.source,
+                    r.protocol,
+                    r.executable.display()
+                );
+            }
+            for service in &found.desktop_services {
+                println!(
+                    "desktop  {}  {}  {}",
+                    service.edition,
+                    service.protocol,
+                    service.bundle.display()
+                );
+            }
+            for issue in &found.issues {
+                println!(
+                    "! {}  {}  {}",
+                    issue.edition,
+                    issue.reason,
+                    issue.path.display()
+                );
+            }
+            println!("{} 个可选入口，尚未验证授权", found.runtimes.len());
+        }
         return Ok(());
     }
     if args.first().is_some_and(|arg| arg == "setup") {

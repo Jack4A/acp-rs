@@ -12,6 +12,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_agent-acp"))
         .args(args)
         .env("PATH", dir)
+        .env("HOME", dir)
         .env("SETUP_LOG", dir.join("calls"))
         .env("SETUP_CACHE", dir.join("cache"))
         .env("AGENT_ACP_CACHE_DIR", dir.join("runtime"))
@@ -173,4 +174,52 @@ fn noninteractive_and_invalid_inputs_never_download_or_wait_for_input() {
         assert!(!output.status.success());
         assert!(!temp.path().join("calls").exists());
     }
+}
+
+#[test]
+fn desktop_discovery_is_separate_from_the_setup_catalog() {
+    use acp_rs::AgentKind;
+    assert_eq!(
+        AgentKind::ALL.map(AgentKind::id),
+        [
+            "codex", "claude", "opencode", "gemini", "qwen", "kimi", "copilot", "cursor"
+        ]
+    );
+    assert!("qoder".parse::<AgentKind>().is_err());
+    let temp = tempfile::tempdir().unwrap();
+    for name in ["codex", "cursor", "qodercli", "npm"] {
+        script(&temp.path().join(name), "echo launched >> \"$SETUP_LOG\"");
+    }
+    let result = run(temp.path(), &["discover", "--json"]);
+    assert!(result.status.success());
+    let data: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    let ids: Vec<_> = data["runtimes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|r| r["source"] == "path")
+        .map(|r| r["agent"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["codex", "qoder"]);
+    #[cfg(target_os = "macos")]
+    {
+        let path = temp
+            .path()
+            .join("Library/Application Support/doubao_cli/app/current/doubao");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        script(&path, "echo launched >> \"$SETUP_LOG\"");
+        let result = run(temp.path(), &["discover", "--json"]);
+        let data: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert!(
+            data["runtimes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["source"] == "path"
+                    && r["agent"] == "doubao"
+                    && r["executable"] == path.to_str().unwrap())
+        );
+    }
+    assert!(!temp.path().join("calls").exists());
+    assert!(!temp.path().join("runtime").exists());
 }

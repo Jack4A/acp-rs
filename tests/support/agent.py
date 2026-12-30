@@ -81,6 +81,11 @@ for line in sys.stdin:
         result={'sessionId':sid}
         if config(sid):result['configOptions']=config(sid)
         reply(request_id, result)
+        if os.environ.get('ACP_TEST_SETTINGS') == 'late-provider':
+            time.sleep(0.075)
+            config(sid)[0]['options'].append({'value':'sdk/small','name':'Small'})
+            send({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':sid,
+                 'update':{'sessionUpdate':'config_option_update','configOptions':config(sid)}}})
     elif method == 'session/set_config_option':
         sid=params['sessionId'];options=config(sid) or []
         option=next((o for o in options if o['id']==params['configId']),None)
